@@ -13,20 +13,22 @@ CORE=src/core/probe
 OUT=src/bootstrap/probe
 NET=packages/networking/probe
 DS=src/design-system/probe
-for d in "$A" "$B" "$CORE" "$OUT" "$NET" "$DS"; do
+WORDS=src/i18n/probe
+NATIVE=modules/probe
+for d in "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE"; do
   [ -e "$d" ] && { echo "$d already exists, not touching it" >&2; exit 2; }
 done
 made_packages=0
 [ -d packages ] || made_packages=1
 log=$(mktemp)
 cleanup() {
-  rm -rf "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$log" "$log".*
+  rm -rf "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE" "$log" "$log".*
   [ "$made_packages" -eq 1 ] && rmdir packages/networking packages 2>/dev/null
   return 0
 }
 trap cleanup EXIT
 
-mkdir -p "$A"/{domain,service,data,presentation} "$B"/domain "$CORE" "$OUT" "$NET" "$DS"
+mkdir -p "$A"/{domain,service,data,presentation} "$B"/domain "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE"
 echo "export const b = 1;" >"$B/domain/b.ts"
 echo "export { b } from './domain/b';" >"$B/index.ts"
 echo "import { View } from 'react-native'; export const v = View;" >"$A/domain/framework.ts"
@@ -48,6 +50,23 @@ echo "import { useLanguage } from '@/i18n/use-language'; export const l = useLan
 echo "export const fake = 1;" >"$A/service/fake-store.ts"
 echo "import { fake } from './fake-store'; export const f = fake;" >"$A/service/uses-fake.ts"
 echo "import { I18nManager } from 'react-native'; export const rtl = I18nManager;" >"$A/presentation/platform.ts"
+# One file for each part of a path, so that a part that is cut out leaves its file silent.
+echo "export const client = 1;" >"$NET/client.ts"
+echo "import { client } from '../../../../packages/networking/probe/client'; export const c = client;" >"$A/presentation/net.ts"
+echo "import * as db from 'expo-sqlite'; export const store = db;" >"$A/presentation/db.ts"
+echo "import * as keys from 'expo-secure-store'; export const secrets = keys;" >"$A/presentation/keys.ts"
+echo "import { spacing } from '@/design-system'; export const gap = spacing;" >"$A/data/look.ts"
+echo "import { useState } from 'react'; export const hook = useState;" >"$A/data/hook.ts"
+echo "import { router } from 'expo-router'; export const go = router;" >"$A/data/route.ts"
+echo "import { b } from '@/features/probe-b'; export const i = b;" >"$WORDS/feature.ts"
+echo "import { b } from '../../src/features/probe-b'; export const m = b;" >"$NATIVE/feature.ts"
+echo "import RootLayout from '@/app/_layout'; export const root = RootLayout;" >"$A/service/route.ts"
+echo "import { isDeviceLockSet } from '@modules/moneta-device'; export const has = isDeviceLockSet;" >"$DS/native.ts"
+echo "import { client } from '../../../packages/networking/probe/client'; export const c = client;" >"$DS/net.ts"
+echo "import { useState } from 'react'; export const hook = useState;" >"$NET/hook.ts"
+echo "export const helper = 1;" >"$A/service/test-store.ts"
+echo "import { helper } from './test-store'; export const h = helper;" >"$A/service/uses-test.ts"
+echo "import { Appearance } from 'react-native'; export const dark = Appearance;" >"$DS/dark.ts"
 
 cat >"$A/presentation/Bad.tsx" <<'TSX'
 import { StyleSheet, View } from 'react-native';
@@ -68,10 +87,12 @@ export const plus = (row: { price: string }) => +row.price;
 export interface Maybe { balance: number | null }
 export interface Many { amounts: number[] }
 export const later = (fee: number | undefined) => fee;
+export const all = (fees: number[]) => fees;
+export class Purse { fee: number | null = null }
 TS
 # One line for each part of a pattern, so that a part that is cut out leaves its line silent.
 money_names=(amount balance total fee price rate spent amountDue \
-  paidAmount openBalance runningTotal lateFee unitPrice totalSpent paidAmounts)
+  paidAmount openBalance runningTotal lateFee unitPrice moneySpent paidAmounts)
 for name in "${money_names[@]}"; do echo "export interface I_$name { $name: number }"; done >"$A/domain/names.ts"
 sides=(marginLeft marginRight paddingLeft paddingRight left right borderLeftWidth borderRightWidth \
   borderLeftColor borderRightColor borderTopLeftRadius borderTopRightRadius borderBottomLeftRadius \
@@ -90,6 +111,9 @@ export const B = () => <Text accessibilityLabel="Hello" />;
 export const C = () => <Text accessibilityLabel={'Hello'} />;
 export const D = ({ on }: { on: boolean }) => <Text accessibilityLabel={on ? 'Yes' : 'No'} />;
 export const E = ({ on }: { on: boolean }) => <Text>{on ? 'Sent' : 'Not sent'}</Text>;
+export const F = () => <Text accessibilityLabel={`Hello`} />;
+export const G = ({ on }: { on: boolean }) => <Text>{on && 'Sent'}</Text>;
+export const H = ({ on }: { on: boolean }) => <Text>{on ? `Sent` : `Not sent`}</Text>;
 TSX
 cat >"$A/presentation/Hooks.tsx" <<'TSX'
 import { useEffect, useState } from 'react';
@@ -117,7 +141,7 @@ echo '{"a":"x {{n}}","only":"x","stale":"x","blank":"x","p_one":"x","p_other":"x
 echo '{"a":"x {{m}}","stale":"x","blank":"","p_other":"x"}' >"$OUT/locales/ar.json"
 echo "t('a'); t('only'); t('p'); t('blank'); t('ghost'); t(\`p.\${x}\`);" >"$OUT/words/screen.tsx"
 
-dirs=(src)
+dirs=(src modules)
 [ -d packages ] && dirs+=(packages)
 # One line for each problem: path:line: message [rule]
 one_line_each='let text = ""; process.stdin.on("data", (part) => (text += part)).on("end", () => {
@@ -126,7 +150,7 @@ one_line_each='let text = ""; process.stdin.on("data", (part) => (text += part))
 });'
 # At the same time, each into its own file, because together they take most of a minute.
 pnpm exec depcruise --config .dependency-cruiser.cjs "${dirs[@]}" >"$log.arch" 2>&1 &
-pnpm exec eslint --format json "$A" 2>"$log.lint-errors" | node -e "$one_line_each" >"$log.lint" 2>&1 &
+pnpm exec eslint --format json "$A" "$DS" 2>"$log.lint-errors" | node -e "$one_line_each" >"$log.lint" 2>&1 &
 CHANGED_FILES="$A/data/Big.swift $A/data/Big.kt" bash scripts/check-size.sh >"$log.size" 2>&1 &
 node scripts/check-locales.mjs "$OUT/locales" "$OUT/words" >"$log.words" 2>&1 &
 wait
@@ -153,20 +177,31 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   "A screen does not change the platform" max-lines-per-function "File has too many lines" \
   "Big.swift" "Big.kt" "probe-a/presentation/native.ts" "missing key: ar only" \
   "missing key: src asks for ghost" "unused key: stale" "missing plural form: ar p_few" \
-  "missing placeholder: ar a has no {{n}}" "empty text: ar blank" "built key in"; do
+  "missing placeholder: ar a has no {{n}}" "empty text: ar blank" "built key in" \
+  "presentation-not-to-data: $A/presentation/net.ts" "presentation-not-to-data: $A/presentation/db.ts" \
+  "presentation-not-to-data: $A/presentation/keys.ts" "data-has-no-ui: $A/data/look.ts" \
+  "data-has-no-ui: $A/data/hook.ts" "data-has-no-ui: $A/data/route.ts" \
+  "shared-knows-no-feature: $WORDS/feature.ts" "shared-knows-no-feature: $NATIVE/feature.ts" \
+  "shared-knows-no-feature: $NET/n.ts" "shared-knows-no-feature: $CORE/knows.ts" \
+  "shared-knows-no-feature: $DS/feature.ts" "nothing-knows-the-shell: $A/service/route.ts" \
+  "design-system-knows-only-core: $DS/native.ts" "design-system-knows-only-core: $DS/net.ts" \
+  "networking-stands-alone: $NET/hook.ts" "networking-stands-alone: $NET/n.ts" \
+  "no-test-helpers-in-the-app: $A/service/uses-test.ts" \
+  "no-test-helpers-in-the-app: $A/service/uses-fake.ts"; do
   expect "$rule"
 done
-for line in 1 2 3 8 9 10; do expect_at money.ts "$line" "Money is never a number"; done
+for line in 1 2 3 8 9 10 11 12; do expect_at money.ts "$line" "Money is never a number"; done
 for line in 4 5; do expect_at money.ts "$line" "parseFloat loses cents"; done
 for line in 6 7; do expect_at money.ts "$line" "Turning money into a number"; done
 expect_at Bad.tsx 6 "Use Start/End"
 expect_at Words.tsx 2 "Strings not allowed in JSX"
-for line in 3 4 5 6; do expect_at Words.tsx "$line" "Words on screen come from the locale files"; done
+for line in 3 4 5 6 7 8 9; do expect_at Words.tsx "$line" "Words on screen come from the locale files"; done
 # each <file> <how many lines> <text>
 each() { for line in $(seq "$2"); do expect_at "$1" "$line" "$3"; done; }
 each names.ts "${#money_names[@]}" "Money is never a number"
 each sides.ts "$((${#sides[@]} + 2))" "Use Start/End"
 each wide.ts "${#platform[@]}" "A screen does not change the platform"
+expect_at dark.ts 1 "A screen does not change the platform"
 each Said.tsx "${#said[@]}" "Words on screen come from the locale files"
 expect_at Hooks.tsx 4 "react-hooks/rules-of-hooks"
 expect_at Hooks.tsx 5 "react-hooks/exhaustive-deps"
