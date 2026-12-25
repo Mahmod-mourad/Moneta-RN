@@ -8,9 +8,11 @@ appId: com.moneta.rn
     id: 'gallery-link'
 # On a busy machine reading the screen once can take longer than the 20 seconds Maestro allows.
 - scrollUntilVisible:
-    element: 'A field with an error'
+    element:
+      id: 'field-with-error'
     timeout: 90000
-- tapOn: 'A field with an error'
+- tapOn:
+    id: 'field-with-error'
 - inputText: 'Hello'
 - assertVisible: 'Hello'
 - assertVisible: 'This value is not valid.'

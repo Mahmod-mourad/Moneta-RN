@@ -37,6 +37,7 @@ export function Controls() {
       </AppText>
       <TextField label={words.field} value={text} onChangeText={setText} />
       <TextField
+        testID="field-with-error"
         label={words.fieldWithError}
         value={text}
         onChangeText={setText}
