@@ -1,0 +1,36 @@
+# 004: The four tabs are the native tab bar, not one drawn in JavaScript
+
+**Date:** 2026-12-25
+**Status:** Proposed. Not yet seen on a device or an emulator.
+
+## Context
+
+The app has four tabs: Home, Transactions, Transfer and Settings. It should look and behave like each platform. Expo Router in SDK 58 offers two ways, read from the installed package and its documentation:
+
+- **Native tabs** (`expo-router/native-tabs`), drawn by the platform. SDK 58 moved them out of the `unstable-` import path. The documentation gives them no alpha or beta label. The prop used to set the direction is still named `unstable_nativeProps` and may change in a minor version.
+- **JavaScript tabs** (`Tabs`), drawn by React Native.
+
+## Decision
+
+Native tabs, each with its own native stack. The route files only re-export; the tabs are declared in `src/bootstrap/AppTabs.tsx`.
+
+## Alternatives considered
+
+- **JavaScript tabs.** Rejected: they imitate the platform bar and have to be kept looking like it by hand, on each new OS version. They were the better choice if the app needed a custom bar, which the design rules out.
+
+## Consequences
+
+- Easier: the platform draws the bar, with its own material, sizes and accessibility.
+- On iOS the bar follows the direction of the phone, not the forced one, so the app passes `direction` through `unstable_nativeProps`.
+- On Android the Material icons need `expo-symbols`. Without it they throw, so the Android tabs show names only until that package is installed.
+- Limits stated in the documentation: at most 5 tabs on Android, no native tabs inside native tabs, no adding or removing tabs while the app runs, and limits with `FlatList` that must be checked when the transaction list is built.
+- Less control over the look. On iOS 26 the background settings of the tab bar are ignored.
+- Unverified: right to left on both platforms, the Android look, and large titles above a scrolling screen.
+
+## Compared with the iOS app
+
+Same answer. The Swift app uses SwiftUI's `TabView` with SF Symbols, which is the platform bar. No iOS ADR was needed there, because nothing else was on the table.
+
+## Interview answer (60 seconds)
+
+"I used the native tab bar, so each platform draws its own and keeps it current. The price is less control and some limits, and on iOS I have to pass the layout direction to it myself through a prop that may still change."

@@ -25,7 +25,7 @@ Screens need use cases, use cases need storage, and tests need to replace the st
 - Easier: the whole object graph is read in one place, and a missing port is a type error.
 - Harder: bootstrap grows with every feature, and providers nest one level per feature.
 - The compiler does not catch a missing provider. That fails at run time, on the first render.
-- Not resolved: the lifetime of objects that must outlive a screen (API client, database) is decided in modules 2 and 3. The route layout does not use `AppProviders` yet, because the real storage adapter is not installed.
+- Not resolved: the lifetime of objects that must outlive a screen (API client, database) is decided in modules 2 and 3. The storage port is still filled from memory in `platform-ports.ts`, because the SQLite adapter is not installed.
 
 ## Compared with the iOS app
 
