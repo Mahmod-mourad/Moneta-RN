@@ -1,0 +1,104 @@
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
+
+import { AppText, Button, ScreenContainer, spacing, TextField, useAnnounce } from '@/design-system';
+
+import type { CredentialsProblem } from '../domain/credentials';
+import { useSessionState } from './auth-context';
+import { FAILURE_TEXT, PROBLEM_TEXT } from './messages';
+import { useSignInViewModel } from './use-sign-in-view-model';
+
+const isAboutEmail = (problem: CredentialsProblem) =>
+  problem === 'emptyEmail' || problem === 'invalidEmail';
+
+function Heading() {
+  const { t } = useTranslation();
+  const state = useSessionState();
+  const hasExpired = state.status === 'signedOut' && state.reason === 'expired';
+  const expired = hasExpired ? t('auth.signIn.expired') : undefined;
+  useAnnounce(expired);
+  return (
+    <View style={styles.related}>
+      <AppText variant="largeTitle" accessibilityRole="header">
+        {t('auth.signIn.title')}
+      </AppText>
+      <AppText tone={hasExpired ? 'textPrimary' : 'textSecondary'}>
+        {expired ?? t('auth.signIn.note')}
+      </AppText>
+    </View>
+  );
+}
+
+function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
+  const { t } = useTranslation();
+  const password = useRef<TextInputInstance>(null);
+  const { problem } = model;
+  const words = problem === null ? undefined : t(PROBLEM_TEXT[problem]);
+  const emailError = problem !== null && isAboutEmail(problem) ? words : undefined;
+  return (
+    <>
+      <TextField
+        testID="sign-in-email"
+        label={t('auth.signIn.email')}
+        value={model.email}
+        onChangeText={model.typeEmail}
+        error={emailError}
+        keyboardType="email-address"
+        autoComplete="email"
+        textContentType="username"
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => password.current?.focus()}
+      />
+      <TextField
+        ref={password}
+        testID="sign-in-password"
+        label={t('auth.signIn.password')}
+        value={model.password}
+        onChangeText={model.typePassword}
+        error={emailError === undefined ? words : undefined}
+        secureTextEntry
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={() => void model.submit()}
+      />
+    </>
+  );
+}
+
+export function SignInScreen() {
+  const { t } = useTranslation();
+  const model = useSignInViewModel();
+  const failure = model.failure === null ? undefined : t(FAILURE_TEXT[model.failure]);
+  useAnnounce(failure, model.tries);
+  return (
+    <ScreenContainer testID="screen-sign-in" edges={['top', 'bottom', 'left', 'right']}>
+      <Heading />
+      <View style={styles.fields}>
+        <Fields model={model} />
+      </View>
+      <View style={styles.related}>
+        {failure === undefined ? null : (
+          <AppText testID="sign-in-failure" tone="danger" accessibilityRole="alert">
+            {failure}
+          </AppText>
+        )}
+        <Button
+          testID="sign-in-submit"
+          title={t('auth.signIn.submit')}
+          loading={model.isBusy}
+          onPress={() => void model.submit()}
+        />
+      </View>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  related: { gap: spacing.sm },
+  fields: { gap: spacing.md },
+});
