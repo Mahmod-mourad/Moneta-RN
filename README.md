@@ -21,6 +21,15 @@ pnpm install
 pnpm ios       # or: pnpm android
 ```
 
+The app signs in to a small mock bank, a Node project of mine (`Moneta-Mock-API`) that is not published yet. Start it first, in its own folder:
+
+```bash
+PORT=3111 npm start
+adb reverse tcp:3111 tcp:3111   # Android only
+```
+
+The demo person is `demo@moneta.test` with the password `moneta-demo-pass`. `EXPO_PUBLIC_BANK_URL` points the app at another address. A release build accepts only `https://`.
+
 Both start a development build. The first one downloads a lot, see [Toolchain](docs/TOOLCHAIN.md).
 
 ## Checks
@@ -41,6 +50,10 @@ The flows need Maestro, a running `pnpm start`, and a simulator named "Moneta RN
 - [003 The language and the layout direction change in place, without a restart](docs/adr/003-language-switch-in-place.md)
 - [004 The four tabs are the native tab bar](docs/adr/004-native-tabs.md)
 - [005 The look of the design system is checked on gallery screenshots](docs/adr/005-screenshots-guard-the-design-system.md)
+- [006 Our own API client](docs/adr/006-own-api-client.md)
+- [007 Requests share one token renewal, and a request stays in its session](docs/adr/007-one-renewal-per-session.md)
+- [008 Tokens live in the Keychain and the Keystore, and end with the installation](docs/adr/008-where-secrets-live.md)
+- [009 The lock takes the app away instead of covering it](docs/adr/009-app-lock.md)
 
 ## License
 

@@ -21,7 +21,7 @@ Three things go wrong easily:
 - **"No screen lock" comes from our native module too**, not from an error of the prompt. Only then the lock lets the person in, because such a phone protects nothing and could never be opened again.
 - **Every doubt locks.** A setting that cannot be read counts as on. A prompt that fails keeps the lock closed.
 - **Face or finger first, then the passcode of the phone.** Log out is always possible from the lock screen.
-- **Turning it on asks for the owner once**, so nobody turns on a lock they cannot open.
+- **Turning it on asks for the owner once**, so nobody turns on a lock they cannot open. Turning it off asks nothing: that person is already inside the app.
 - **The app switcher** is covered by native code, on while somebody is signed in. On iOS a window of our own appears when the app stops being active. On Android 13 and newer the recents picture is switched off, and before that `FLAG_SECURE` is set. JavaScript hears about the change after the system took the picture.
 
 ## Alternatives considered
