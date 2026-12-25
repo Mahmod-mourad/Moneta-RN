@@ -23,7 +23,7 @@ Native tabs, each with its own native stack. The route files only re-export; the
 - Easier: the platform draws the bar, with its own material, sizes and accessibility.
 - On iOS the bar follows the direction of the phone, not the forced one, so the app passes `direction` through `unstable_nativeProps`.
 - On Android the Material icons need `expo-symbols`. Material also hides the names of the other tabs when there are four or more, so `labelVisibilityMode` is set to `labeled`.
-- UI tests cannot find a tab by its test id on either platform. They tap it by its name, as a person does.
+- A test id on a tab reaches Maestro on Android, but not on iOS 27 (tried on 2026-12-25 with react-native-screens 4.31: the bar shows only names). So the flows tap a tab by its name on both, as a person does.
 - Limits stated in the documentation: at most 5 tabs on Android, no native tabs inside native tabs, no adding or removing tabs while the app runs, and limits with `FlatList` that must be checked when the transaction list is built.
 - Less control over the look. On iOS 26 the background settings of the tab bar are ignored.
 

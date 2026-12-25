@@ -21,12 +21,12 @@ What the installed sources say (React Native 0.88, react-native-screens 4.31, Ex
 
 - **Restart once when the direction changes.** Built first, then removed. It needed a marker against endless restarts, a time limit for a restart that never comes, and a text that asks for one by hand. It lost whatever was typed. It would not have prevented the mirrored title either, which also appears when the app starts in Arabic.
 - **`I18nManager` alone, applied at the next launch.** Rejected: until then the words are Arabic and the layout English.
-- **The language page of the system settings only.** Rejected as the only way, because it sends the person out of the app. It works as a second way.
+- **The language page of the system settings only.** Rejected as the only way, because it sends the person out of the app. It works as a second way, as long as the choice in the app is "Phone language". A language that was picked in the app wins.
 
 ## Consequences
 
 - Easier: one tap turns the app around. The person stays on the same screen, and a form keeps what was typed (`App.test.tsx`).
-- Anything drawn outside our outermost view has to be given the direction by hand. React Native's `Modal` and the swipe rows of gesture-handler read it once at launch, so this app shows modals as screens of the native stack.
+- Anything drawn outside our outermost view has to be given the direction by hand. React Native's `Modal` and the swipe rows of gesture-handler read it once at launch, so a modal in this app has to be a screen of the native stack. There is none yet.
 - The tab bar takes its direction through `unstable_nativeProps`, which may change in a minor version of the SDK. `App.test.tsx` fails if it stops arriving.
 - On iOS the scroll bar stays on the right in Arabic, where the system would put it on the left.
 - Alerts and other windows of the system follow the phone, not the app.

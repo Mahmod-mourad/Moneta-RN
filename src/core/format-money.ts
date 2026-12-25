@@ -28,7 +28,13 @@ export interface MoneyPart {
  *
  * In Arabic the number and the symbol are each isolated from the text around them. Without that,
  * right-to-left order pulls the `$` off `US$` and lets a merchant's Latin name come between an
- * amount and its currency. ICU's own output has the same fault, so using `Intl` would not help.
+ * amount and its currency.
+ *
+ * Why not `Intl`, as Hermes in React Native 0.88 has it (tried on both platforms on 2026-12-25):
+ * it refuses a `bigint`, and it reads a decimal string as a `number`, so `12345678901234567.89`
+ * lost its cents. In `ar` it wrote Latin digits on iOS 27 and Arabic ones on Android 14. The two
+ * apps should agree, so here Arabic has the digits CLDR gives `ar`: Latin. And its order of `US$`
+ * has the fault described above.
  */
 export function formatMoneyParts(money: Money, language: Language): MoneyPart[] {
   const [whole = '', fraction = ''] = money.toDecimalString().replace('-', '').split('.');

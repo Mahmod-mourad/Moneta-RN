@@ -2,6 +2,8 @@
 
 The words this project uses, and what each one means here. Use these names in code, tests and docs. If a word changes meaning, change it here first.
 
+The words come from the finished Swift app and are settled for the whole plan. Not everything they describe is built here yet: the status in the README says what is.
+
 ## Money and banking
 
 **Money**
@@ -131,7 +133,7 @@ Left to right or right to left. It follows the **language** and changes together
 One user-facing capability (Settings, later Accounts, Transfers, Budgets), built as one folder in `src/features/` with `presentation/`, `service/`, `domain/` and `data/` and a single public `index.ts`. See ADR 001.
 
 **Use case**
-One thing a person can do, written as one small function in its own file ("load language", "change language", later "create transfer"). Holds the rules; screens and view model hooks only call it.
+One thing a person can do, written as one small function in its own file ("load preferences", "change language", later "create transfer"). Holds the rules; screens and view model hooks only call it.
 
 **Entry point**
 The `index.ts` of a feature: a factory that builds it, and the plain types that go in and out. Nothing else in the folder may be imported from outside.

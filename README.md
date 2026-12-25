@@ -4,9 +4,13 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 **Status:** the foundation is done. The app has four tabs, a Settings screen for language and appearance, and three empty screens. English and Arabic switch inside the app without a restart, and the layout turns with them. It has been run on an iOS simulator and an Android emulator, not on a real phone. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
+| iOS                                                                       | Android                                                                           |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/01-ios.png" alt="Settings on iOS" width="280"> | <img src="docs/screenshots/01-android.png" alt="Settings on Android" width="280"> |
+
 ## Run it
 
-Needs Node 24.3 or newer, pnpm 10, and Xcode or the Android SDK.
+Needs Node 26 (or 24.3 and newer 24), pnpm 10, and Xcode or the Android SDK.
 
 ```bash
 pnpm install
@@ -19,10 +23,12 @@ Both start a development build. The first one downloads a lot, see [Toolchain](d
 
 ```bash
 pnpm check           # types, lint, format, architecture, size of native files, translations, tests
-pnpm check:selftest  # breaks every rule on purpose and fails if a check stays silent
+pnpm check:selftest  # breaks each rule of this project on purpose, fails if one stays silent
 pnpm bundle:gallery  # fails if the development gallery is in a production bundle
-pnpm e2e ios .maestro/language.yaml  # one Maestro flow on a running simulator, or: android
+pnpm e2e ios .maestro/language.yaml  # one Maestro flow, or: android
 ```
+
+The flows need Maestro, a running `pnpm start`, and a simulator named "Moneta RN" or an emulator named "moneta". They never touch another device.
 
 ## Decisions
 

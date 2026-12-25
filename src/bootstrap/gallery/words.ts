@@ -3,7 +3,7 @@ import { useLanguage } from '@/i18n/use-language';
 
 /**
  * The gallery's own words. They are not in the locale files, because those ship with the app and
- * the gallery does not.
+ * the gallery does not. Only the plural samples come from there, to show the real plural forms.
  */
 const en = {
   title: 'Design system',

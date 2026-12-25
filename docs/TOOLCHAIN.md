@@ -4,7 +4,7 @@ Checked on 2026-12-25 on one Mac (Apple silicon, 16 GB).
 
 | Tool                | Version                                                            | Where it comes from                                              |
 | ------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Node                | 26.13 (24.3 or newer works, odd versions do not)                   | `.nvmrc`, `engines`                                              |
+| Node                | 26.13 (React Native accepts 24.3 or newer 24, and 26 or newer)     | `.nvmrc`, `engines`                                              |
 | pnpm                | 10.32.1                                                            | `packageManager`                                                 |
 | Expo SDK            | 58.1.5                                                             | lock file                                                        |
 | React Native, React | 0.88.2, 19.3.0                                                     | the versions SDK 58 is made for                                  |
@@ -14,7 +14,7 @@ Checked on 2026-12-25 on one Mac (Apple silicon, 16 GB).
 | Android build       | compileSdk 37, targetSdk 36, build tools 37.0.0, NDK 27.1.12297006 | React Native's version catalog. Gradle downloads what is missing |
 | Maestro             | 2.14.0                                                             | `brew install mobile-dev-inc/tap/maestro`                        |
 
-The app runs on iOS 16.4 or newer and Android 7 (API 24) or newer. Tested only on the devices below.
+The app is built for iOS 16.4 or newer and Android 7 (API 24) or newer. It was run only on the devices below.
 
 | Device                                              | System              |
 | --------------------------------------------------- | ------------------- |
@@ -34,11 +34,11 @@ Most of the first build was downloading over a slow connection, and the Android 
 
 ## What matters in SDK 58
 
-- **R8 is on in Android release builds.** Native modules may need keep rules, so a release build is part of module 5 and not only the development build.
+- **R8 is on in Android release builds.** Native modules may need keep rules, so a development build proves little about a release build. No release build was made yet.
 - **Expo Modules 2.0 is in beta.** The modules here use the stable definition API.
 - **iOS 27 needs the scene life cycle.** The generated project has it. A module that hooks into the app delegate has to follow it.
 - **`react-native` types are strict.** Imports from `react-native/Libraries/*` are type errors.
-- **Text direction follows `I18nManager` on iOS** and no longer the device language alone. Module 1 has to handle it.
+- **Text direction follows `I18nManager` on iOS** and no longer the device language alone. The app sets it, see [ADR 003](adr/003-language-switch-in-place.md).
 - `create-expo-app` may still produce an SDK 57 project. This repo was set up by hand on 58.
 
 Sources: [Expo SDK 58 changelog](https://expo.dev/changelog/sdk-58), [Expo version table](https://docs.expo.dev/versions/v58.0.0/), `node_modules/react-native/gradle/libs.versions.toml`.
@@ -46,5 +46,5 @@ Sources: [Expo SDK 58 changelog](https://expo.dev/changelog/sdk-58), [Expo versi
 ## Not verified
 
 - iOS 16.4 to 26 and any Android version other than 14.
-- Real phones.
+- Real phones, and iPads: the project allows them, but the app was never opened on one.
 - What the React Compiler does in this SDK: the option is on, its effect was not measured.
