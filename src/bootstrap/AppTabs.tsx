@@ -1,33 +1,52 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslation } from 'react-i18next';
 
-import { useTheme } from '@/design-system';
-import { colors } from '@/design-system/tokens';
+import type { Direction } from '@/core/language';
+import { colors, useTheme } from '@/design-system';
 
-/**
- * SF Symbols only for now: the Material icons of Android come from `expo-symbols`, which is not
- * installed yet, so the Android tabs show their names alone.
- */
+/** `sf` are Apple's symbols and `md` Material's. The filled one marks the tab one is in. */
 const TABS = [
-  { name: '(home)', id: 'tab-home', label: 'tabs.home', sf: 'house' },
-  { name: 'transactions', id: 'tab-transactions', label: 'tabs.transactions', sf: 'list.bullet' },
-  { name: 'transfer', id: 'tab-transfer', label: 'tabs.transfer', sf: 'arrow.left.arrow.right' },
-  { name: 'settings', id: 'tab-settings', label: 'tabs.settings', sf: 'gearshape' },
+  {
+    name: '(home)',
+    label: 'tabs.home',
+    sf: { default: 'house', selected: 'house.fill' },
+    md: 'home',
+  },
+  {
+    name: 'transactions',
+    label: 'tabs.transactions',
+    sf: { default: 'list.bullet.rectangle', selected: 'list.bullet.rectangle.fill' },
+    md: 'receipt_long',
+  },
+  {
+    name: 'transfer',
+    label: 'tabs.transfer',
+    sf: 'arrow.left.arrow.right',
+    md: 'swap_horiz',
+  },
+  {
+    name: 'settings',
+    label: 'tabs.settings',
+    sf: { default: 'gearshape', selected: 'gearshape.fill' },
+    md: 'settings',
+  },
 ] as const;
 
-export function AppTabs({ direction }: { direction: 'ltr' | 'rtl' }) {
+export function AppTabs({ direction }: { direction: Direction }) {
   const { t } = useTranslation();
   const { scheme } = useTheme();
   return (
     <NativeTabs
       tintColor={colors[scheme].accent}
-      // On iOS the native tab bar follows the direction of the phone, not the one React Native
-      // was forced into, so it has to be told. The prop may change in a minor version of the SDK.
+      // Material hides the names of the other tabs when there are four or more.
+      labelVisibilityMode="labeled"
+      // The iOS tab bar follows the phone's direction unless it is told another one. The prop may
+      // change in a minor version of the SDK.
       unstable_nativeProps={{ direction }}
     >
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name} testID={tab.id}>
-          <NativeTabs.Trigger.Icon sf={tab.sf} />
+        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+          <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
           <NativeTabs.Trigger.Label>{t(tab.label)}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}

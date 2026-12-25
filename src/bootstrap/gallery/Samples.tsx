@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { Language } from '@/core/language';
 import { type Currency, CURRENCIES, Money } from '@/core/money';
 import { AmountLabel, AppText, Card, spacing } from '@/design-system';
+import { useLanguage } from '@/i18n/use-language';
+
+import { useWords } from './words';
 
 const PLURAL_COUNTS = [0, 1, 2, 3, 11, 100];
 
@@ -12,30 +14,31 @@ const sample = (currency: Currency, index: number) =>
 
 /** The type scale, a card, amounts and plural forms. */
 export function Samples() {
-  const { t, i18n } = useTranslation();
-  const language = i18n.language as Language;
+  const { t } = useTranslation();
+  const words = useWords();
+  const language = useLanguage();
   return (
     <View style={styles.section}>
       <AppText variant="headline" accessibilityRole="header">
-        {t('gallery.text')}
+        {words.text}
       </AppText>
-      <AppText variant="largeTitle">{t('gallery.largeTitle')}</AppText>
-      <AppText variant="headline">{t('gallery.headline')}</AppText>
-      <AppText>{t('gallery.body')}</AppText>
+      <AppText variant="largeTitle">{words.largeTitle}</AppText>
+      <AppText variant="headline">{words.headline}</AppText>
+      <AppText>{words.body}</AppText>
       <AppText variant="caption" tone="textSecondary">
-        {t('gallery.caption')}
+        {words.caption}
       </AppText>
       <AppText variant="headline" accessibilityRole="header">
-        {t('gallery.amounts')}
+        {words.amounts}
       </AppText>
       <Card style={styles.section}>
-        <AppText>{t('gallery.card')}</AppText>
+        <AppText>{words.card}</AppText>
         {CURRENCIES.map((currency, index) => (
           <AmountLabel key={currency} money={sample(currency, index)} language={language} />
         ))}
       </Card>
       <AppText variant="headline" accessibilityRole="header">
-        {t('gallery.plurals')}
+        {words.plurals}
       </AppText>
       {PLURAL_COUNTS.map((count) => (
         <AppText key={count}>{t('gallery.items', { count })}</AppText>

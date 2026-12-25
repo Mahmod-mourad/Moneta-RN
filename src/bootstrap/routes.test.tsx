@@ -3,8 +3,6 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
-jest.mock('@modules/moneta-device', () => ({ isDeviceLockSet: () => false }));
-
 it.each([
   ['/', 'screen-home', 'No accounts'],
   ['/transactions', 'screen-transactions', 'No transactions'],
@@ -20,11 +18,11 @@ it('shows Settings in its tab', async () => {
   expect(screen.getByTestId('screen-settings')).toBeOnTheScreen();
 });
 
-it('keeps a tab bar with four tabs, each named for the flows', async () => {
+it('keeps a tab bar with four named tabs', async () => {
   await renderRouter('src/app');
   const tabs = JSON.stringify(screen.toJSON());
-  for (const id of ['tab-home', 'tab-transactions', 'tab-transfer', 'tab-settings']) {
-    expect(tabs).toContain(id);
+  for (const name of ['Home', 'Transactions', 'Transfer', 'Settings']) {
+    expect(tabs).toContain(`"title":"${name}"`);
   }
   await act(() => {
     router.navigate('/transfer');

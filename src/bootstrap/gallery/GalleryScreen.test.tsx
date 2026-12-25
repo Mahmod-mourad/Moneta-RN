@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Stack } from 'expo-router';
+import { renderRouter } from 'expo-router/testing-library';
 import { I18nextProvider } from 'react-i18next';
 
 import type { Language } from '@/core/language';
@@ -7,11 +9,13 @@ import { createI18n } from '@/i18n/create-i18n';
 import { GalleryScreen } from './GalleryScreen';
 
 async function show(language: Language) {
-  await render(
-    <I18nextProvider i18n={createI18n(language)}>
-      <GalleryScreen />
-    </I18nextProvider>,
+  const i18n = createI18n(language);
+  const Layout = () => (
+    <I18nextProvider i18n={i18n}>
+      <Stack />
+    </I18nextProvider>
   );
+  await renderRouter({ _layout: Layout, index: GalleryScreen });
 }
 
 it('shows every component of the design system', async () => {

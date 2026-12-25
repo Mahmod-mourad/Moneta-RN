@@ -5,7 +5,13 @@
  * the gallery and everything only it uses. `pnpm bundle:gallery` checks this.
  */
 if (__DEV__) {
-  module.exports = { GalleryRoute: require('./gallery/GalleryScreen').GalleryScreen };
+  module.exports = {
+    GalleryRoute: require('./gallery/GalleryScreen').GalleryScreen,
+    GalleryLink: require('./gallery/GalleryLink').GalleryLink,
+  };
 } else {
-  module.exports = { GalleryRoute: require('./gallery/NoGallery').NoGallery };
+  module.exports = {
+    GalleryRoute: require('./gallery/NoGallery').NoGallery,
+    GalleryLink: () => null,
+  };
 }
