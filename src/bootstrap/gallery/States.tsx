@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { EmptyView, ErrorView, LoadingView, spacing } from '@/design-system';
+import { AppText, EmptyView, ErrorView, LoadingView, spacing } from '@/design-system';
 
 const nothing = () => undefined;
 
@@ -10,6 +10,9 @@ export function States() {
   const { t } = useTranslation();
   return (
     <View style={styles.section}>
+      <AppText variant="headline" accessibilityRole="header">
+        {t('gallery.states')}
+      </AppText>
       <View style={styles.box}>
         <LoadingView message={t('gallery.loading')} />
       </View>

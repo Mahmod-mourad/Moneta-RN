@@ -16,11 +16,17 @@ export function Samples() {
   const language = i18n.language as Language;
   return (
     <View style={styles.section}>
+      <AppText variant="headline" accessibilityRole="header">
+        {t('gallery.text')}
+      </AppText>
       <AppText variant="largeTitle">{t('gallery.largeTitle')}</AppText>
       <AppText variant="headline">{t('gallery.headline')}</AppText>
       <AppText>{t('gallery.body')}</AppText>
       <AppText variant="caption" tone="textSecondary">
         {t('gallery.caption')}
+      </AppText>
+      <AppText variant="headline" accessibilityRole="header">
+        {t('gallery.amounts')}
       </AppText>
       <Card style={styles.section}>
         <AppText>{t('gallery.card')}</AppText>

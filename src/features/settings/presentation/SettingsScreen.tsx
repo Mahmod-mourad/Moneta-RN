@@ -3,8 +3,26 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText, ChoiceRow, Group, ScreenContainer, useAnnounce } from '@/design-system';
 
-import { APPEARANCES, LANGUAGE_CHOICES } from '../domain/preferences';
+import {
+  type Appearance,
+  APPEARANCES,
+  LANGUAGE_CHOICES,
+  type LanguageChoice,
+} from '../domain/preferences';
 import { type SettingsViewModel, useSettingsViewModel } from './use-settings-view-model';
+
+// Written out, not built from parts, so that the locale check sees every key.
+const LANGUAGE_LABELS = {
+  system: 'settings.language.system',
+  en: 'settings.language.en',
+  ar: 'settings.language.ar',
+} as const satisfies Record<LanguageChoice, string>;
+
+const APPEARANCE_LABELS = {
+  system: 'settings.appearance.system',
+  light: 'settings.appearance.light',
+  dark: 'settings.appearance.dark',
+} as const satisfies Record<Appearance, string>;
 
 export interface SettingsScreenProps {
   /** The layout direction is still the old one, and only closing the app will change it. */
@@ -25,7 +43,7 @@ function LanguageGroup({ model }: { model: SettingsViewModel }) {
         <ChoiceRow
           key={language}
           testID={`language-${language}`}
-          label={t(`settings.language.${language}`)}
+          label={t(LANGUAGE_LABELS[language])}
           selected={model.language === language}
           onSelect={() => {
             model.selectLanguage(language);
@@ -44,7 +62,7 @@ function AppearanceGroup({ model }: { model: SettingsViewModel }) {
         <ChoiceRow
           key={appearance}
           testID={`appearance-${appearance}`}
-          label={t(`settings.appearance.${appearance}`)}
+          label={t(APPEARANCE_LABELS[appearance])}
           selected={model.appearance === appearance}
           onSelect={() => {
             model.selectAppearance(appearance);

@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Button, ChoiceRow, Group, spacing, TextField } from '@/design-system';
 
 const nothing = () => undefined;
-const CHOICES = ['first', 'second'] as const;
+const CHOICES = ['gallery.first', 'gallery.second'] as const;
 
 function Buttons() {
   const { t } = useTranslation();
@@ -27,10 +27,13 @@ function Buttons() {
 export function Controls() {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const [chosen, setChosen] = useState<(typeof CHOICES)[number]>('first');
+  const [chosen, setChosen] = useState<(typeof CHOICES)[number]>('gallery.first');
   return (
     <View style={styles.section}>
       <Buttons />
+      <AppText variant="headline" accessibilityRole="header">
+        {t('gallery.fields')}
+      </AppText>
       <TextField label={t('gallery.field')} value={text} onChangeText={setText} />
       <TextField
         label={t('gallery.fieldWithError')}
@@ -46,7 +49,7 @@ export function Controls() {
         {CHOICES.map((choice) => (
           <ChoiceRow
             key={choice}
-            label={t(`gallery.${choice}`)}
+            label={t(choice)}
             selected={chosen === choice}
             onSelect={() => {
               setChosen(choice);
