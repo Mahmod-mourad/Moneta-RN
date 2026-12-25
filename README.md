@@ -2,7 +2,7 @@
 
 A demo banking app for iOS and Android, built with Expo and React Native. **All data is mock data. There is no real bank and no real money.**
 
-**Status:** the project was just set up. It shows one placeholder screen. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
+**Status:** the project was just set up. It shows one placeholder screen, with an answer from a small native module in Swift and Kotlin. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
 ## Run it
 
@@ -13,7 +13,7 @@ pnpm install
 pnpm ios       # or: pnpm android
 ```
 
-The JavaScript bundles build for both platforms. The native builds have not been run yet.
+Both start a development build. The first one downloads a lot, see [Toolchain](docs/TOOLCHAIN.md). The app has been run on an iOS simulator and an Android emulator, not on a real phone.
 
 ## Checks
 
