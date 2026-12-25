@@ -21,7 +21,9 @@ pnpm install
 pnpm ios       # or: pnpm android
 ```
 
-The app signs in to a small mock bank, a Node project of mine (`Moneta-Mock-API`) that is not published yet. Start it first, in its own folder:
+Both start a development build. The first one downloads a lot, see [Toolchain](docs/TOOLCHAIN.md).
+
+The app signs in to a small mock bank, a Node project of mine (`Moneta-Mock-API`) that is not published yet. Start it first, in its folder:
 
 ```bash
 PORT=3111 npm start
@@ -29,8 +31,6 @@ adb reverse tcp:3111 tcp:3111   # Android only
 ```
 
 The demo person is `demo@moneta.test` with the password `moneta-demo-pass`. `EXPO_PUBLIC_BANK_URL` points the app at another address. A release build accepts only `https://`.
-
-Both start a development build. The first one downloads a lot, see [Toolchain](docs/TOOLCHAIN.md).
 
 ## Checks
 
