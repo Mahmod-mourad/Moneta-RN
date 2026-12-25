@@ -31,3 +31,12 @@ it('separates rows with hairlines, one fewer than the rows', async () => {
   );
   expect(screen.getAllByTestId('group-separator', { includeHiddenElements: true })).toHaveLength(2);
 });
+
+it('can explain itself below the rows', async () => {
+  await render(
+    <Group title="Language" footer="Restarts the app.">
+      <Text>first</Text>
+    </Group>,
+  );
+  expect(screen.getByText('Restarts the app.')).toBeOnTheScreen();
+});

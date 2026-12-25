@@ -8,12 +8,15 @@ import { AppText } from './AppText';
 export interface GroupProps {
   title: string;
   children: ReactNode;
+  /** A short note under the rows, about what choosing does. */
+  footer?: string;
   accessibilityRole?: 'radiogroup';
   testID?: string;
 }
 
 /** Rows that belong together, on one surface and apart by hairlines, under a heading. */
-export function Group({ title, children, accessibilityRole, testID = 'group' }: GroupProps) {
+export function Group(props: GroupProps) {
+  const { title, children, footer, accessibilityRole, testID = 'group' } = props;
   const { colors } = useTheme();
   const rows = Children.toArray(children);
   return (
@@ -40,6 +43,11 @@ export function Group({ title, children, accessibilityRole, testID = 'group' }: 
           </Fragment>
         ))}
       </View>
+      {footer === undefined ? null : (
+        <AppText variant="caption" tone="textSecondary" style={styles.title}>
+          {footer}
+        </AppText>
+      )}
     </View>
   );
 }

@@ -8,6 +8,7 @@ export interface ChoiceRowProps {
   label: string;
   selected: boolean;
   onSelect: () => void;
+  testID?: string;
 }
 
 /** The mark of a radio button, drawn, so that it needs no icon font and mirrors safely. */
@@ -24,7 +25,7 @@ function RadioMark({ selected }: { selected: boolean }) {
 }
 
 /** One option of a set where exactly one is chosen. The row highlights while pressed. */
-export function ChoiceRow({ label, selected, onSelect }: ChoiceRowProps) {
+export function ChoiceRow({ label, selected, onSelect, testID }: ChoiceRowProps) {
   const { colors } = useTheme();
   const android = Platform.OS === 'android';
   return (
@@ -32,6 +33,7 @@ export function ChoiceRow({ label, selected, onSelect }: ChoiceRowProps) {
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
+      testID={testID}
       onPress={onSelect}
       android_ripple={{ color: colors.border }}
       style={({ pressed }) => [
