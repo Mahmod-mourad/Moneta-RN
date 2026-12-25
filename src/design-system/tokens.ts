@@ -90,10 +90,9 @@ function platformColors(os: string, base: Record<ColorRole, string>): ThemeColor
 /**
  * Backgrounds, primary text and separators come from the platform, so that they look native.
  * The accent is the brand's, and secondary text is ours because the system one is too faint.
- * Platform colours follow the phone, so a forced scheme uses our own pairs.
  */
-export function themeColors(os: string, scheme: ColorScheme, followsSystem: boolean): ThemeColors {
-  return followsSystem ? platformColors(os, colors[scheme]) : colors[scheme];
+export function themeColors(os: string, scheme: ColorScheme): ThemeColors {
+  return platformColors(os, colors[scheme]);
 }
 
 export const transparent = 'transparent';

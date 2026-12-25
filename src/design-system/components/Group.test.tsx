@@ -1,21 +1,20 @@
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { ThemeProvider } from '../theme';
-import { colors } from '../tokens';
+import { themeColors } from '../tokens';
 import { Group } from './Group';
 
 it('shows its title as a heading above one surface', async () => {
   await render(
-    <ThemeProvider scheme="light">
-      <Group title="Language" testID="group">
-        <Text>first</Text>
-        <Text>second</Text>
-      </Group>
-    </ThemeProvider>,
+    <Group title="Language" testID="group">
+      <Text>first</Text>
+      <Text>second</Text>
+    </Group>,
   );
   expect(screen.getByRole('header', { name: 'Language' })).toBeOnTheScreen();
-  expect(screen.getByTestId('group')).toHaveStyle({ backgroundColor: colors.light.surface });
+  expect(screen.getByTestId('group')).toHaveStyle({
+    backgroundColor: themeColors('ios', 'light').surface,
+  });
   expect(screen.getByText('first')).toBeOnTheScreen();
   expect(screen.getByText('second')).toBeOnTheScreen();
 });

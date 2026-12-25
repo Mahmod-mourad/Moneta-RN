@@ -9,7 +9,7 @@ export { Group, type GroupProps } from './components/Group';
 export { LoadingView } from './components/LoadingView';
 export { ScreenContainer, type ScreenContainerProps } from './components/ScreenContainer';
 export { TextField, type TextFieldProps } from './components/TextField';
-export { ThemeProvider, useTheme } from './theme';
+export { useTheme } from './theme';
 export { useAnnounce } from './use-announce';
 export {
   borderWidth,
