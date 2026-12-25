@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Proves that the checks can fail: writes files that break each rule on purpose, runs the
-# checks on them, and lists every rule that stayed silent. Removes its files on exit.
+# Proves that the checks can fail: writes files that break each rule of this project on purpose,
+# runs the checks on them, and lists every rule that stayed silent. Removes its files on exit.
+# The rules that come with the presets (typescript-eslint, React) are not probed one by one.
 # Rules that share one message are probed one line each: `expect_at` looks for the line.
 # Run it after any change to eslint.config.mjs, .dependency-cruiser.cjs or check-size.sh.
 set -uo pipefail
@@ -64,13 +65,47 @@ export const cents = parseFloat('1.10');
 export const more = Number.parseFloat('1.10');
 export const rounded = (total: string) => Number(total);
 export const plus = (row: { price: string }) => +row.price;
+export interface Maybe { balance: number | null }
+export interface Many { amounts: number[] }
+export const later = (fee: number | undefined) => fee;
 TS
+# One line for each part of a pattern, so that a part that is cut out leaves its line silent.
+money_names=(amount balance total fee price rate spent amountDue \
+  paidAmount openBalance runningTotal lateFee unitPrice totalSpent paidAmounts)
+for name in "${money_names[@]}"; do echo "export interface I_$name { $name: number }"; done >"$A/domain/names.ts"
+sides=(marginLeft marginRight paddingLeft paddingRight left right borderLeftWidth borderRightWidth \
+  borderLeftColor borderRightColor borderTopLeftRadius borderTopRightRadius borderBottomLeftRadius \
+  borderBottomRightRadius)
+{ for name in "${sides[@]}"; do echo "export const s_$name = { $name: 1 };"; done
+  echo "export const l = { textAlign: 'left' };"
+  echo "export const r = { textAlign: 'right' };"; } >"$A/domain/sides.ts"
+platform=(Appearance AppState I18nManager NativeModules Settings)
+for name in "${platform[@]}"; do echo "export { $name } from 'react-native';"; done >"$A/presentation/wide.ts"
+said=(accessibilityHint accessibilityLabel error footer label message placeholder retryLabel title)
+for name in "${said[@]}"; do echo "export const P_$name = () => <X $name=\"Hello\" />;"; done >"$A/presentation/Said.tsx"
 cat >"$A/presentation/Words.tsx" <<'TSX'
 import { Text } from 'react-native';
 export const A = () => <Text>Hello</Text>;
 export const B = () => <Text accessibilityLabel="Hello" />;
 export const C = () => <Text accessibilityLabel={'Hello'} />;
+export const D = ({ on }: { on: boolean }) => <Text accessibilityLabel={on ? 'Yes' : 'No'} />;
+export const E = ({ on }: { on: boolean }) => <Text>{on ? 'Sent' : 'Not sent'}</Text>;
 TSX
+cat >"$A/presentation/Hooks.tsx" <<'TSX'
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+export function Hooks({ on, id }: { on: boolean; id: string }) {
+  if (on) useState(0);
+  useEffect(() => { document.title = id; }, []);
+  return <View />;
+}
+const styles = StyleSheet.create({ never: { flex: 1 } });
+TSX
+{ echo "export const five = (a: string, b: string, c: string, d: string, e: string) => a + b + c + d + e;"
+  echo "export const quiet = () => { try { JSON.parse('') } catch {} };"
+  echo "const unused = 1;"
+  echo "export const maze = (n: number) => { $(for i in $(seq 11); do printf 'if (n === %s) return %s; ' "$i" "$i"; done) return 0; };"
+} >"$A/domain/shape.ts"
 { echo "export function long(): void {"; for _ in $(seq 45); do echo "  void 0;"; done; echo "}"; } >"$A/domain/long.ts"
 for i in $(seq 260); do echo "export const v$i = $i;"; done >"$A/domain/file.ts"
 for i in $(seq 260); do echo "let v$i = $i"; done >"$A/data/Big.swift"
@@ -121,10 +156,23 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   "missing placeholder: ar a has no {{n}}" "empty text: ar blank" "built key in"; do
   expect "$rule"
 done
-for line in 1 2 3; do expect_at money.ts "$line" "Money is never a number"; done
+for line in 1 2 3 8 9 10; do expect_at money.ts "$line" "Money is never a number"; done
 for line in 4 5; do expect_at money.ts "$line" "parseFloat loses cents"; done
 for line in 6 7; do expect_at money.ts "$line" "Turning money into a number"; done
 expect_at Bad.tsx 6 "Use Start/End"
 expect_at Words.tsx 2 "Strings not allowed in JSX"
-for line in 3 4; do expect_at Words.tsx "$line" "Words on screen come from the locale files"; done
+for line in 3 4 5 6; do expect_at Words.tsx "$line" "Words on screen come from the locale files"; done
+# each <file> <how many lines> <text>
+each() { for line in $(seq "$2"); do expect_at "$1" "$line" "$3"; done; }
+each names.ts "${#money_names[@]}" "Money is never a number"
+each sides.ts "$((${#sides[@]} + 2))" "Use Start/End"
+each wide.ts "${#platform[@]}" "A screen does not change the platform"
+each Said.tsx "${#said[@]}" "Words on screen come from the locale files"
+expect_at Hooks.tsx 4 "react-hooks/rules-of-hooks"
+expect_at Hooks.tsx 5 "react-hooks/exhaustive-deps"
+expect_at Hooks.tsx 8 "react-native/no-unused-styles"
+expect_at shape.ts 1 "[max-params]"
+expect_at shape.ts 2 "[no-empty]"
+expect_at shape.ts 3 "no-unused-vars"
+expect_at shape.ts 4 "[complexity]"
 [ "$missed" -eq 0 ] && echo "Every rule can fail." || { echo "A silent rule protects nothing. Fix it."; exit 1; }

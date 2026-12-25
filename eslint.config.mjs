@@ -6,18 +6,20 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactNative from 'eslint-plugin-react-native';
 import tseslint from 'typescript-eslint';
 
-// `amount`, `amountDue` and `openingBalance`. Not `rate` at the end: `sampleRate` is no money.
+// `amount`, `fees`, `amountDue` and `openingBalance`. Not `rate` at the end: `sampleRate` is no money.
+// Not `limit`: a page of a list has one too. A limit on spending is called `limitAmount`.
 const MONEY =
-  '/^(amount|balance|total|fee|price|rate|spent|limit)([A-Z].*)?$|[a-z0-9](Amount|Balance|Total|Fee|Price|Spent)$/';
-const PHYSICAL = '/^((margin|padding)(Left|Right)|left|right|border(Left|Right)(Width|Color))$/';
+  '/^(amount|balance|total|fee|price|rate|spent)s?([A-Z].*)?$|[a-z0-9](Amount|Balance|Total|Fee|Price|Spent)s?$/';
+const PHYSICAL =
+  '/^((margin|padding)(Left|Right)|left|right|border(Left|Right)(Width|Color)|border(Top|Bottom)(Left|Right)Radius)$/';
 
 const moneyRules = [
   {
-    selector: `:matches(TSPropertySignature, PropertyDefinition)[key.name=${MONEY}] > TSTypeAnnotation > TSNumberKeyword`,
+    selector: `:matches(TSPropertySignature, PropertyDefinition)[key.name=${MONEY}] > TSTypeAnnotation > :matches(TSNumberKeyword, TSUnionType, TSArrayType):matches(TSNumberKeyword, :has(> TSNumberKeyword))`,
     message: 'Money is never a number. Use Money (or a decimal string at the network edge).',
   },
   {
-    selector: `Identifier[name=${MONEY}] > TSTypeAnnotation > TSNumberKeyword`,
+    selector: `Identifier[name=${MONEY}] > TSTypeAnnotation > :matches(TSNumberKeyword, TSUnionType, TSArrayType):matches(TSNumberKeyword, :has(> TSNumberKeyword))`,
     message: 'Money is never a number. Use Money (or a decimal string at the network edge).',
   },
   {
@@ -35,7 +37,7 @@ const moneyRules = [
 ];
 const layoutRules = [
   {
-    selector: `Property[key.name=${PHYSICAL}]`,
+    selector: `Property[key.name=${PHYSICAL}], Property[key.name="textAlign"][value.value=/^(left|right)$/]`,
     message: 'Use Start/End (marginStart, paddingEnd, start, end) so that Arabic mirrors.',
   },
 ];
@@ -102,6 +104,10 @@ export default tseslint.config(
         ...layoutRules,
         {
           selector: `JSXAttribute[name.name=${WORDS_IN_PROPS}] > Literal, JSXAttribute[name.name=${WORDS_IN_PROPS}] > JSXExpressionContainer > :matches(Literal, TemplateLiteral)`,
+          message: 'Words on screen come from the locale files: t(...).',
+        },
+        {
+          selector: `:matches(JSXElement, JSXAttribute[name.name=${WORDS_IN_PROPS}]) > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > :matches(Literal[raw=/^['"]/], TemplateLiteral)`,
           message: 'Words on screen come from the locale files: t(...).',
         },
       ],

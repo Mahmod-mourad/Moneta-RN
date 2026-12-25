@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# File-length limit for the Swift and Kotlin of the native modules: 250 non-blank, non-comment lines per file (see docs/adr).
+# File-length limit for the Swift and Kotlin of the native modules: 250 non-blank, non-comment lines per file, as ESLint holds TypeScript to.
 # ESLint checks TypeScript. This checks what ESLint cannot read.
 #
 # By default it reads the files in CHANGED_FILES (set by the local quality gate); --all checks
@@ -11,7 +11,7 @@
 #
 # Counts non-blank, non-comment lines (// lines and /* */ blocks). Limits:
 # SIZE_MAX_LINES (default 250) for source, SIZE_MAX_TEST_LINES (default 400)
-# for tests. Skips generated code, migrations, and build output.
+# for tests. Skips generated code and build output.
 #
 # Exception, per file, approved in review: a comment anywhere in the file with
 #   size-limit: allow <the reason, in words>
@@ -43,19 +43,18 @@ fi
 
 is_skipped() {
   case "$1" in
-    */Migrations/*|Migrations/*|*/migrations/*|migrations/*) return 0 ;;
-    */obj/*|obj/*|*/bin/*|bin/*|*/node_modules/*) return 0 ;;
+    */node_modules/*) return 0 ;;
     # Gradle build output. Only for Kotlin: a build/ folder elsewhere can hold
     # real source (a build script, a build feature).
     */build/*.kt|build/*.kt|*/build/*.kts|build/*.kts) return 0 ;;
-    *.generated.swift|*/DerivedData/*|*/.build/*|.build/*|*.g.cs|*.g.i.cs|*.Designer.cs|*.designer.cs|*ModelSnapshot.cs|*.generated.*|*/generated/*|generated/*) return 0 ;;
+    */DerivedData/*|*/.build/*|.build/*|*.generated.*|*/generated/*|generated/*) return 0 ;;
   esac
   return 1
 }
 
 is_test() {
   case "$1" in
-    *.Tests/*|*/tests/*|tests/*|*/test/*|test/*|*/androidTest/*|*Tests.cs|*Test.cs|*Test.kt|*Tests/*|*UITests/*|*Tests.swift|*.test.*|*.spec.*) return 0 ;;
+    */test/*|test/*|*/androidTest/*|*Test.kt|*Tests/*|*UITests/*|*Tests.swift|*.test.*|*.spec.*) return 0 ;;
   esac
   return 1
 }
@@ -102,6 +101,5 @@ EOF
 
 echo "Files over the size limit (non-blank, non-comment lines):"
 for o in "${over[@]}"; do echo "  $o"; done
-echo "Split each at a seam: one file per use-case, reads apart from writes, one"
-echo "component per region. The limit is in CONTEXT.md and docs/adr."
+echo "Split each at a seam, so that both halves can be understood alone."
 exit 1

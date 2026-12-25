@@ -3,7 +3,7 @@
 #   scripts/e2e.sh ios .maestro/launch.yaml
 #   scripts/e2e.sh android .maestro/launch.yaml
 # Uses the simulator called "Moneta RN" and the emulator called "moneta", never another one.
-# The pictures a flow takes are in .expo/e2e/<platform>/<flow>/takeScreenshot.
+# The pictures a flow takes are below .expo/e2e/<platform>/<flow>/, in a folder with the date.
 set -euo pipefail
 platform="${1:?ios or android}"
 flow="${2:?path of a flow}"
