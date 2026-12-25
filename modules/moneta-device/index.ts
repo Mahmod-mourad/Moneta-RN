@@ -5,6 +5,8 @@ interface MonetaDeviceModule {
   isDeviceLockSet(): boolean;
   elapsedMs(): number;
   setPrivacyCover(isOn: boolean): Promise<void>;
+  /** iOS only. */
+  setSwitchDirection(isRightToLeft: boolean): Promise<void>;
   /** Android only. */
   setDarkSystemButtons(isDark: boolean): Promise<void>;
 }
@@ -28,6 +30,11 @@ export function elapsedMs(): number {
 /** While it is on, the app switcher shows no content of the app. */
 export function setPrivacyCover(isOn: boolean): Promise<void> {
   return native.setPrivacyCover(isOn);
+}
+
+/** On Android a switch follows the views around it by itself. */
+export async function setSwitchDirection(isRightToLeft: boolean): Promise<void> {
+  if (Platform.OS === 'ios') await native.setSwitchDirection(isRightToLeft);
 }
 
 /**

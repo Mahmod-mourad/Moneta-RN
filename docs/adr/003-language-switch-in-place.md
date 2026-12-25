@@ -11,7 +11,7 @@ What the installed sources say (React Native 0.88, react-native-screens 4.31, Ex
 
 ## Decision
 
-- `Shell` in `src/bootstrap/App.tsx` tells the direction to those three: the outermost view (`DirectionProvider`), the headers (`LocaleProvider`) and the tab bar.
+- `Shell` in `src/bootstrap/App.tsx` tells the direction to four places: the outermost view (`DirectionProvider`), the headers (`LocaleProvider`), the tab bar, and the switches of iOS. React Native mirrors the view around a `UISwitch` and not the switch itself, so "off" looked like "on". A few lines in `modules/moneta-device` tell it.
 - `followLanguage` changes the words and the direction in one step when the person picks a language, and when the app comes back to the front and the phone's language is another one.
 - `I18nManager` is still set, for whatever React Native draws outside our outermost view.
 - Scroll views that go up and down are not mirrored on iOS (`useVerticalScroll`). React Native mirrors a right-to-left scroll view with a transform, so that a sideways list starts on the right. Since iOS 26 the system draws the large title inside the scroll view, and there it came out as mirror writing. Only the content is given the direction.
@@ -38,7 +38,7 @@ What the installed sources say (React Native 0.88, react-native-screens 4.31, Ex
 
 ## Compared with the iOS app
 
-The same behaviour as [ADR 003 there](https://github.com/Mahmod-mourad/Moneta-iOS/blob/main/docs/adr/003-in-app-language-switch.md), with more work. SwiftUI takes the direction from the environment in one line. Here three places are told, and scroll views need care.
+The same behaviour as [ADR 003 there](https://github.com/Mahmod-mourad/Moneta-iOS/blob/main/docs/adr/003-in-app-language-switch.md), with more work. SwiftUI takes the direction from the environment in one line. Here four places are told, and scroll views need care.
 
 ## Interview answer (60 seconds)
 

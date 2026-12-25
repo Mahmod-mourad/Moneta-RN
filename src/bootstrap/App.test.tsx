@@ -3,6 +3,8 @@ import { renderRouter } from 'expo-router/testing-library';
 import { useState } from 'react';
 import { Text, TextInput } from 'react-native';
 
+import { setSwitchDirection } from '@modules/moneta-device';
+
 import { App } from './App';
 import { createAppDependencies } from './create-app-dependencies';
 import { createTestPorts } from './test-ports';
@@ -39,6 +41,7 @@ it('starts in the saved language, with the tab bar in its direction', async () =
 it('turns to Arabic in place: the words, the views and the tab bar, and nothing typed is lost', async () => {
   const { settings } = await start();
   expect(tree()).toContain('"layoutDirection":"ltr"');
+  expect(setSwitchDirection).toHaveBeenLastCalledWith(false);
   await fireEvent.changeText(screen.getByTestId('draft'), 'half a sen');
 
   await act(() => {
@@ -49,6 +52,7 @@ it('turns to Arabic in place: the words, the views and the tab bar, and nothing 
   expect(tree()).not.toContain('"layoutDirection":"ltr"');
   expect(tree()).toContain('"direction":"rtl"');
   expect(tree()).toContain('الرئيسية');
+  expect(setSwitchDirection).toHaveBeenLastCalledWith(true);
   expect(screen.getByTestId('draft')).toHaveProp('value', 'half a sen');
 });
 
