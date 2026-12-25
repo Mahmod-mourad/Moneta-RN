@@ -4,15 +4,15 @@
  * is not ported: the app's language is `ar`, not `ar-EG`, and CLDR gives `ar` Latin digits.
  * `displayRoundsToTheCurrencyDecimals` has no counterpart: `Money` has no fraction of a minor unit.
  *
- * The expected strings are what ICU (CLDR 49, Node 26) prints for `en` and `ar`. Whether Hermes on a
- * phone agrees is not tested here.
+ * English is written as ICU (CLDR 49, Node 26) writes it. Arabic has ICU's digits, sign and symbols,
+ * and its own direction marks: see `seen`.
  */
+import bidiFactory from 'bidi-js';
+
 import { formatMoney, formatMoneyParts } from './format-money';
-import { CURRENCIES, Money } from './money';
+import { CURRENCIES, type Currency, Money } from './money';
 
 const NBSP = '\u00a0';
-const RLM = '\u200f';
-const LRM = '\u200e';
 
 const parse = (text: string, currency: Money['currency']) => {
   const value = Money.parse(text, currency);
@@ -33,14 +33,37 @@ it.each([
   expect(formatMoney(parse(amount, currency), 'en')).toBe(expected);
 });
 
-it.each([
-  ['1234.50', 'EUR', `${RLM}1,234.50${NBSP}€`],
-  ['1234.50', 'USD', `${RLM}1,234.50${NBSP}US$`],
-  ['1234.50', 'EGP', `${RLM}1,234.50${NBSP}ج.م.${RLM}`],
-  ['1234.50', 'AED', `${RLM}1,234.50${NBSP}د.إ.${RLM}`],
-  ['-5', 'SAR', `${RLM}${LRM}-5.00${NBSP}ر.س.${RLM}`],
-] as const)('formats %s %s in Arabic', (amount, currency, expected) => {
-  expect(formatMoney(parse(amount, currency), 'ar')).toBe(expected);
+/**
+ * What the eye sees from left to right, after the Unicode bidirectional algorithm has run. The
+ * order of the characters in the string says nothing about it: ICU's own `US$` came out as `$US`,
+ * and as `$-50.75 US` when negative, on both platforms.
+ */
+const bidi = bidiFactory();
+const seen = (text: string): string =>
+  bidi
+    .getReorderedString(text, bidi.getEmbeddingLevels(text, 'rtl'))
+    .replace(/[\u200e\u200f\u2066-\u2069]/g, '')
+    .replaceAll(NBSP, ' ');
+
+const SEEN_SYMBOL: Record<Currency, string> = {
+  EUR: '€',
+  USD: 'US$',
+  // Arabic letters run the other way, so their first letter is the last one from the left.
+  EGP: '.م.ج',
+  AED: '.إ.د',
+  SAR: '.س.ر',
+};
+
+describe.each(CURRENCIES)('%s in Arabic', (currency) => {
+  it.each(['1234.50', '-1234.50'])('reads as one number and one symbol: %s', (amount) => {
+    const text = formatMoney(parse(amount, currency), 'ar');
+    expect(seen(text)).toBe(`${SEEN_SYMBOL[currency]} ${amount.replace('1234', '1,234')}`);
+  });
+
+  it('stays in one piece between Latin words', () => {
+    const text = formatMoney(parse('-5', currency), 'ar');
+    expect(seen(`من Netflix ${text} Visa`)).toBe(`Visa ${SEEN_SYMBOL[currency]} -5.00 Netflix نم`);
+  });
 });
 
 it('largeValueKeepsPrecision: groups a value above 2^53 minor units exactly', () => {
@@ -67,11 +90,12 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
 
 it.each([
   ['en', -500n, ['-', '€*', '5.00']],
-  ['ar', -500n, [`${RLM}${LRM}-5.00${NBSP}`, '€*']],
+  ['ar', -500n, [' -5.00', '€*']],
 ] as const)(
   'marks the currency apart from the number in %s, so it can be drawn smaller',
   (language, minorUnits, expected) => {
     const parts = formatMoneyParts(Money.of(minorUnits, 'EUR'), language);
-    expect(parts.map((part) => `${part.text}${part.isCurrency ? '*' : ''}`)).toEqual(expected);
+    const pieces = parts.map((part) => `${seen(part.text)}${part.isCurrency ? '*' : ''}`);
+    expect(pieces).toEqual(expected);
   },
 );
