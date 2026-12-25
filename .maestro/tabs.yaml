@@ -1,20 +1,17 @@
-# Each of the four tabs opens its own screen.
+# Each of the four tabs opens its own screen. The tabs are found by their names, as a person does:
+# Maestro cannot see their test ids on either platform.
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml
-- tapOn:
-    id: 'tab-transactions'
+- tapOn: 'Transactions'
 - assertVisible:
     id: 'screen-transactions'
-- tapOn:
-    id: 'tab-transfer'
+- tapOn: 'Transfer'
 - assertVisible:
     id: 'screen-transfer'
-- tapOn:
-    id: 'tab-settings'
+- tapOn: 'Settings'
 - assertVisible:
     id: 'screen-settings'
-- tapOn:
-    id: 'tab-home'
+- tapOn: 'Home'
 - assertVisible:
     id: 'screen-home'

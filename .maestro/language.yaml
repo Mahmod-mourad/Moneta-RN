@@ -1,0 +1,26 @@
+# The language and the direction change in place, both ways, and the choice is there after the app
+# is closed and opened again.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- tapOn: 'Settings'
+- tapOn:
+    id: 'language-ar'
+- assertVisible: 'اللغة'
+- takeScreenshot: 'settings-arabic'
+- tapOn: 'الرئيسية'
+- assertVisible: 'لا توجد حسابات'
+- takeScreenshot: 'home-arabic'
+# launch.yaml stops the app before it opens it.
+- runFlow: launch.yaml
+- assertVisible: 'لا توجد حسابات'
+- tapOn: 'الإعدادات'
+- assertVisible: 'اللغة'
+- takeScreenshot: 'settings-arabic-relaunched'
+- tapOn:
+    id: 'language-en'
+- assertVisible: 'Language'
+- takeScreenshot: 'settings-english'
+# Leaves the app as it was found.
+- tapOn:
+    id: 'language-system'

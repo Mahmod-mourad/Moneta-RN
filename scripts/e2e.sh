@@ -3,6 +3,7 @@
 #   scripts/e2e.sh ios .maestro/launch.yaml
 #   scripts/e2e.sh android .maestro/launch.yaml
 # Uses the simulator called "Moneta RN" and the emulator called "moneta", never another one.
+# The pictures a flow takes are in .expo/e2e/<platform>/<flow>/takeScreenshot.
 set -euo pipefail
 platform="${1:?ios or android}"
 flow="${2:?path of a flow}"
@@ -26,4 +27,4 @@ esac
 [ -n "$device" ] || { echo "The Moneta device for $platform is not running." >&2; exit 1; }
 curl -sf --max-time 5 http://localhost:8081/status >/dev/null || { echo "Metro is not running: pnpm start" >&2; exit 1; }
 
-maestro --device "$device" test "$flow"
+maestro --device "$device" test --test-output-dir ".expo/e2e/$platform/$(basename "$flow" .yaml)" "$flow"

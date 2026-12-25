@@ -1,0 +1,28 @@
+# Settings and the gallery in one language and one appearance. A tap on the open tab goes back to
+# its first screen, on both platforms.
+appId: com.moneta.rn
+---
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-${LANGUAGE}'
+- tapOn:
+    id: 'appearance-${APPEARANCE}'
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: '${LOOK}-1-settings'
+- tapOn:
+    id: 'gallery-link'
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: '${LOOK}-2-gallery'
+- scroll
+- takeScreenshot: '${LOOK}-3-gallery'
+- scroll
+- takeScreenshot: '${LOOK}-4-gallery'
+- scroll
+- takeScreenshot: '${LOOK}-5-gallery'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back

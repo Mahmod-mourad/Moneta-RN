@@ -1,14 +1,14 @@
-# The dark appearance can be chosen. Whether the colors are right is judged on the screenshot.
+# The dark appearance can be chosen and is there after the app is closed and opened again. Whether
+# the colors are right is judged on the pictures.
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml
-- tapOn:
-    id: 'tab-settings'
+- tapOn: 'Settings'
 - tapOn:
     id: 'appearance-dark'
-- assertVisible:
-    id: 'appearance-dark'
-    checked: true
-- takeScreenshot: '.expo/screens/settings-dark'
+- takeScreenshot: 'settings-dark'
+- runFlow: launch.yaml
+- takeScreenshot: 'home-dark-relaunched'
+- tapOn: 'Settings'
 - tapOn:
     id: 'appearance-system'

@@ -1,0 +1,22 @@
+# Pictures of Settings and of every component, in both languages and appearances, to be looked at
+# in review (ADR 005). Development build only.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/pictures-of.yaml
+    env: { LOOK: 'en-light', LANGUAGE: en, APPEARANCE: light }
+- runFlow:
+    file: helpers/pictures-of.yaml
+    env: { LOOK: 'en-dark', LANGUAGE: en, APPEARANCE: dark }
+- runFlow:
+    file: helpers/pictures-of.yaml
+    env: { LOOK: 'ar-dark', LANGUAGE: ar, APPEARANCE: dark }
+- runFlow:
+    file: helpers/pictures-of.yaml
+    env: { LOOK: 'ar-light', LANGUAGE: ar, APPEARANCE: light }
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-system'
+- tapOn:
+    id: 'appearance-system'
