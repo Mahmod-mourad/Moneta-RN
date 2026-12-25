@@ -14,7 +14,9 @@ function TabStack({ titleKey }: { titleKey: TitleKey }) {
     Platform.OS === 'ios'
       ? { headerLargeTitleEnabled: true }
       : { headerStyle: { backgroundColor: colors.background }, headerShadowVisible: false };
-  return <Stack screenOptions={{ title: t(titleKey), ...header }} />;
+  // What shows behind a screen while it slides away is the same as the screen.
+  const contentStyle = { backgroundColor: colors.background };
+  return <Stack screenOptions={{ title: t(titleKey), contentStyle, ...header }} />;
 }
 
 export const HomeStack = () => <TabStack titleKey="tabs.home" />;

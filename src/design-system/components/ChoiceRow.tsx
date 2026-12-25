@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '../theme';
 import { borderWidth, mark, minTouchTarget, spacing } from '../tokens';
@@ -12,16 +12,19 @@ export interface ChoiceRowProps {
   testID?: string;
 }
 
+/** Grows with the text beside it, as the system's own does. */
 function Checkmark({ selected }: { selected: boolean }) {
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const size = mark.size * fontScale;
   return (
-    <View style={styles.mark}>
+    <View style={[styles.mark, { width: size, height: size }]}>
       {selected ? (
         <SymbolView
           testID="choice-mark"
           name={{ ios: 'checkmark' }}
           weight="semibold"
-          size={mark.check}
+          size={mark.check * fontScale}
           tintColor={colors.accent}
         />
       ) : null}
