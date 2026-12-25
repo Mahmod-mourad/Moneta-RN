@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
-import { useStaysInSight } from '../keep-in-sight';
+import { useFollowedField } from '../keyboard-scroller';
 import { useTheme } from '../theme';
 import { borderWidth, minTouchTarget, radius, spacing, typography } from '../tokens';
 import { useAnnounce } from '../use-announce';
@@ -10,13 +10,15 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
   /** Shown under the field, given to screen readers as its hint and announced. */
   error?: string | undefined;
+  /** How often it was wrong. The same words are announced again when this goes up. */
+  tries?: number;
 }
 
 /** A text field with a visible label and an error line. The error is words, not colour alone. */
-export function TextField({ label, error, ...input }: TextFieldProps) {
+export function TextField({ label, error, tries, ...input }: TextFieldProps) {
   const { colors } = useTheme();
-  useAnnounce(error);
-  const { frameProps, inputProps } = useStaysInSight(input);
+  useAnnounce(error, tries);
+  const { frameProps, inputProps } = useFollowedField(input);
   const look = {
     color: colors.textPrimary,
     backgroundColor: colors.surface,

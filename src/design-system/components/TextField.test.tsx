@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 
-import { FieldInSight, FieldInSightContext } from '../keep-in-sight';
+import { KeyboardScroller, KeyboardScrollerContext } from '../keyboard-scroller';
 import { themeColors } from '../tokens';
 import { TextField } from './TextField';
 
@@ -28,6 +28,15 @@ it('shows the error as text, gives it as the hint and announces it', async () =>
   expect(screen.getByText('Not an address')).toBeOnTheScreen();
   expect(screen.getByLabelText('Email').props['accessibilityHint']).toBe('Not an address');
   expect(announce).toHaveBeenCalledWith('Not an address');
+});
+
+it('announces the same error again when the next try is wrong too', async () => {
+  const wrong = (tries: number) => <TextField label="Email" error="Not an address" tries={tries} />;
+  await render(wrong(1));
+  await screen.rerender(wrong(1));
+  expect(announce).toHaveBeenCalledTimes(1);
+  await screen.rerender(wrong(2));
+  expect(announce).toHaveBeenCalledTimes(2);
 });
 
 it('shows no error when there is none', async () => {
@@ -57,8 +66,8 @@ it('tells its screen when typing starts, goes on and ends, and still tells its o
   const onFocus = jest.fn();
   const onBlur = jest.fn();
   const field = <TextField label="Email" value="" onFocus={onFocus} onBlur={onBlur} />;
-  const inSight = Object.assign(new FieldInSight(), { setField, show });
-  await render(<FieldInSightContext value={inSight}>{field}</FieldInSightContext>);
+  const scroller = Object.assign(new KeyboardScroller(), { setField, show });
+  await render(<KeyboardScrollerContext value={scroller}>{field}</KeyboardScrollerContext>);
 
   await fireEvent(screen.getByLabelText('Email'), 'focus');
   expect(setField).toHaveBeenLastCalledWith(expect.anything());

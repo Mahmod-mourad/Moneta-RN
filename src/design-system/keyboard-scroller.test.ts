@@ -1,4 +1,6 @@
-import { distanceToShow, FieldInSight } from './keep-in-sight';
+import { Keyboard } from 'react-native';
+
+import { distanceToShow, KeyboardScroller } from './keyboard-scroller';
 import { spacing } from './tokens';
 
 const at = (top: number, height: number) => ({
@@ -10,11 +12,11 @@ const at = (top: number, height: number) => ({
 /** A scroll view from 100 to 700 that is already scrolled down by 50. */
 function screenWith(field: ReturnType<typeof at> | null) {
   const scrollTo = jest.fn();
-  const inSight = new FieldInSight();
-  inSight.setScroll({ ...at(100, 600), scrollTo });
-  inSight.scrolledTo(50);
-  inSight.setField(field);
-  return { inSight, scrollTo };
+  const scroller = new KeyboardScroller();
+  scroller.setScroll({ ...at(100, 600), scrollTo });
+  scroller.scrolledTo(50);
+  scroller.setField(field);
+  return { scroller, scrollTo };
 }
 
 describe('distanceToShow', () => {
@@ -40,33 +42,42 @@ it('does not move while the field is in sight', () => {
 });
 
 it('scrolls on from where it is when the keyboard covers the field', () => {
-  const { inSight, scrollTo } = screenWith(at(500, 90));
-  inSight.keyboardMoved(550);
+  const { scroller, scrollTo } = screenWith(at(500, 90));
+  scroller.keyboardMoved(550);
   expect(scrollTo).toHaveBeenCalledWith({ y: 50 + 590 + spacing.sm - 550 });
 });
 
-it('scrolls again when an error makes the field taller', () => {
-  const { inSight, scrollTo } = screenWith(at(440, 90));
-  inSight.keyboardMoved(550);
+it('scrolls for a taller field that did not need it before', () => {
+  const { scroller, scrollTo } = screenWith(at(440, 90));
+  scroller.keyboardMoved(550);
   expect(scrollTo).not.toHaveBeenCalled();
-  inSight.setField(at(440, 120));
+  scroller.setField(at(440, 120));
   expect(scrollTo).toHaveBeenCalledWith({ y: 50 + 560 + spacing.sm - 550 });
 });
 
 it('does nothing when no field is typed in, or after typing ended', () => {
-  const { inSight, scrollTo } = screenWith(null);
-  inSight.keyboardMoved(200);
-  inSight.setField(at(500, 90));
+  const { scroller, scrollTo } = screenWith(null);
+  scroller.keyboardMoved(200);
+  scroller.setField(at(500, 90));
   scrollTo.mockClear();
-  inSight.setField(null);
-  inSight.show();
+  scroller.setField(null);
+  scroller.show();
   expect(scrollTo).not.toHaveBeenCalled();
 });
 
 it('forgets a keyboard that closed', () => {
-  const { inSight, scrollTo } = screenWith(null);
-  inSight.keyboardMoved(200);
-  inSight.keyboardMoved(Number.POSITIVE_INFINITY);
-  inSight.setField(at(500, 90));
+  const { scroller, scrollTo } = screenWith(null);
+  scroller.keyboardMoved(200);
+  scroller.keyboardMoved(Number.POSITIVE_INFINITY);
+  scroller.setField(at(500, 90));
   expect(scrollTo).not.toHaveBeenCalled();
+});
+
+it('knows a keyboard that was open before the screen was', () => {
+  jest
+    .spyOn(Keyboard, 'metrics')
+    .mockReturnValue({ screenX: 0, screenY: 550, width: 300, height: 300 });
+  const { scrollTo } = screenWith(at(500, 90));
+  expect(scrollTo).toHaveBeenCalledWith({ y: 50 + 590 + spacing.sm - 550 });
+  jest.restoreAllMocks();
 });

@@ -10,13 +10,16 @@ import {
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { useVerticalScroll } from '../direction';
-import { FieldInSightContext, useFieldInSight } from '../keep-in-sight';
+import { KeyboardScrollerContext, useKeyboardScroller } from '../keyboard-scroller';
 import { useTheme } from '../theme';
 import { spacing } from '../tokens';
 
 export interface ScreenContainerProps {
   children: ReactNode;
-  /** False when the content scrolls by itself, such as a list. */
+  /**
+   * False when the content scrolls by itself, such as a list or a `StateLayout`. It then reaches
+   * both sides of the screen, and keeps its own content clear of a notch there.
+   */
   scrolls?: boolean;
   /**
    * The sides that keep clear of notches and system bars. By default only left and right: the
@@ -63,9 +66,9 @@ interface ScrollingProps {
  */
 function Scrolling({ testID, edges, children }: ScrollingProps) {
   const scroll = useVerticalScroll();
-  const { inSight, scrollProps } = useFieldInSight();
+  const { scroller, scrollProps } = useKeyboardScroller();
   return (
-    <FieldInSightContext value={inSight}>
+    <KeyboardScrollerContext value={scroller}>
       <ScrollView
         testID={testID}
         keyboardShouldPersistTaps="handled"
@@ -78,7 +81,7 @@ function Scrolling({ testID, edges, children }: ScrollingProps) {
           {children}
         </SafeAreaView>
       </ScrollView>
-    </FieldInSightContext>
+    </KeyboardScrollerContext>
   );
 }
 
@@ -88,7 +91,7 @@ export function ScreenContainer(props: ScreenContainerProps) {
   const { colors } = useTheme();
   return (
     <SafeAreaView
-      edges={scrolls ? edges.filter((edge) => !isSide(edge)) : edges}
+      edges={edges.filter((edge) => !isSide(edge))}
       testID={testID}
       style={[styles.fill, { backgroundColor: colors.background }]}
     >
