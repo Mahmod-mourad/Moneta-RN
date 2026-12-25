@@ -9,16 +9,19 @@ export interface ScreenContainerProps {
   children: ReactNode;
   /** False when the content scrolls by itself, such as a list. */
   scrolls?: boolean;
-  /** The sides that keep clear of notches and system bars. */
+  /**
+   * The sides that keep clear of notches and system bars. By default only left and right: the
+   * header and the tab bar already keep the top and the bottom clear.
+   */
   edges?: readonly Edge[];
   testID?: string;
 }
 
-const ALL_EDGES: readonly Edge[] = ['top', 'bottom', 'left', 'right'];
+const SIDE_EDGES: readonly Edge[] = ['left', 'right'];
 
 /** The frame of every screen: background, safe area, keyboard and scrolling. */
 export function ScreenContainer(props: ScreenContainerProps) {
-  const { children, scrolls = true, edges = ALL_EDGES, testID = 'screen' } = props;
+  const { children, scrolls = true, edges = SIDE_EDGES, testID = 'screen' } = props;
   const { colors } = useTheme();
   return (
     <SafeAreaView

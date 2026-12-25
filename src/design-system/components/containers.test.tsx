@@ -54,3 +54,14 @@ it('screen container can leave scrolling to its content', async () => {
   expect(screen.getByText('a list')).toBeOnTheScreen();
   expect(screen.queryByTestId('screen-scroll')).not.toBeOnTheScreen();
 });
+
+it('leaves the top and the bottom to the header and the tab bar', async () => {
+  await render(
+    <ScreenContainer testID="screen">
+      <Text>content</Text>
+    </ScreenContainer>,
+  );
+  const edges = screen.getByTestId('screen').props['edges'] as Record<string, string>;
+  const kept = Object.keys(edges).filter((side) => edges[side] !== 'off');
+  expect(kept.sort()).toEqual(['left', 'right']);
+});
