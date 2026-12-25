@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format:check": "prettier --check .",
-    "arch": "depcruise --config .dependency-cruiser.cjs src modules",
+    "arch": "depcruise --config .dependency-cruiser.cjs src modules packages",
     "size:native": "bash scripts/check-size.sh --all",
     "locales": "node scripts/check-locales.mjs",
     "test": "jest",
@@ -27,6 +27,7 @@
     "e2e": "bash scripts/e2e.sh"
   },
   "dependencies": {
+    "@moneta/networking": "workspace:*",
     "expo": "58.1.5",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",

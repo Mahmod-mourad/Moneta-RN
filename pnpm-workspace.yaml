@@ -1,3 +1,6 @@
+packages:
+  - 'packages/*'
+
 # Fixed versions for packages that only our tools pull in (Jest, Expo fingerprint, jsdom).
 # Each line names the vulnerable range, so it stops applying once the tools update themselves.
 # Remove a line when `pnpm why` no longer needs it. Checked in module 5.
