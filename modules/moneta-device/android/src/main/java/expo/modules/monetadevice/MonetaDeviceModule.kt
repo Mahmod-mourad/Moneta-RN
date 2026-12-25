@@ -5,6 +5,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import androidx.core.view.WindowInsetsControllerCompat
 import expo.modules.kotlin.exception.Exceptions
@@ -55,11 +56,21 @@ class MonetaDeviceModule : Module() {
     }
   }
 
-  /** The back, home and recents buttons. The system draws the bar behind them to fit. */
+  /**
+   * The back, home and recents buttons. The system draws the bar behind them to fit.
+   *
+   * React Native styles the status bar through the window's own controller. From then on Android
+   * ignores the older flags, and the androidx helper still sets those, so it does nothing here.
+   */
   private fun styleButtons(activity: Activity) {
     val isDark = hasDarkButtons ?: return
-    WindowInsetsControllerCompat(activity.window, activity.window.decorView)
-      .isAppearanceLightNavigationBars = isDark
+    val window = activity.window
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      val flag = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+      window.insetsController?.setSystemBarsAppearance(if (isDark) flag else 0, flag)
+    } else {
+      WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = isDark
+    }
   }
 
   /** Before Android 13 only FLAG_SECURE hides the picture, and it also stops screenshots. */
