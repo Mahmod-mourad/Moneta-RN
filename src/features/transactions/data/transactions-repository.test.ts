@@ -1,0 +1,220 @@
+/** Ported from CachedTransactionsRepositoryTests.swift in the iOS app. */
+import { ApiError } from '@moneta/networking';
+
+import { hasMore } from '../domain/feed';
+import { NO_FILTER } from '../domain/transaction-filter';
+import { createTestFeed, START } from './test-bank';
+
+type Rig = ReturnType<typeof createTestFeed>;
+
+const feedOf = async ({ repository }: Rig) => {
+  const { rows } = await repository.list({ filter: NO_FILTER, search: null, limit: 1000 });
+  return rows.map(({ bookedAt }) => (bookedAt.getTime() - START) / 60_000);
+};
+const more = async ({ repository }: Rig) => hasMore((await repository.feed()).windows);
+const loadAll = async (rig: Rig) => {
+  while (await more(rig)) await rig.repository.loadOlder();
+};
+const foundIn = async ({ repository }: Rig, text: string) => {
+  const search = { text, in: 'found' } as const;
+  return (await repository.list({ filter: NO_FILTER, search, limit: 100 })).rows.map(
+    ({ id }) => id,
+  );
+};
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+describe('the feed', () => {
+  it('goes through two accounts in one order, and never puts a row in the middle', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [100, 90, 80, 70, 60, 50, 40]);
+    rig.bank.set('b', [95, 45, 35, 25, 15]);
+    await rig.repository.refresh(['a', 'b']);
+    const seen = [await feedOf(rig)];
+    while (await more(rig)) {
+      await rig.repository.loadOlder();
+      seen.push(await feedOf(rig));
+    }
+    const all = [100, 95, 90, 80, 70, 60, 50, 45, 40, 35, 25, 15];
+    expect(seen.at(-1)).toEqual(all);
+    for (const step of seen) expect(step).toEqual(all.slice(0, step.length));
+  });
+
+  it('takes new rows, and drops one that the bank took back', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [50, 40, 30, 20]);
+    await rig.repository.refresh(['a']);
+    await rig.repository.loadOlder();
+    rig.bank.set('a', [60, 50, 30, 20]);
+    await rig.repository.refresh(['a']);
+    expect(await feedOf(rig)).toEqual([60, 50, 30, 20]);
+  });
+
+  it('has no hole when an older page arrives after the feed started again', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [10, 9, 8, 7, 6, 5]);
+    await rig.repository.refresh(['a']);
+    rig.bank.holds = ({ cursor }) => cursor !== undefined;
+    const older = rig.repository.loadOlder();
+    while (rig.bank.held === 0) await settle();
+    rig.bank.holds = null;
+    const now = [20, 19, 18, 17, 16, 15, 14, 10, 9, 8, 7, 6, 5];
+    rig.bank.set('a', now);
+    await rig.repository.refresh(['a']);
+    rig.bank.release();
+    await older;
+    expect(await feedOf(rig)).toEqual([20, 19, 18]);
+    await loadAll(rig);
+    expect(await feedOf(rig)).toEqual(now);
+  });
+
+  it('loads the whole history in large pages', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [10, 9, 8, 7]);
+    await rig.repository.refresh(['a']);
+    await rig.repository.backfill();
+    expect(await more(rig)).toBe(false);
+    expect(rig.bank.requests.map(({ limit }) => limit)).toEqual(['50', '100']);
+  });
+
+  it('forgets a closed account', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [9, 8, 7, 6]);
+    rig.bank.set('b', [5]);
+    await rig.repository.refresh(['a', 'b']);
+    await rig.repository.refresh(['b']);
+    expect(await feedOf(rig)).toEqual([5]);
+    expect(await more(rig)).toBe(false);
+  });
+
+  it('keeps everything when one of the accounts does not answer', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [3, 2, 1]);
+    await rig.repository.refresh(['a']);
+    rig.bank.set('a', [4]);
+    rig.bank.error = new ApiError({ kind: 'offline' });
+    await expect(rig.repository.refresh(['a'])).rejects.toMatchObject({ failure: 'offline' });
+    expect(await feedOf(rig)).toEqual([3, 2, 1]);
+  });
+
+  it('saves all of a page or nothing', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [3, 2, 1]);
+    await rig.repository.refresh(['a']);
+    rig.bank.set('a', [6]);
+    rig.file.failOn = 'INTO feed_windows';
+    await expect(rig.repository.refresh(['a'])).rejects.toThrow();
+    expect(await feedOf(rig)).toEqual([3, 2, 1]);
+  });
+
+  it('says how old it is by the account that was asked longest ago', async () => {
+    const rig = createTestFeed();
+    expect((await rig.repository.feed()).updatedAt).toBeNull();
+    await rig.repository.refresh(['a']);
+    rig.clock.now += 5000;
+    await rig.repository.refresh(['a']);
+    expect((await rig.repository.feed()).updatedAt?.getTime()).toBe(START + 5000);
+  });
+
+  it('is empty for the next person', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [3, 2, 1]);
+    await rig.repository.refresh(['a']);
+    rig.people.signedOut();
+    rig.people.signedIn('sam');
+    expect(await feedOf(rig)).toEqual([]);
+    expect(await rig.repository.find('a-003')).toBeNull();
+  });
+});
+
+describe('a row that cannot be shown exactly', () => {
+  it.each([
+    ['1.234', 'EUR'],
+    ['1e3', 'EUR'],
+    ['', 'EUR'],
+    ['1,50', 'EUR'],
+    ['-1.00', 'XXX'],
+    ['-1.00', 'eur'],
+    ['999999999999999999.00', 'EUR'],
+  ])('is skipped and never guessed: %s %s', async (amount, currency) => {
+    const rig = createTestFeed();
+    rig.bank.rows['a'] = [{ at: 100 }, { at: 90, amount, currency }, { at: 80 }];
+    await rig.repository.refresh(['a']);
+    expect(await feedOf(rig)).toEqual([100, 80]);
+    expect((await rig.repository.feed()).windows[0]?.hasSkipped).toBe(true);
+  });
+
+  it('does not end the history, and hides no hole in another account', async () => {
+    const rig = createTestFeed({ pageSize: 2 });
+    const broken = { amount: 'oops' };
+    rig.bank.rows['a'] = [{ at: 100, ...broken }, { at: 90, ...broken }, { at: 80 }, { at: 70 }];
+    rig.bank.set('b', [95, 85, 75]);
+    await rig.repository.refresh(['a', 'b']);
+    // Nothing before 90 yet, although B has 85: A may have rows between them.
+    expect(await feedOf(rig)).toEqual([95]);
+    await loadAll(rig);
+    expect(await feedOf(rig)).toEqual([95, 85, 80, 75, 70]);
+  });
+});
+
+describe('a search', () => {
+  it('asks every account, and cuts the list where it would have a hole', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [100, 90, 80, 70]);
+    rig.bank.set('b', [85, 10]);
+    expect(await rig.repository.search('Shop', ['a', 'b'])).toBe(true);
+    expect(await foundIn(rig, 'Shop')).toEqual(['a-100', 'a-090', 'b-085', 'a-080']);
+    expect(await rig.repository.find('b-085')).not.toBeNull();
+  });
+
+  it('leaves the feed alone, so that no gap is hidden', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [3, 2, 1]);
+    await rig.repository.refresh(['a']);
+    rig.bank.set('a', [20, 19, 18, 17, 3, 2, 1]);
+    await rig.repository.search('Shop', ['a']);
+    expect(await feedOf(rig)).toEqual([3, 2, 1]);
+    await rig.repository.refresh(['a']);
+    await loadAll(rig);
+    expect(await feedOf(rig)).toEqual([20, 19, 18, 17, 3, 2, 1]);
+  });
+
+  it('is not replaced by the late answer to an older one', async () => {
+    const rig = createTestFeed();
+    rig.bank.rows['a'] = [
+      { at: 2, merchant: 'Cafe' },
+      { at: 1, merchant: 'Car' },
+    ];
+    rig.bank.holds = () => true;
+    const typing = new AbortController();
+    const first = rig.repository.search('Ca', ['a'], typing.signal);
+    const second = rig.repository.search('Cafe', ['a']);
+    rig.bank.release(1);
+    await second;
+    typing.abort();
+    rig.bank.release();
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' });
+    expect(await foundIn(rig, 'Cafe')).toEqual(['a-002']);
+  });
+
+  it('never shows the rows of one text under another', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [1]);
+    await rig.repository.search('Shop', ['a']);
+    expect(await foundIn(rig, 'Sho')).toEqual([]);
+  });
+
+  it('is not saved when it was given up while it waited to be saved', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [1]);
+    const typing = new AbortController();
+    const block = Promise.withResolvers<undefined>();
+    const busy = rig.people.current().read(() => block.promise);
+    const search = rig.repository.search('Shop', ['a'], typing.signal);
+    await settle();
+    typing.abort();
+    block.resolve(undefined);
+    await busy;
+    await expect(search).rejects.toMatchObject({ name: 'AbortError' });
+    expect(await foundIn(rig, 'Shop')).toEqual([]);
+  });
+});

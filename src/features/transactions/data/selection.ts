@@ -1,0 +1,67 @@
+/** Turns a filter into the parts of a statement. Values never become part of the text. */
+import type { SqlValue } from '@/database';
+
+import { startOfDay } from '../domain/local-day';
+import {
+  normalized,
+  type TransactionFilter,
+  type TransactionSort,
+} from '../domain/transaction-filter';
+
+export interface Selection {
+  readonly where: string;
+  readonly order: string;
+  readonly values: readonly SqlValue[];
+}
+
+type Condition = readonly [sql: string, ...values: SqlValue[]];
+
+// The time and the id settle rows of the same size, so the order is always the same.
+const ORDER: Record<TransactionSort, string> = {
+  newest: 'booked_at DESC, id DESC',
+  oldest: 'booked_at ASC, id ASC',
+  largest: 'ABS(amount_minor) DESC, booked_at DESC, id DESC',
+  smallest: 'ABS(amount_minor) ASC, booked_at DESC, id DESC',
+};
+
+function conditionsOf(filter: TransactionFilter): Condition[] {
+  const { accountId, from, through, categories, minimum, maximum } = filter;
+  const conditions: Condition[] = [];
+  if (accountId !== null) conditions.push(['account_id = ?', accountId]);
+  if (from !== null) conditions.push(['booked_at >= ?', startOfDay(from).getTime()]);
+  if (through !== null) conditions.push(['booked_at < ?', startOfDay(through, 1).getTime()]);
+  if (categories.length > 0) {
+    conditions.push([`category IN (${categories.map(() => '?').join(', ')})`, ...categories]);
+  }
+  if (minimum !== null) conditions.push(sizeCondition('>=', minimum));
+  if (maximum !== null) conditions.push(sizeCondition('<=', maximum));
+  return conditions;
+}
+
+const sizeCondition = (compare: '>=' | '<=', size: bigint): Condition => [
+  `ABS(amount_minor) ${compare} CAST(? AS INTEGER)`,
+  String(size),
+];
+
+/** What a person typed, anywhere in the text. `%` and `_` mean themselves. */
+function textCondition(text: string): Condition {
+  const pattern = `%${text.replace(/[\\%_]/g, String.raw`\$&`)}%`;
+  const inColumn = (column: string) => String.raw`${column} LIKE ? ESCAPE '\'`;
+  const sql = ['description', 'merchant', 'category'].map(inColumn).join(' OR ');
+  return [`(${sql})`, pattern, pattern, pattern];
+}
+
+export function selectionOf(
+  filter: TransactionFilter,
+  { text, since }: { text?: string | undefined; since?: Date | null } = {},
+): Selection {
+  const rules = normalized(filter);
+  const conditions = conditionsOf(rules);
+  if (text !== undefined) conditions.push(textCondition(text));
+  if (since) conditions.push(['booked_at >= ?', since.getTime()]);
+  return {
+    where: conditions.map(([sql]) => sql).join(' AND ') || 'TRUE',
+    order: ORDER[rules.sort],
+    values: conditions.flatMap(([, ...values]) => values),
+  };
+}
