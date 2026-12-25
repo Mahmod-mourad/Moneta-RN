@@ -9,10 +9,10 @@ export function PlaceholderScreen() {
   const lock = isDeviceLockSet() ? 'on' : 'off';
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+      <Text accessibilityRole="header" style={[styles.title, { color: palette.textPrimary }]}>
         Moneta
       </Text>
-      <Text style={{ color: palette.text }}>{`Device lock: ${lock}`}</Text>
+      <Text style={{ color: palette.textPrimary }}>{`Device lock: ${lock}`}</Text>
     </View>
   );
 }
@@ -25,5 +25,5 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.md,
   },
-  title: { fontSize: typography.title },
+  title: typography.title,
 });
