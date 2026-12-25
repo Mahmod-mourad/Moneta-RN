@@ -1,28 +1,31 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
+import { type EdgeInsets, SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { insetsOf } from '../test-insets';
 import { StateLayout } from './StateLayout';
 
-const bars = { top: 0, bottom: 0 };
-
+// Under Jest no native view tells the provider how large it is.
 jest.mock('react-native-safe-area-context', () => ({
-  ...jest.requireActual<object>('react-native-safe-area-context/jest/mock'),
-  SafeAreaView: 'SafeAreaView',
+  ...jest.requireActual<object>('react-native-safe-area-context'),
   SafeAreaProvider: ({ children }: { children: unknown }) => children,
   useSafeAreaFrame: () => ({ x: 0, y: 0, width: 402, height: 874 }),
-  useSafeAreaInsets: () => bars,
 }));
 
-it.each([
-  ['a header and a tab bar above and below', { top: 171, bottom: 83 }, 620],
-  ['bars that are not part of the screen', { top: 0, bottom: 0 }, 874],
-])('centres in the space between %s', async (_name, insets, minHeight) => {
-  Object.assign(bars, insets);
-  await render(
-    <StateLayout>
-      <Text>Nothing here</Text>
-    </StateLayout>,
+const show = (insets: EdgeInsets) =>
+  render(
+    <SafeAreaInsetsContext value={insets}>
+      <StateLayout>
+        <Text>Nothing here</Text>
+      </StateLayout>
+    </SafeAreaInsetsContext>,
   );
+
+it.each([
+  ['a header and a tab bar above and below', insetsOf(171, 0, 83, 0), 620],
+  ['bars that are not part of the screen', insetsOf(0, 0, 0, 0), 874],
+])('centres in the space between %s', async (_name, insets, minHeight) => {
+  await show(insets);
   // The scroll view under this Jest preset keeps the style of its content as a prop.
   const scroller = screen.getByTestId('state').parent?.parent?.props ?? {};
   expect(StyleSheet.flatten(scroller['contentContainerStyle'])).toMatchObject({
@@ -33,13 +36,6 @@ it.each([
 });
 
 it('reaches both sides of the screen, with only the words clear of a notch', async () => {
-  await render(
-    <StateLayout>
-      <Text>Nothing here</Text>
-    </StateLayout>,
-  );
-  expect(Object.values(screen.getByTestId('state').props['edges'] as string[]).sort()).toEqual([
-    'left',
-    'right',
-  ]);
+  await show(insetsOf(0, 48, 0, 59));
+  expect(screen.getByTestId('state')).toHaveStyle({ paddingStart: 59, paddingEnd: 48 });
 });

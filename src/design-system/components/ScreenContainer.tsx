@@ -7,12 +7,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
+import type { Edge } from 'react-native-safe-area-context';
 
 import { useVerticalScroll } from '../direction';
 import { KeyboardScrollerContext, useKeyboardScroller } from '../keyboard-scroller';
 import { useTheme } from '../theme';
 import { spacing } from '../tokens';
+import { SafeArea } from './SafeArea';
 
 export interface ScreenContainerProps {
   children: ReactNode;
@@ -77,9 +78,9 @@ function Scrolling({ testID, edges, children }: ScrollingProps) {
         {...scroll}
         {...scrollProps}
       >
-        <SafeAreaView testID={`${testID}-content`} edges={edges} style={styles.content}>
-          {children}
-        </SafeAreaView>
+        <SafeArea testID={`${testID}-content`} edges={edges}>
+          <View style={styles.content}>{children}</View>
+        </SafeArea>
       </ScrollView>
     </KeyboardScrollerContext>
   );
@@ -90,7 +91,7 @@ export function ScreenContainer(props: ScreenContainerProps) {
   const { children, scrolls = true, edges = SIDE_EDGES, testID = 'screen' } = props;
   const { colors } = useTheme();
   return (
-    <SafeAreaView
+    <SafeArea
       edges={edges.filter((edge) => !isSide(edge))}
       testID={testID}
       style={[styles.fill, { backgroundColor: colors.background }]}
@@ -104,7 +105,7 @@ export function ScreenContainer(props: ScreenContainerProps) {
           children
         )}
       </AboveKeyboard>
-    </SafeAreaView>
+    </SafeArea>
   );
 }
 

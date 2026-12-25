@@ -15,6 +15,8 @@ export function DirectionProvider(props: { direction: Direction; children: React
   );
 }
 
+export const useDirection = (): Direction => use(DirectionContext);
+
 /**
  * The styles of anything that scrolls up and down. On iOS React Native mirrors a right-to-left
  * scroll view with a transform, and its content back, so that a sideways list starts on the
@@ -22,7 +24,7 @@ export function DirectionProvider(props: { direction: Direction; children: React
  * came out mirrored. Up and down needs no mirroring, so only the content is told the direction.
  */
 export function useVerticalScroll(content?: StyleProp<ViewStyle>) {
-  const direction = use(DirectionContext);
+  const direction = useDirection();
   if (Platform.OS !== 'ios') return { contentContainerStyle: content };
   return { style: styles.notMirrored, contentContainerStyle: [content, { direction }] };
 }

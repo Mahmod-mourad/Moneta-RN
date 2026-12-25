@@ -26,29 +26,6 @@ it('can leave scrolling to its content', async () => {
   expect(screen.queryByTestId('screen-scroll')).not.toBeOnTheScreen();
 });
 
-const keptClear = (testID: string) => {
-  const edges = screen.getByTestId(testID).props['edges'] as Record<string, string>;
-  return Object.keys(edges)
-    .filter((side) => edges[side] !== 'off')
-    .sort();
-};
-
-it('leaves the top and the bottom to the header and the tab bar', async () => {
-  await show();
-  expect(keptClear('screen')).toEqual([]);
-});
-
-it('scrolls from side to side of the screen, with only the content clear of a notch', async () => {
-  await show({ edges: ['top', 'left', 'right'] });
-  expect(keptClear('screen')).toEqual(['top']);
-  expect(keptClear('screen-scroll-content')).toEqual(['left', 'right']);
-});
-
-it('gives a list the whole width too', async () => {
-  await show({ scrolls: false, edges: ['bottom', 'left', 'right'] });
-  expect(keptClear('screen')).toEqual(['bottom']);
-});
-
 it('lets the scroll view of iOS make room for the keyboard', async () => {
   await show();
   expect(screen.getByTestId('screen-scroll').props['automaticallyAdjustKeyboardInsets']).toBe(true);

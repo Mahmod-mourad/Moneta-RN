@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   SafeAreaProvider,
-  SafeAreaView,
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
 import { useVerticalScroll } from '../direction';
 import { spacing } from '../tokens';
+import { SafeArea } from './SafeArea';
 
 const SIDES = ['left', 'right'] as const;
 
@@ -18,9 +18,9 @@ function Centred({ children }: { children: ReactNode }) {
   const scroll = useVerticalScroll([styles.content, { minHeight: height - top - bottom }]);
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" alwaysBounceVertical={false} {...scroll}>
-      <SafeAreaView testID="state" edges={SIDES} style={styles.words}>
-        {children}
-      </SafeAreaView>
+      <SafeArea testID="state" edges={SIDES}>
+        <View style={styles.words}>{children}</View>
+      </SafeArea>
     </ScrollView>
   );
 }
