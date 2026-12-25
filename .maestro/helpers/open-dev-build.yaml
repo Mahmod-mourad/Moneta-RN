@@ -1,24 +1,15 @@
-# Opens the development build on the Metro server of this Mac. Needs `pnpm start`.
-# On Android run `adb reverse tcp:8081 tcp:8081` first (scripts/e2e.sh does it).
+# Starts the development build on the Metro server of this Mac. Needs `pnpm start`.
+# On Android `adb reverse tcp:8081 tcp:8081` comes first (scripts/e2e.sh does it).
+# The link itself starts the app. Launching it first loses the link when the app is still busy
+# starting. The last three parameters keep the developer menu and its introduction out of the way.
 appId: com.moneta.rn
 ---
-- launchApp:
-    stopApp: true
-- openLink: monetarn://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
+- stopApp
+- openLink: exp+moneta-rn://?__expo_url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1
 # iOS asks once whether the link may open the app.
 - runFlow:
     when:
+      platform: iOS
       visible: 'Open'
     commands:
       - tapOn: 'Open'
-# The developer menu introduces itself on the first launch.
-- runFlow:
-    when:
-      visible: 'Continue'
-    commands:
-      - tapOn: 'Continue'
-- runFlow:
-    when:
-      visible: 'Close'
-    commands:
-      - tapOn: 'Close'

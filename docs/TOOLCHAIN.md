@@ -12,7 +12,7 @@ Checked on 2026-12-25 on one Mac (Apple silicon, 16 GB).
 | Xcode               | 27.3 (SDK 58 needs 26.4 or newer)                                  | installed                                                        |
 | Java                | 17 (Zulu)                                                          | installed, also used by Maestro                                  |
 | Android build       | compileSdk 37, targetSdk 36, build tools 37.0.0, NDK 27.1.12297006 | React Native's version catalog. Gradle downloads what is missing |
-| Maestro             | MAESTRO_VERSION                                                    | `brew install mobile-dev-inc/tap/maestro`                        |
+| Maestro             | 2.14.0                                                             | `brew install mobile-dev-inc/tap/maestro`                        |
 
 The app runs on iOS 16.4 or newer and Android 7 (API 24) or newer. Tested only on the devices below.
 
@@ -20,6 +20,17 @@ The app runs on iOS 16.4 or newer and Android 7 (API 24) or newer. Tested only o
 | --------------------------------------------------- | ------------------- |
 | Simulator "Moneta RN", iPhone 18 Pro                | iOS 27.2            |
 | Emulator "moneta", Pixel 6 size, no Google services | Android 14 (API 34) |
+
+## How long a build takes
+
+Development builds for one simulator and one emulator (arm64 only), measured once each.
+
+| Build                   | iOS          | Android |
+| ----------------------- | ------------ | ------- |
+| First, with downloads   | 20 min       | 79 min  |
+| Second, nothing changed | not measured | 62 s    |
+
+Most of the first build was downloading over a slow connection, and the Android one had to start again after the network failed. It fetched the NDK, the build tools and about 400 MB of React Native libraries.
 
 ## What matters in SDK 58
 
