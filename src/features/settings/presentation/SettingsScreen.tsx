@@ -1,56 +1,79 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
 import { AppText, ChoiceRow, Group, ScreenContainer, useAnnounce } from '@/design-system';
 
-import {
-  type Appearance,
-  APPEARANCES,
-  LANGUAGE_CHOICES,
-  type LanguageChoice,
-} from '../domain/preferences';
-import { useSettingsViewModel } from './use-settings-view-model';
+import { APPEARANCES, LANGUAGE_CHOICES } from '../domain/preferences';
+import { type SettingsViewModel, useSettingsViewModel } from './use-settings-view-model';
 
-/** Every word on the screen. The caller reads them from the locale files. */
-export interface SettingsTexts {
-  languageTitle: string;
-  languages: Record<LanguageChoice, string>;
-  appearanceTitle: string;
-  appearances: Record<Appearance, string>;
-  saveFailed: string;
+export interface SettingsScreenProps {
+  /** The layout direction is still the old one, and only closing the app will change it. */
+  restartNeeded?: boolean;
+  /** Put below the choices by the composition root. */
+  footer?: ReactNode;
 }
 
-export function SettingsScreen({ texts }: { texts: SettingsTexts }) {
-  const model = useSettingsViewModel();
-  useAnnounce(model.saveFailed ? texts.saveFailed : undefined);
+function LanguageGroup({ model }: { model: SettingsViewModel }) {
+  const { t } = useTranslation();
   return (
-    <ScreenContainer>
-      {model.saveFailed ? (
+    <Group
+      title={t('settings.language.title')}
+      footer={t('settings.language.note')}
+      accessibilityRole="radiogroup"
+    >
+      {LANGUAGE_CHOICES.map((language) => (
+        <ChoiceRow
+          key={language}
+          testID={`language-${language}`}
+          label={t(`settings.language.${language}`)}
+          selected={model.language === language}
+          onSelect={() => {
+            model.selectLanguage(language);
+          }}
+        />
+      ))}
+    </Group>
+  );
+}
+
+function AppearanceGroup({ model }: { model: SettingsViewModel }) {
+  const { t } = useTranslation();
+  return (
+    <Group title={t('settings.appearance.title')} accessibilityRole="radiogroup">
+      {APPEARANCES.map((appearance) => (
+        <ChoiceRow
+          key={appearance}
+          testID={`appearance-${appearance}`}
+          label={t(`settings.appearance.${appearance}`)}
+          selected={model.appearance === appearance}
+          onSelect={() => {
+            model.selectAppearance(appearance);
+          }}
+        />
+      ))}
+    </Group>
+  );
+}
+
+export function SettingsScreen({ restartNeeded = false, footer }: SettingsScreenProps) {
+  const { t } = useTranslation();
+  const model = useSettingsViewModel();
+  const problem = model.saveFailed
+    ? t('settings.saveFailed')
+    : restartNeeded
+      ? t('settings.language.restartNeeded')
+      : undefined;
+  useAnnounce(problem);
+  return (
+    <ScreenContainer testID="screen-settings">
+      {problem === undefined ? null : (
         <AppText tone="danger" accessibilityRole="alert">
-          {texts.saveFailed}
+          {problem}
         </AppText>
-      ) : null}
-      <Group title={texts.languageTitle} accessibilityRole="radiogroup">
-        {LANGUAGE_CHOICES.map((language) => (
-          <ChoiceRow
-            key={language}
-            label={texts.languages[language]}
-            selected={model.language === language}
-            onSelect={() => {
-              model.selectLanguage(language);
-            }}
-          />
-        ))}
-      </Group>
-      <Group title={texts.appearanceTitle} accessibilityRole="radiogroup">
-        {APPEARANCES.map((appearance) => (
-          <ChoiceRow
-            key={appearance}
-            label={texts.appearances[appearance]}
-            selected={model.appearance === appearance}
-            onSelect={() => {
-              model.selectAppearance(appearance);
-            }}
-          />
-        ))}
-      </Group>
+      )}
+      <LanguageGroup model={model} />
+      <AppearanceGroup model={model} />
+      {footer}
     </ScreenContainer>
   );
 }

@@ -13,7 +13,7 @@ export {
   resolveLanguage,
 } from './domain/preferences';
 export { SettingsProvider, usePreferences } from './presentation/settings-context';
-export { SettingsScreen, type SettingsTexts } from './presentation/SettingsScreen';
+export { SettingsScreen, type SettingsScreenProps } from './presentation/SettingsScreen';
 export type { PreferencesState } from './service/preferences-state';
 
 export function createSettings({ storage }: { storage: KeyValueStorage }): PreferencesState {

@@ -8,7 +8,16 @@
       "title": "Language",
       "system": "Phone language",
       "en": "English",
-      "ar": "العربية"
-    }
+      "ar": "العربية",
+      "note": "Changing between English and Arabic restarts the app.",
+      "restartNeeded": "Close the app and open it again to finish changing the language."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "system": "Phone setting",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "saveFailed": "Your choice was not saved. Try again."
   }
 }

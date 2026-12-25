@@ -1,18 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { I18nextProvider } from 'react-i18next';
 
 import { AppText, useTheme } from '@/design-system';
-import { SettingsScreen, type SettingsTexts } from '@/features/settings';
+import { SettingsScreen } from '@/features/settings';
+import { createI18n } from '@/i18n/create-i18n';
 
 import { AppProviders } from './AppProviders';
 import { createAppDependencies } from './create-app-dependencies';
-
-const texts: SettingsTexts = {
-  languageTitle: 'Language',
-  languages: { system: 'Phone language', en: 'English', ar: 'العربية' },
-  appearanceTitle: 'Appearance',
-  appearances: { system: 'Phone setting', light: 'Light', dark: 'Dark' },
-  saveFailed: 'Not saved',
-};
 
 function SchemeProbe() {
   return <AppText>{`scheme: ${useTheme().scheme}`}</AppText>;
@@ -30,10 +24,12 @@ function createStorage(entries: Record<string, string> = {}) {
 
 async function start(storage = createStorage()) {
   await render(
-    <AppProviders dependencies={createAppDependencies({ storage })}>
-      <SchemeProbe />
-      <SettingsScreen texts={texts} />
-    </AppProviders>,
+    <I18nextProvider i18n={createI18n('en')}>
+      <AppProviders dependencies={createAppDependencies({ storage })}>
+        <SchemeProbe />
+        <SettingsScreen />
+      </AppProviders>
+    </I18nextProvider>,
   );
 }
 
