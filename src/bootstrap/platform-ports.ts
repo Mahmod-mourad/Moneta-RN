@@ -1,10 +1,21 @@
+import { randomUUID } from 'expo-crypto';
 import { getLocales } from 'expo-localization';
 import Storage from 'expo-sqlite/kv-store';
-import { AppState, I18nManager } from 'react-native';
+import { AppState, type AppStateStatus, I18nManager } from 'react-native';
 
 import { applyNativeAppearance } from '@/features/settings';
+import { elapsedMs, setPrivacyCover } from '@modules/moneta-device';
 
+import { bankAddress } from './bank-address';
 import type { AppPorts } from './create-app-dependencies';
+import { ownerDevice } from './owner-device';
+import { secrets } from './secrets';
+
+const onAppState = (wanted: AppStateStatus) => (listener: () => void) => {
+  AppState.addEventListener('change', (state) => {
+    if (state === wanted) listener();
+  });
+};
 
 /** What the app is started with on a phone. */
 export function createPlatformPorts(): AppPorts {
@@ -23,10 +34,12 @@ export function createPlatformPorts(): AppPorts {
       I18nManager.forceRTL(direction === 'rtl');
     },
     phoneLanguages: () => getLocales().map((locale) => locale.languageTag),
-    onForeground: (listener) => {
-      AppState.addEventListener('change', (state) => {
-        if (state === 'active') listener();
-      });
-    },
+    onForeground: onAppState('active'),
+    onBackground: onAppState('background'),
+    secrets,
+    owner: ownerDevice,
+    elapsedMs,
+    coverInAppSwitcher: (isOn) => void setPrivacyCover(isOn),
+    bank: { baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__), newId: randomUUID },
   };
 }

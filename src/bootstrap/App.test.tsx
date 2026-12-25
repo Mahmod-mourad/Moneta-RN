@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { useState } from 'react';
-import { TextInput } from 'react-native';
+import { Text, TextInput } from 'react-native';
 
 import { App } from './App';
 import { createAppDependencies } from './create-app-dependencies';
@@ -13,16 +13,19 @@ function Home() {
 }
 const Empty = () => null;
 
-async function start(options?: Parameters<typeof createTestPorts>[0]) {
+async function start(options?: Parameters<typeof createTestPorts>[0] & { url?: string }) {
   const dependencies = createAppDependencies(createTestPorts(options).ports);
-  await renderRouter({
-    _layout: () => <App dependencies={dependencies} />,
-    '(home)/index': Home,
-    'transactions/index': Empty,
-    'transfer/index': Empty,
-    'settings/index': Empty,
-  });
-  return dependencies.settings;
+  await renderRouter(
+    {
+      _layout: () => <App dependencies={dependencies} />,
+      '(home)/index': Home,
+      'transactions/index': () => <Text>Transactions here</Text>,
+      'transfer/index': Empty,
+      'settings/index': Empty,
+    },
+    options?.url === undefined ? {} : { initialUrl: options.url },
+  );
+  return dependencies;
 }
 
 const tree = () => JSON.stringify(screen.toJSON());
@@ -34,7 +37,7 @@ it('starts in the saved language, with the tab bar in its direction', async () =
 });
 
 it('turns to Arabic in place: the words, the views and the tab bar, and nothing typed is lost', async () => {
-  const settings = await start();
+  const { settings } = await start();
   expect(tree()).toContain('"layoutDirection":"ltr"');
   await fireEvent.changeText(screen.getByTestId('draft'), 'half a sen');
 
@@ -47,4 +50,37 @@ it('turns to Arabic in place: the words, the views and the tab bar, and nothing 
   expect(tree()).toContain('"direction":"rtl"');
   expect(tree()).toContain('الرئيسية');
   expect(screen.getByTestId('draft')).toHaveProp('value', 'half a sen');
+});
+
+describe('a person', () => {
+  const signIn = async () => {
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'demo@moneta.test');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'moneta-demo-pass');
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+  };
+
+  it('who is not signed in sees no part of the app', async () => {
+    await start({ isSignedIn: false });
+    expect(await screen.findByTestId('screen-sign-in')).toBeOnTheScreen();
+    expect(tree()).not.toContain('Transactions');
+  });
+
+  it('gets to the link they opened, after signing in', async () => {
+    await start({ isSignedIn: false, url: '/transactions' });
+    await screen.findByTestId('screen-sign-in');
+    await signIn();
+    expect(await screen.findByText('Transactions here')).toBeOnTheScreen();
+  });
+
+  it('sees nothing of the app any more when the server ends the session', async () => {
+    const { auth, queries } = await start();
+    await screen.findByTestId('draft');
+    queries.setQueryData(['accounts'], ['secret']);
+    await act(() => {
+      auth.session.expired();
+    });
+    expect(screen.queryByTestId('draft')).toBeNull();
+    expect(screen.getByText('Your session ended. Sign in again to continue.')).toBeOnTheScreen();
+    expect(queries.getQueryData(['accounts'])).toBeUndefined();
+  });
 });

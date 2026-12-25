@@ -1,7 +1,17 @@
-/** Runs the real route files of `src/app`, with the ports the app is started with. */
+/** Runs the real route files of `src/app` for a person who is signed in. */
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
+
+jest.mock('./platform-ports', () => ({
+  createPlatformPorts: () =>
+    jest.requireActual<typeof import('./test-ports')>('./test-ports').createTestPorts().ports,
+}));
+
+// The first render loads the whole app. On a busy machine that takes longer than one test may.
+beforeAll(async () => {
+  await renderRouter('src/app', { initialUrl: '/' });
+}, 120_000);
 
 it.each([
   ['/', 'screen-home', 'No accounts'],
@@ -16,6 +26,7 @@ it.each([
 it('shows Settings in its tab', async () => {
   await renderRouter('src/app', { initialUrl: '/settings' });
   expect(screen.getByTestId('screen-settings')).toBeOnTheScreen();
+  expect(screen.getByText('demo@moneta.test')).toBeOnTheScreen();
 });
 
 it('keeps a tab bar with four named tabs', async () => {

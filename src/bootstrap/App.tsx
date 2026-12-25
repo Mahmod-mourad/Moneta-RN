@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { directionOf } from '@/core/language';
 import { DirectionProvider } from '@/design-system';
+import { SessionGate } from '@/features/auth';
 import { useLanguage } from '@/i18n/use-language';
 
 import { AppProviders } from './AppProviders';
@@ -22,7 +23,9 @@ function Shell() {
       <NavigationTheme>
         <StatusBar style="auto" />
         <DirectionProvider direction={direction}>
-          <AppTabs direction={direction} />
+          <SessionGate>
+            <AppTabs direction={direction} />
+          </SessionGate>
         </DirectionProvider>
       </NavigationTheme>
     </LocaleProvider>

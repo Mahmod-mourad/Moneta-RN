@@ -1,12 +1,27 @@
-/** For tests: ports that keep everything in memory and write down what happened, in order. */
+import type { AppPorts } from './create-app-dependencies';
+import { createTestSecrets, SAVED_SESSION, testBank, testOwner } from './test-person';
+
 interface TestPortOptions {
+  /** Somebody is signed in already. True when it is left out. */
+  isSignedIn?: boolean;
   saved?: Record<string, string>;
   phone?: readonly string[];
 }
 
+function createTestStorage(saved: Record<string, string> = {}, log: string[]): AppPorts['storage'] {
+  const map = new Map(Object.entries({ installed: 'yes', ...saved }));
+  return {
+    get: (key) => map.get(key) ?? null,
+    set: (key, value) => {
+      log.push(`save ${key}=${value}`);
+      map.set(key, value);
+    },
+  };
+}
+
+/** Ports that keep everything in memory and write down what happened, in order. */
 export function createTestPorts(options: TestPortOptions = {}) {
   const log: string[] = [];
-  const map = new Map(Object.entries(options.saved ?? {}));
   const listeners: (() => void)[] = [];
   let phone = options.phone ?? ['en-US'];
   return {
@@ -19,13 +34,7 @@ export function createTestPorts(options: TestPortOptions = {}) {
       });
     },
     ports: {
-      storage: {
-        get: (key: string) => map.get(key) ?? null,
-        set: (key: string, value: string) => {
-          log.push(`save ${key}=${value}`);
-          map.set(key, value);
-        },
-      },
+      storage: createTestStorage(options.saved, log),
       applyAppearance: (appearance: string) => {
         log.push(`appearance ${appearance}`);
       },
@@ -36,6 +45,14 @@ export function createTestPorts(options: TestPortOptions = {}) {
       onForeground: (listener: () => void) => {
         listeners.push(listener);
       },
-    },
+      onBackground: () => undefined,
+      secrets: createTestSecrets(options.isSignedIn === false ? {} : SAVED_SESSION),
+      owner: testOwner,
+      elapsedMs: () => 0,
+      coverInAppSwitcher: (isOn: boolean) => {
+        log.push(`cover ${String(isOn)}`);
+      },
+      bank: testBank,
+    } satisfies AppPorts,
   };
 }

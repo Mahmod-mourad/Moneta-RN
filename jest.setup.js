@@ -5,3 +5,12 @@ jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
 );
+// Our own native module is not in a test. A phone with a screen lock, on which no time passes.
+jest.mock('@modules/moneta-device', () => ({
+  isDeviceLockSet: jest.fn(() => true),
+  elapsedMs: jest.fn(() => 0),
+  setPrivacyCover: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));

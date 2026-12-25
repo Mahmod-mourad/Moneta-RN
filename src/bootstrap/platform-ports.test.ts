@@ -34,14 +34,18 @@ it.each([
   expect(force).toHaveBeenCalledWith(isRtl);
 });
 
-it('calls back when the app comes to the front, not when it leaves', () => {
+it('tells going away from coming back, and neither from the app switcher', () => {
   const listen = jest.spyOn(AppState, 'addEventListener');
-  const listener = jest.fn();
-  createPlatformPorts().onForeground(listener);
-  const change = listen.mock.calls[0]?.[1];
-  change?.('background');
-  change?.('inactive');
-  expect(listener).not.toHaveBeenCalled();
-  change?.('active');
-  expect(listener).toHaveBeenCalledTimes(1);
+  const [back, away] = [jest.fn(), jest.fn()];
+  createPlatformPorts().onForeground(back);
+  createPlatformPorts().onBackground(away);
+  const say = (state: 'active' | 'inactive' | 'background') => {
+    listen.mock.calls.forEach(([, change]) => {
+      change(state);
+    });
+    return [away.mock.calls.length, back.mock.calls.length];
+  };
+  expect(say('inactive')).toEqual([0, 0]);
+  expect(say('background')).toEqual([1, 0]);
+  expect(say('active')).toEqual([1, 1]);
 });
