@@ -1,0 +1,45 @@
+# 009: The lock takes the app away instead of covering it
+
+**Date:** 2026-12-25
+**Status:** Accepted. Not yet run on a device.
+
+## Context
+
+A person hands over an unlocked phone, or leaves it on a table. The bank app must ask for its owner again: at launch, and after more than 30 seconds in the background. The picture in the app switcher must show no balances.
+
+Three things go wrong easily:
+
+- **The clock.** The time of day can be set back by hand. JavaScript's `performance.now()` cannot, but on Android it stands still while the phone sleeps, so an hour in a pocket can count as seconds.
+- **"Not enrolled".** iOS uses that for a phone without Face ID that still has a passcode. Android uses it for a phone with no screen lock at all. Read the same way on both, one of them is a way in or a way to lock the owner out.
+- **An error.** Storage may fail, or the prompt may not open.
+
+## Decision
+
+- **`SessionGate` shows either the app, or the lock screen, never both.** While it is locked the tabs do not exist, so Android's back button, a link or a screen reader finds nothing behind it.
+- **The lock closes first and asks after**, when the app comes back. The other way round the balances are visible while the phone thinks.
+- **Elapsed time comes from our native module:** `elapsedRealtime` on Android, `CLOCK_MONOTONIC_RAW` on iOS. Both go on during sleep and nobody can set them.
+- **"No screen lock" comes from our native module too**, not from an error of the prompt. Only then the lock lets the person in, because such a phone protects nothing and could never be opened again.
+- **Every doubt locks.** A setting that cannot be read counts as on. A prompt that fails keeps the lock closed.
+- **Face or finger first, then the passcode of the phone.** Log out is always possible from the lock screen.
+- **Turning it on asks for the owner once**, so nobody turns on a lock they cannot open.
+- **The app switcher** is covered by native code, on while somebody is signed in. On iOS a window of our own appears when the app stops being active. On Android 13 and newer the recents picture is switched off, and before that `FLAG_SECURE` is set. JavaScript hears about the change after the system took the picture.
+
+## Alternatives considered
+
+- **A cover on top of the running app.** It would keep a half-filled form. Rejected: the screens below stay in the accessibility tree and react to back and to links, so each of them would need its own protection.
+- **`Stack.Protected` of Expo Router.** Good for routes, and it also removes them. Rejected here: the lock can close at any moment on any screen, and one component above the navigator is easier to check than a condition on every group.
+- **`FLAG_SECURE` on all Android versions.** Rejected: it also stops screenshots, which people take of a transfer they made. Android 13 can hide only the recents picture.
+
+## Consequences
+
+- What a person was typing is lost when the lock closes. For a transfer that is acceptable after 30 seconds away. The transfer module has to keep a payment whose result is unknown.
+- The cover also shows for a moment when a system prompt or the notification centre opens on iOS.
+- This protects against somebody holding the phone. It does not protect the tokens: see ADR 008.
+
+## Compared with the iOS app
+
+The rule is the same and also lives in the Auth feature (its ADR 007). There one framework answers all questions. Here the two platforms use the same words for different things, which is why two answers come from a native module of ours.
+
+## Interview answer (60 seconds)
+
+"Three details make a lock a lock. The clock has to run while the phone sleeps, and on Android the JavaScript one does not. 'Not enrolled' means different things on the two platforms, so I ask the system directly whether a screen lock exists. And when anything fails, the app stays closed."

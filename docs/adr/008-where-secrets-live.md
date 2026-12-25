@@ -1,0 +1,41 @@
+# 008: Tokens live in the Keychain and the Keystore, and end with the installation
+
+**Date:** 2026-12-25
+**Status:** Accepted. Not yet run on a device.
+
+## Context
+
+Whoever has the refresh token has the account. It has to survive a restart of the app and nothing more: not a backup, not a new phone, not a new owner of the old phone. Whether the app lock is on is just as sensitive, because somebody who can change it opens the app.
+
+The two platforms differ in ways that a shared JavaScript API hides:
+
+- iOS keeps the Keychain of an app that was deleted. Install it again and the old tokens are back.
+- Android deletes everything with the app, but its automatic backup copies the app's files to another phone. The key stays behind, so the copy cannot be read there and only causes errors.
+
+## Decision
+
+- **`expo-secure-store`** behind a port, `SecretStore`. Values are in the Keychain on iOS, and encrypted with a key of the Keystore on Android.
+- **Readable after the first unlock, on this device only** (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`). "This device only" keeps them out of backups.
+- **Both tokens are one item**, so a crash between two writes cannot leave a new access token beside an old refresh token. What comes back is checked. An item this version cannot read is removed and the person signs in.
+- **The first start of an installation throws away what it finds.** A marker lives in the ordinary store, which goes away with the app. No marker means a new installation. The old secrets are overwritten before anything can read them, and the marker is written last.
+- **`allowBackup` is off on Android.** Everything else in the app comes from the bank again.
+- The app lock setting is kept here too, not with the language and the appearance.
+
+## Alternatives considered
+
+- **`WHEN_UNLOCKED`.** Stricter. Rejected: work in the background would find no session while the phone is locked, and would look like a sign-out.
+- **A prompt for every read** (`requireAuthentication`). Rejected: the token is needed at each launch and renewal, so the person would confirm all day, and a new fingerprint would destroy the item. The app lock asks at the right moment instead (ADR 009). Module 4 uses a key like this for signing a transfer.
+- **AsyncStorage or MMKV with its own encryption.** Rejected: the key would have to be stored somewhere, which is the same question again.
+
+## Consequences
+
+- A phone that was rooted or jailbroken while it is unlocked can still give the tokens away. Short lived access tokens and refresh tokens that work once limit the harm.
+- One extra read of the ordinary store at each launch, for the marker.
+
+## Compared with the iOS app
+
+The same choices with the Security framework directly (its ADR 006). Here a library writes the Keychain, so there is less code of ours and one more dependency to trust.
+
+## Interview answer (60 seconds)
+
+"Keychain and Keystore are the easy half. The other half is when a secret has to end. iOS keeps it after the app is deleted, so the first start of an installation wipes what it finds. Android copies it to a new phone without the key, so backup is off. And the two tokens are one item, so they can never be from different sessions."
