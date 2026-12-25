@@ -30,12 +30,18 @@ function Heading() {
   );
 }
 
+/** The words for a problem, under the field that it is about. */
+function useFieldErrors(problem: CredentialsProblem | null) {
+  const { t } = useTranslation();
+  if (problem === null) return {};
+  const words = t(PROBLEM_TEXT[problem]);
+  return isAboutEmail(problem) ? { email: words } : { password: words };
+}
+
 function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
   const { t } = useTranslation();
   const password = useRef<TextInputInstance>(null);
-  const { problem } = model;
-  const words = problem === null ? undefined : t(PROBLEM_TEXT[problem]);
-  const emailError = problem !== null && isAboutEmail(problem) ? words : undefined;
+  const errors = useFieldErrors(model.problem);
   return (
     <>
       <TextField
@@ -43,7 +49,7 @@ function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
         label={t('auth.signIn.email')}
         value={model.email}
         onChangeText={model.typeEmail}
-        error={emailError}
+        error={errors.email}
         tries={model.tries}
         keyboardType="email-address"
         autoComplete="email"
@@ -60,7 +66,7 @@ function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
         label={t('auth.signIn.password')}
         value={model.password}
         onChangeText={model.typePassword}
-        error={emailError === undefined ? words : undefined}
+        error={errors.password}
         tries={model.tries}
         secureTextEntry
         autoComplete="current-password"
