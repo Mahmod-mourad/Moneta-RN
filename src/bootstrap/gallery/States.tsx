@@ -36,8 +36,8 @@ export function States() {
   );
 }
 
-// A least height, not a fixed one: large text makes the box grow.
+// A fixed height: a state fills its parent, and scrolls inside it when the text is large.
 const styles = StyleSheet.create({
   section: { gap: spacing.lg },
-  box: { minHeight: spacing.xxl * 5 },
+  box: { height: spacing.xxl * 5 },
 });

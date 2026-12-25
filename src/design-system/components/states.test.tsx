@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import { EmptyView } from './EmptyView';
 import { ErrorView } from './ErrorView';
@@ -27,11 +28,13 @@ it('empty runs its action', async () => {
 
 it('error shows what went wrong and always offers a retry', async () => {
   const onRetry = jest.fn();
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   await render(
     <ErrorView title="Could not load" message="Offline." retryLabel="Retry" onRetry={onRetry} />,
   );
   expect(screen.getByRole('header', { name: 'Could not load' })).toBeOnTheScreen();
   expect(screen.getByText('Offline.')).toBeOnTheScreen();
+  expect(announce.mock.calls).toEqual([['Could not load']]);
   await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
   expect(onRetry).toHaveBeenCalledTimes(1);
 });

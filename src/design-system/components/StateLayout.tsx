@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import {
   SafeAreaProvider,
+  SafeAreaView,
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
@@ -9,13 +10,17 @@ import {
 import { useVerticalScroll } from '../direction';
 import { spacing } from '../tokens';
 
+const SIDES = ['left', 'right'] as const;
+
 function Centred({ children }: { children: ReactNode }) {
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useSafeAreaFrame();
   const scroll = useVerticalScroll([styles.content, { minHeight: height - top - bottom }]);
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" alwaysBounceVertical={false} {...scroll}>
-      {children}
+      <SafeAreaView testID="state" edges={SIDES} style={styles.words}>
+        {children}
+      </SafeAreaView>
     </ScrollView>
   );
 }
@@ -24,6 +29,9 @@ function Centred({ children }: { children: ReactNode }) {
  * Centres a state between the bars of its screen, and lets it scroll when large text makes it too
  * tall. The provider stands inside the screen on purpose: there it measures the header and the
  * tab bar, and not only the notch.
+ *
+ * It fills its parent, so that parent needs a height of its own: a screen has one, a row of a list
+ * does not. There, use `StateText` and a button.
  */
 export function StateLayout({ children }: { children: ReactNode }) {
   return (
@@ -34,5 +42,6 @@ export function StateLayout({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  content: { justifyContent: 'center', padding: spacing.lg, gap: spacing.md },
+  content: { justifyContent: 'center' },
+  words: { padding: spacing.lg, gap: spacing.md },
 });
