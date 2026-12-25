@@ -38,7 +38,7 @@ describe.each(['light', 'dark'] as const)('%s', (scheme) => {
   });
 });
 
-it('blackOnWhiteIsTwentyOne', () => {
+it('measures black on white as 21', () => {
   expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 2);
 });
 

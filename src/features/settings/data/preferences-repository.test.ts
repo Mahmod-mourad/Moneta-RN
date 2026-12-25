@@ -12,7 +12,7 @@ function createStorage(entries: Record<string, string> = {}) {
   };
 }
 
-it('roundTripsALanguage', () => {
+it('reads back the language it saved', () => {
   const storage = createStorage();
   const repository = createPreferencesRepository(storage);
   repository.saveLanguage('en');
@@ -25,7 +25,7 @@ it('roundTripsALanguage', () => {
   });
 });
 
-it('returnsNilForGarbage', () => {
+it('reads a value it does not know as nothing', () => {
   const repository = createPreferencesRepository(
     createStorage({ 'settings.language': 'klingon', 'settings.appearance': 'sepia' }),
   );

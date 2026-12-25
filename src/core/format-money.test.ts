@@ -66,13 +66,13 @@ describe.each(CURRENCIES)('%s in Arabic', (currency) => {
   });
 });
 
-it('largeValueKeepsPrecision: groups a value above 2^53 minor units exactly', () => {
+it('groups a value above 2^53 minor units exactly', () => {
   const value = Money.of(9007199254740993n, 'USD');
   expect(formatMoney(value, 'en')).toBe('$90,071,992,547,409.93');
 });
 
 describe.each(['en', 'ar'] as const)('in %s', (language) => {
-  it.each(CURRENCIES)('anAmountCanBeReadBack: %s', (currency) => {
+  it.each(CURRENCIES)('can be read back: %s', (currency) => {
     for (const amount of ['1234.50', '-1234.50', '0.07', '0.00', '9999999.99']) {
       const text = formatMoney(parse(amount, currency), language);
       const digits = /-?[0-9][0-9,]*\.[0-9]{2}/.exec(text)?.[0].replaceAll(',', '') ?? '';
@@ -82,7 +82,7 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
     }
   });
 
-  it('noTwoCurrenciesLookAlike', () => {
+  it('writes no two currencies the same way', () => {
     const texts = CURRENCIES.map((currency) => formatMoney(Money.of(500n, currency), language));
     expect(new Set(texts).size).toBe(CURRENCIES.length);
   });

@@ -71,12 +71,15 @@ describe('printing a decimal string', () => {
     expect(money(minorUnits).toDecimalString()).toBe(text);
   });
 
-  it.each(['0', '12.50', '-12.50', '0.01', '99999999999.99'])('minorUnitsRoundTrip: %s', (text) => {
-    const parsed = Money.parse(text, 'USD');
-    const again = Money.parse(parsed?.toDecimalString() ?? '', 'USD');
-    expect(parsed).not.toBeNull();
-    expect(again).toEqual(parsed);
-  });
+  it.each(['0', '12.50', '-12.50', '0.01', '99999999999.99'])(
+    'survives the way to minor units and back: %s',
+    (text) => {
+      const parsed = Money.parse(text, 'USD');
+      const again = Money.parse(parsed?.toDecimalString() ?? '', 'USD');
+      expect(parsed).not.toBeNull();
+      expect(again).toEqual(parsed);
+    },
+  );
 });
 
 describe('values above 2^53 minor units', () => {
@@ -95,15 +98,15 @@ describe('values above 2^53 minor units', () => {
 });
 
 describe('arithmetic', () => {
-  it('addsSameCurrency', () => {
+  it('adds amounts of one currency', () => {
     expect(money(100n).add(money(200n))).toEqual(money(300n));
   });
 
-  it('refusesToAddMixedCurrency', () => {
+  it('refuses to add mixed currencies', () => {
     expect(() => money(100n).add(money(200n, 'USD'))).toThrow(CurrencyMismatchError);
   });
 
-  it('subtractsSameCurrencyOnly', () => {
+  it('subtracts amounts of one currency only', () => {
     expect(money(500n).subtract(money(700n))).toEqual(money(-200n));
     expect(() => money(500n).subtract(money(100n, 'USD'))).toThrow(CurrencyMismatchError);
   });
@@ -139,21 +142,21 @@ describe('arithmetic', () => {
     expect(money(1n).equals(money(1n, 'USD'))).toBe(false);
   });
 
-  it('sumsOneCurrencyAndRefusesAMix', () => {
+  it('sums one currency and refuses a mix', () => {
     const items = [money(10n), money(20n)];
     expect(sumMoney(items, 'EUR')).toEqual(money(30n));
     expect(sumMoney([], 'EUR')).toEqual(money(0n));
     expect(() => sumMoney([...items, money(100n, 'USD')], 'EUR')).toThrow(CurrencyMismatchError);
   });
 
-  it('decimalDoesNotDriftLikeDouble', () => {
+  it('does not drift as a number does', () => {
     const sum = Money.parse('0.1', 'USD')?.add(money(20n, 'USD'));
     expect(sum?.toDecimalString()).toBe('0.30');
   });
 });
 
 describe('conversion', () => {
-  // roundsHalvesAwayFromZero: the rule is applied once, to the converted minor units.
+  // rounds halves away from zero: the rule is applied once, to the converted minor units.
   it.each([
     [25n, 2n, 13n], // 12.5 -> 13
     [-25n, 2n, -13n], // -12.5 -> -13
@@ -164,7 +167,7 @@ describe('conversion', () => {
     [1n, 3n, 0n],
     [2n, 3n, 1n],
     [-2n, 3n, -1n],
-  ])('roundsHalvesAwayFromZero: %s / %s -> %s', (amount, denominator, expected) => {
+  ])('rounds halves away from zero: %s / %s -> %s', (amount, denominator, expected) => {
     const converted = money(amount, 'USD').convert(rate(1n, denominator));
     expect(converted).toEqual(money(expected, 'EUR'));
   });
@@ -173,7 +176,7 @@ describe('conversion', () => {
     expect(money(10_000n, 'USD').convert(rate(925n, 1000n))).toEqual(money(9250n));
   });
 
-  it('refusesARateForAnotherCurrency', () => {
+  it('refuses a rate for another currency', () => {
     expect(() => money(100n, 'AED').convert(rate(1n, 1n))).toThrow(CurrencyMismatchError);
   });
 

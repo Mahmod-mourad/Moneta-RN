@@ -5,12 +5,12 @@ import { createFakeRepository } from './fake-repository';
 import { loadPreferences } from './load-preferences';
 import { createPreferencesState } from './preferences-state';
 
-it('loadsSystemWhenNothingSaved', () => {
+it('follows the phone when nothing was saved', () => {
   const fake = createFakeRepository();
   expect(loadPreferences(fake.repository)).toEqual({ language: 'system', appearance: 'system' });
 });
 
-it('changeThenLoadReturnsTheChoice', () => {
+it('loads the choice that was made before', () => {
   const fake = createFakeRepository();
   expect(changeLanguage(fake.repository, 'system', 'ar')).toBe('saved');
   expect(changeAppearance(fake.repository, 'system', 'dark')).toBe('saved');
