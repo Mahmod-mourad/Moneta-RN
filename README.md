@@ -25,6 +25,7 @@ pnpm check:selftest  # breaks every rule on purpose and fails if a check stays s
 ## Decisions
 
 - [001 Features first, with borders that a script checks](docs/adr/001-feature-first-with-checked-borders.md)
+- [002 Dependencies are wired by hand, one typed context per feature](docs/adr/002-dependencies-by-hand.md)
 
 ## License
 
