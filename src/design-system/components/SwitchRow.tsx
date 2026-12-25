@@ -1,7 +1,7 @@
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useTheme } from '../theme';
-import { minTouchTarget, spacing } from '../tokens';
+import { minTouchTarget, opacity, spacing, type ThemeColors } from '../tokens';
 import { AppText } from './AppText';
 
 export interface SwitchRowProps {
@@ -11,6 +11,12 @@ export interface SwitchRowProps {
   disabled?: boolean;
   testID?: string;
 }
+
+/** The colours of a Material switch. iOS draws its own. */
+const materialColors = (isOn: boolean, colors: ThemeColors) => ({
+  trackColor: { true: colors.accent, false: colors.border },
+  thumbColor: isOn ? colors.onAccent : colors.textSecondary,
+});
 
 /** A setting that is on or off. The switch is the platform's own. */
 export function SwitchRow({ label, value, onChange, disabled = false, testID }: SwitchRowProps) {
@@ -27,7 +33,8 @@ export function SwitchRow({ label, value, onChange, disabled = false, testID }: 
         value={value}
         onValueChange={onChange}
         disabled={disabled}
-        {...(Platform.OS === 'android' ? { trackColor: { true: colors.accent } } : {})}
+        {...(Platform.OS === 'android' ? materialColors(value, colors) : {})}
+        style={disabled && styles.disabled}
       />
     </View>
   );
@@ -43,4 +50,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   label: { flex: 1 },
+  disabled: { opacity: opacity.disabled },
 });
