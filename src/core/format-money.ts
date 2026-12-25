@@ -21,9 +21,10 @@ export interface MoneyPart {
 const plain = (text: string): MoneyPart => ({ text, isCurrency: false });
 
 /**
- * Money as a person reads it, in the pieces that a screen may draw differently. Built from the digits of the decimal string, so no `number` and no
- * rounding are involved. This is the only place that decides how an amount looks: if a device check
- * shows that Hermes `Intl` is exact, only this function changes.
+ * Money as a person reads it, in the pieces that a screen may draw differently. Built from the
+ * digits of the decimal string, so no `number` and no rounding are involved. This is the only
+ * place that decides how an amount looks: if a device check shows that Hermes `Intl` is exact,
+ * only this function changes.
  */
 export function formatMoneyParts(money: Money, language: Language): MoneyPart[] {
   const [whole = '', fraction = ''] = money.toDecimalString().replace('-', '').split('.');
