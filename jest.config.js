@@ -8,9 +8,8 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@modules/(.*)$': '<rootDir>/modules/$1',
   },
-  testMatch: [
-    '<rootDir>/{src,modules,packages}/**/*.test.{ts,tsx}',
-    '<rootDir>/scripts/**/*.test.js',
-  ],
+  // Everywhere, so that a test in a new folder cannot be forgotten here.
+  testMatch: ['<rootDir>/**/*.test.{ts,tsx,js}'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/(ios|android)/'],
   collectCoverageFrom: ['{src,modules,packages}/**/*.{ts,tsx}', '!**/*.d.ts', '!**/*.test.*'],
 };
