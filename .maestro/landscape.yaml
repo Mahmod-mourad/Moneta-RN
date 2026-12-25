@@ -1,0 +1,31 @@
+# Three tabs and the gallery, upright and on the side, to be looked at in review (ADR 005). Run it
+# once as the phone is, and once with the largest text:
+#   xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large   (back: large)
+#   adb shell settings put system font_scale 2.0                                  (back: 1.0)
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- takeScreenshot: '1-home'
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: '2-home-landscape'
+- setOrientation: PORTRAIT
+- tapOn: 'Settings'
+- takeScreenshot: '3-settings'
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: '4-settings-landscape'
+- setOrientation: PORTRAIT
+- scrollUntilVisible:
+    element:
+      id: 'gallery-link'
+    timeout: 90000
+- tapOn:
+    id: 'gallery-link'
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: '5-gallery'
+- scroll
+- takeScreenshot: '6-gallery'

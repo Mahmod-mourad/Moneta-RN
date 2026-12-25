@@ -1,5 +1,5 @@
-# Each of the four tabs opens its own screen. The tabs are found by their names, as a person does:
-# Maestro cannot see their test ids on either platform.
+# Each of the four tabs opens its own screen. The tabs are found by their names, as a person does,
+# because their test ids do not reach Maestro on iOS (ADR 004).
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml

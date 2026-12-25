@@ -1,5 +1,5 @@
-# Settings and the gallery in one language and one appearance. A tap on the open tab goes back to
-# its first screen, on both platforms.
+# The four tabs and the gallery in one language and one appearance. A tap on the open tab goes back
+# to its first screen, on both platforms.
 appId: com.moneta.rn
 ---
 - tapOn: 'Settings|الإعدادات'
@@ -10,19 +10,51 @@ appId: com.moneta.rn
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: '${LOOK}-1-settings'
+# Android's own button is called Home too, in the language of the phone.
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - tapOn:
+          text: 'Home'
+          leftOf: 'Transactions'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'ar'}
+    commands:
+      - tapOn: 'الرئيسية'
+- assertVisible:
+    id: 'screen-home'
+- takeScreenshot: '${LOOK}-2-home'
+- tapOn: 'Transactions|المعاملات'
+- assertVisible:
+    id: 'screen-transactions'
+- takeScreenshot: '${LOOK}-3-transactions'
+- tapOn: 'Transfer|التحويل'
+- assertVisible:
+    id: 'screen-transfer'
+- takeScreenshot: '${LOOK}-4-transfer'
+- tapOn: 'Settings|الإعدادات'
+- scrollUntilVisible:
+    element:
+      id: 'gallery-link'
+    timeout: 90000
 - tapOn:
     id: 'gallery-link'
 - waitForAnimationToEnd:
     timeout: 1000
-- takeScreenshot: '${LOOK}-2-gallery'
-- scroll
-- takeScreenshot: '${LOOK}-3-gallery'
-- scroll
-- takeScreenshot: '${LOOK}-4-gallery'
-- scroll
 - takeScreenshot: '${LOOK}-5-gallery'
 - scroll
 - takeScreenshot: '${LOOK}-6-gallery'
+- scroll
+- takeScreenshot: '${LOOK}-7-gallery'
+- scroll
+- takeScreenshot: '${LOOK}-8-gallery'
+# The last thing in the gallery.
+- scrollUntilVisible:
+    element: 'Try again|حاول مرة أخرى'
+    timeout: 90000
+- takeScreenshot: '${LOOK}-9-gallery'
 - runFlow:
     when:
       platform: Android
