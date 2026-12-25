@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { I18nextProvider } from 'react-i18next';
 
 import { SettingsProvider } from '@/features/settings';
 
 import type { AppDependencies } from './create-app-dependencies';
 
-/** One typed context per feature, each filled here. */
+/** One typed context per feature, each filled here, and the texts around them. */
 export function AppProviders({
   dependencies,
   children,
@@ -12,5 +13,9 @@ export function AppProviders({
   dependencies: AppDependencies;
   children: ReactNode;
 }) {
-  return <SettingsProvider settings={dependencies.settings}>{children}</SettingsProvider>;
+  return (
+    <I18nextProvider i18n={dependencies.i18n}>
+      <SettingsProvider settings={dependencies.settings}>{children}</SettingsProvider>
+    </I18nextProvider>
+  );
 }

@@ -1,5 +1,5 @@
 /** Ported from the iOS app, `SettingsTests.swift`: `UserDefaultsRepositoryTests`. */
-import { createPreferencesRepository } from './preferences-repository';
+import { createPreferencesRepository, createRestartMarker } from './preferences-repository';
 
 function createStorage(entries: Record<string, string> = {}) {
   const map = new Map(Object.entries(entries));
@@ -37,4 +37,13 @@ it('has nothing to say before the first save', () => {
   const repository = createPreferencesRepository(createStorage());
   expect(repository.loadLanguage()).toBeNull();
   expect(repository.loadAppearance()).toBeNull();
+});
+
+it('keeps the direction it restarted for, and forgets it', () => {
+  const marker = createRestartMarker(createStorage());
+  expect(marker.load()).toBeNull();
+  marker.save('rtl');
+  expect(marker.load()).toBe('rtl');
+  marker.save(null);
+  expect(marker.load()).toBeNull();
 });
