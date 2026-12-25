@@ -10,7 +10,14 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'automatic',
   ios: { bundleIdentifier: 'com.moneta.rn', supportsTablet: true },
   android: { package: 'com.moneta.rn' },
-  plugins: ['expo-router', 'expo-status-bar', 'expo-splash-screen'],
+  plugins: [
+    'expo-router',
+    'expo-status-bar',
+    'expo-splash-screen',
+    'expo-sqlite',
+    // Declares both languages to the system, which then offers them in the app's own settings.
+    ['expo-localization', { supportedLocales: ['en', 'ar'] }],
+  ],
   experiments: { typedRoutes: true, reactCompiler: true },
 };
 
