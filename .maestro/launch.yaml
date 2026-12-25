@@ -1,0 +1,8 @@
+# The app opens and its native module answers.
+appId: com.moneta.rn
+---
+- runFlow: helpers/open-dev-build.yaml
+- extendedWaitUntil:
+    visible: 'Moneta'
+    timeout: 60000
+- assertVisible: 'Device lock: (on|off)'

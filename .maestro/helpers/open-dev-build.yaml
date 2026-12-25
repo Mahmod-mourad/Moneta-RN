@@ -1,0 +1,24 @@
+# Opens the development build on the Metro server of this Mac. Needs `pnpm start`.
+# On Android run `adb reverse tcp:8081 tcp:8081` first (scripts/e2e.sh does it).
+appId: com.moneta.rn
+---
+- launchApp:
+    stopApp: true
+- openLink: monetarn://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
+# iOS asks once whether the link may open the app.
+- runFlow:
+    when:
+      visible: 'Open'
+    commands:
+      - tapOn: 'Open'
+# The developer menu introduces itself on the first launch.
+- runFlow:
+    when:
+      visible: 'Continue'
+    commands:
+      - tapOn: 'Continue'
+- runFlow:
+    when:
+      visible: 'Close'
+    commands:
+      - tapOn: 'Close'

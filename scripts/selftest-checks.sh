@@ -31,6 +31,7 @@ echo "import { d } from '../data/d'; export const s = d;" >"$A/service/skips.ts"
 echo "import { Text } from 'react-native'; export const d = 1; export const t = Text; import { p } from '../presentation/p'; export const q = p;" >"$A/data/d.ts"
 echo "export const p = 1;" >"$A/presentation/p.ts"
 echo "import { d } from '../data/d'; export const x = d;" >"$A/presentation/data.ts"
+echo "import { isDeviceLockSet } from '@modules/moneta-device'; export const lock = isDeviceLockSet;" >"$A/presentation/native.ts"
 echo "import { b } from '@/features/probe-b'; export const y = b;" >"$A/presentation/cross.ts"
 echo "import { b } from '@/features/probe-b/domain/b'; export const z = b;" >"$OUT/deep.ts"
 echo "import { b } from '@/features/probe-b'; import { View } from 'react-native'; export const c = [b, View];" >"$CORE/knows.ts"
@@ -71,7 +72,7 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   core-is-plain-typescript networking-stands-alone not-resolvable \
   "Money is never a number" "parseFloat loses cents" "Use Start/End" "Use the API client" \
   no-console react-native/no-inline-styles react-native/no-color-literals \
-  max-lines-per-function "File has too many lines" "Big.swift" "Big.kt"; do
+  max-lines-per-function "File has too many lines" "Big.swift" "Big.kt" "probe-a/presentation/native.ts"; do
   expect "$rule"
 done
 [ "$missed" -eq 0 ] && echo "Every rule can fail." || { echo "A silent rule protects nothing. Fix it."; exit 1; }

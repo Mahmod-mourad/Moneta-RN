@@ -26,7 +26,9 @@ module.exports = {
       name: 'presentation-not-to-data',
       severity: 'error',
       from: { path: `${FEATURE}presentation/` },
-      to: { path: '^(src/features/[^/]+/data|packages/networking)/|expo-sqlite|expo-secure-store' },
+      to: {
+        path: '^(src/features/[^/]+/data|packages/networking|modules)/|expo-sqlite|expo-secure-store',
+      },
     },
     {
       name: 'data-has-no-ui',
