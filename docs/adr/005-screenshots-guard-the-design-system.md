@@ -1,7 +1,7 @@
 # 005: The look of the design system is checked on gallery screenshots, by a person
 
 **Date:** 2026-12-25
-**Status:** Proposed. The gallery flow is written and has not been run.
+**Status:** Accepted. The flow runs on both platforms.
 
 ## Context
 
@@ -10,7 +10,7 @@ Every screen uses the design system, so one changed token changes all of them, o
 ## Decision
 
 - A development-only gallery screen shows every component. A script checks that it is not in a production bundle (`pnpm bundle:gallery`).
-- A Maestro flow (`.maestro/gallery.yaml`) takes screenshots of it. A change to `src/design-system` is reviewed with those pictures on both platforms, in light and dark, in English and Arabic.
+- A Maestro flow (`.maestro/pictures.yaml`) takes screenshots of it and of Settings. A change to `src/design-system` is reviewed with those pictures on both platforms, in light and dark, in English and Arabic.
 - Tests and lint keep what they can hold: behaviour, touch target sizes, contrast of the fallback colors, and Start/End instead of left and right in styles.
 
 ## Alternatives considered
@@ -22,7 +22,7 @@ Every screen uses the design system, so one changed token changes all of them, o
 
 - Easier: cheap to keep, and it looks at the real drawing on the real platform.
 - The honest cost: nothing fails on its own. A visual break gets through if nobody takes the pictures or nobody looks closely. A one-digit or two-point change is easy to miss by eye.
-- Two platforms, two appearances and two languages are eight sets of pictures. The flow takes the current one, so the person has to switch and run it again.
+- Two platforms, two appearances and two languages are eight sets of pictures. One run takes the four sets of a platform, so somebody has to look at 48 pictures.
 - Revisit when a visual break reaches `main`, or when the components stop changing and reference pictures would stay valid for long.
 
 ## Compared with the iOS app

@@ -1,7 +1,7 @@
 # 004: The four tabs are the native tab bar, not one drawn in JavaScript
 
 **Date:** 2026-12-25
-**Status:** Proposed. Not yet seen on a device or an emulator.
+**Status:** Accepted. Seen on an iOS simulator and an Android emulator, in both directions.
 
 ## Context
 
@@ -22,10 +22,10 @@ Native tabs, each with its own native stack. The route files only re-export; the
 
 - Easier: the platform draws the bar, with its own material, sizes and accessibility.
 - On iOS the bar follows the direction of the phone, not the forced one, so the app passes `direction` through `unstable_nativeProps`.
-- On Android the Material icons need `expo-symbols`. Without it they throw, so the Android tabs show names only until that package is installed.
+- On Android the Material icons need `expo-symbols`. Material also hides the names of the other tabs when there are four or more, so `labelVisibilityMode` is set to `labeled`.
+- UI tests cannot find a tab by its test id on either platform. They tap it by its name, as a person does.
 - Limits stated in the documentation: at most 5 tabs on Android, no native tabs inside native tabs, no adding or removing tabs while the app runs, and limits with `FlatList` that must be checked when the transaction list is built.
 - Less control over the look. On iOS 26 the background settings of the tab bar are ignored.
-- Unverified: right to left on both platforms, the Android look, and large titles above a scrolling screen.
 
 ## Compared with the iOS app
 

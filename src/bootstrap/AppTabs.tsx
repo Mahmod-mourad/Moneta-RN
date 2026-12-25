@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import type { Direction } from '@/core/language';
 import { colors, useTheme } from '@/design-system';
 
-/** `sf` are Apple's symbols and `md` Material's. The filled one marks the tab one is in. */
+/**
+ * `sf` are Apple's symbols and `md` Material's. iOS marks the open tab with the filled one,
+ * Android with a shape behind the icon.
+ */
 const TABS = [
   {
     name: '(home)',
