@@ -1,4 +1,11 @@
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import type { Ref } from 'react';
+import {
+  StyleSheet,
+  TextInput,
+  type TextInputInstance,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 import { useFollowedField } from '../keyboard-scroller';
 import { useTheme } from '../theme';
@@ -7,6 +14,8 @@ import { useAnnounce } from '../use-announce';
 import { AppText } from './AppText';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
+  /** To move the keyboard to this field. */
+  ref?: Ref<TextInputInstance>;
   label: string;
   /** Shown under the field, given to screen readers as its hint and announced. */
   error?: string | undefined;

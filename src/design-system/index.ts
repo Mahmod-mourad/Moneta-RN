@@ -8,6 +8,8 @@ export { ErrorView } from './components/ErrorView';
 export { Group } from './components/Group';
 export { LoadingView } from './components/LoadingView';
 export { ScreenContainer } from './components/ScreenContainer';
+export { StateLayout } from './components/StateLayout';
+export { SwitchRow } from './components/SwitchRow';
 export { TextField } from './components/TextField';
 export { DirectionProvider } from './direction';
 export { useTheme } from './theme';
