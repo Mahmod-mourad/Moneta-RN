@@ -24,7 +24,8 @@ export interface ScreenContainerProps {
   scrolls?: boolean;
   /**
    * The sides that keep clear of notches and system bars. By default only left and right: the
-   * header and the tab bar already keep the top and the bottom clear.
+   * header and the tab bar already keep the top and the bottom clear. With `scrolls={false}` the
+   * sides are left to the content.
    */
   edges?: readonly Edge[];
   testID?: string;

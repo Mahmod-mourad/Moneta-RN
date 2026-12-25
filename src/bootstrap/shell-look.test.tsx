@@ -33,15 +33,22 @@ interface Node {
 const isNode = (item: unknown): item is Node =>
   typeof item === 'object' && item !== null && 'props' in item;
 
-/** The props of the first native view of a type, which no query of the library can reach. */
-function propsOf(type: string): Record<string, unknown> {
+/** The props of every native view of a type, which no query of the library can reach. */
+function allOf(type: string): Record<string, unknown>[] {
   const queue: unknown[] = [screen.toJSON()].flat();
+  const found: Record<string, unknown>[] = [];
   for (const item of queue) {
     if (!isNode(item)) continue;
-    if (item.type === type) return item.props;
+    if (item.type === type) found.push(item.props);
     queue.push(...(item.children ?? []));
   }
-  throw new Error(`no ${type} on screen`);
+  return found;
+}
+
+function propsOf(type: string): Record<string, unknown> {
+  const [first] = allOf(type);
+  if (first === undefined) throw new Error(`no ${type} on screen`);
+  return first;
 }
 
 const Page = () => <Text>page</Text>;
@@ -69,6 +76,13 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+it('gives each tab its name, and the header of the tab the same one', async () => {
+  await start();
+  const names = ['Home', 'Transactions', 'Transfer', 'Settings'];
+  expect(allOf('RNSTabsScreenIOS').map((tab) => tab['title'])).toEqual(names);
+  expect(allOf('RNSScreenStackHeaderConfig').map((header) => header['title'])).toEqual(names);
+});
+
 it('gives the header its direction and iOS its large title', async () => {
   await start({ 'settings.language': 'ar' });
   expect(propsOf('RNSScreenStackHeaderConfig')).toMatchObject({
@@ -84,7 +98,18 @@ it('gives the header the dark colours in a dark app, and leaves the status bar t
     color: colors.dark.accent,
     userInterfaceStyle: 'dark',
   });
+  expect(propsOf('RNSTabsHostIOS')).toHaveProperty('tabBarTintColor', colors.dark.accent);
   expect(screen.getByTestId('status-bar')).toHaveProp('style', 'auto');
+});
+
+it('writes the title of a dark Android header in the light text colour', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  scheme.current = 'dark';
+  await start();
+  expect(propsOf('RNSScreenStackHeaderConfig')).toHaveProperty(
+    'titleColor',
+    colors.dark.textPrimary,
+  );
 });
 
 it('draws the header of Android in the colour of the screen, and names every tab', async () => {

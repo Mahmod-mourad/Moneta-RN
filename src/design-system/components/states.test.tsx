@@ -10,6 +10,11 @@ it('loading is one element that says what it is waiting for', async () => {
   expect(
     screen.getByRole('progressbar', { name: 'Loading accounts', busy: true }),
   ).toBeOnTheScreen();
+  // In the layout that the empty and the failed state use, below the header of iOS.
+  expect(screen.getByTestId('state').parent?.parent).toHaveProp(
+    'contentInsetAdjustmentBehavior',
+    'automatic',
+  );
 });
 
 it('empty shows a heading and a message, and no button without an action', async () => {

@@ -17,7 +17,7 @@ interface Edges {
 
 /**
  * How far to scroll so that a field ends a little above `view.bottom`. A field taller than the
- * view keeps its top, which holds the label, in sight.
+ * view keeps its top, which holds the label, in sight. On iOS the header still covers that top.
  */
 export function distanceToShow(field: Edges, view: Edges): number {
   const hidden = field.bottom + spacing.sm - view.bottom;
@@ -97,7 +97,6 @@ export function useKeyboardScroller() {
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       scroller.scrolledTo(event.nativeEvent.contentOffset.y);
     },
-    scrollEventThrottle: 16,
   };
   return { scroller, scrollProps };
 }
