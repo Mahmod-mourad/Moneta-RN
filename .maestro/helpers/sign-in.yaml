@@ -1,0 +1,19 @@
+# Signs in as the demo person of the mock bank when the app asks for it.
+appId: com.moneta.rn
+---
+- runFlow:
+    when:
+      visible:
+        id: 'screen-sign-in'
+    commands:
+      - tapOn:
+          id: 'sign-in-email'
+      - inputText: 'demo@moneta.test'
+      - tapOn:
+          id: 'sign-in-password'
+      - inputText: 'moneta-demo-pass'
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-home'
+          timeout: 60000

@@ -1,0 +1,64 @@
+# Log out, two wrong tries, sign in, and the session is still there after a restart.
+# In English, so that the messages can be checked.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-en'
+- scrollUntilVisible:
+    element:
+      id: 'log-out'
+    timeout: 90000
+- tapOn:
+    id: 'log-out'
+- assertVisible: 'Log out of Moneta\?'
+- takeScreenshot: 'log-out-question'
+- tapOn:
+    text: 'Log out'
+    below: 'Log out of Moneta\?'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-sign-in'
+    timeout: 30000
+- takeScreenshot: 'sign-in'
+
+# Nothing typed: the message is under the field, and nothing is sent.
+- tapOn:
+    id: 'sign-in-submit'
+- assertVisible: 'Enter your email.'
+
+# A wrong password.
+- tapOn:
+    id: 'sign-in-email'
+- inputText: 'demo@moneta.test'
+- tapOn:
+    id: 'sign-in-password'
+- inputText: 'not-the-password'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'The email or password is wrong.'
+    timeout: 30000
+- takeScreenshot: 'sign-in-refused'
+
+# The right one.
+- tapOn:
+    id: 'sign-in-password'
+- eraseText: 50
+- inputText: 'moneta-demo-pass'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 60000
+
+# A restart does not ask again.
+- runFlow: helpers/open-dev-build.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 60000
+- tapOn: 'Settings'
+- takeScreenshot: 'settings-signed-in'
+- tapOn:
+    id: 'language-system'

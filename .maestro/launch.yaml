@@ -1,8 +1,11 @@
-# The app opens on the Home tab.
+# The app opens on the Home tab, after signing in if nobody is.
 appId: com.moneta.rn
 ---
 - runFlow: helpers/open-dev-build.yaml
 - extendedWaitUntil:
     visible:
-      id: 'screen-home'
+      id: 'screen-home|screen-sign-in'
     timeout: 60000
+- runFlow: helpers/sign-in.yaml
+- assertVisible:
+    id: 'screen-home'
