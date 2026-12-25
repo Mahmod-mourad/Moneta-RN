@@ -1,0 +1,14 @@
+# The dark appearance can be chosen. Whether the colors are right is judged on the screenshot.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- tapOn:
+    id: 'tab-settings'
+- tapOn:
+    id: 'appearance-dark'
+- assertVisible:
+    id: 'appearance-dark'
+    checked: true
+- takeScreenshot: '.expo/screens/settings-dark'
+- tapOn:
+    id: 'appearance-system'
