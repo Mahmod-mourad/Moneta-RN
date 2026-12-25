@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Keyboard, type KeyboardEvent, Text } from 'react-native';
 
 import { ScreenContainer } from './ScreenContainer';
 
@@ -36,4 +36,17 @@ it('leaves the top and the bottom to the header and the tab bar', async () => {
 it('lets the scroll view of iOS make room for the keyboard', async () => {
   await show();
   expect(screen.getByTestId('screen-scroll').props['automaticallyAdjustKeyboardInsets']).toBe(true);
+});
+
+it('listens to the keyboard only while it is on screen', async () => {
+  const remove = jest.fn();
+  const heard: Record<string, (event: KeyboardEvent) => void> = {};
+  jest.spyOn(Keyboard, 'addListener').mockImplementation((name, listener) => {
+    heard[name] = listener;
+    return { remove };
+  });
+  await show();
+  expect(Object.keys(heard).sort()).toEqual(['keyboardDidHide', 'keyboardDidShow']);
+  await screen.unmount();
+  expect(remove).toHaveBeenCalledTimes(2);
 });

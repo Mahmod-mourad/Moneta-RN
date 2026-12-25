@@ -10,6 +10,7 @@ import {
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { useVerticalScroll } from '../direction';
+import { FieldInSightContext, useFieldInSight } from '../keep-in-sight';
 import { useTheme } from '../theme';
 import { spacing } from '../tokens';
 
@@ -49,11 +50,29 @@ function AboveKeyboard({ children }: { children: ReactNode }) {
   );
 }
 
+function Scrolling({ testID, children }: { testID: string; children: ReactNode }) {
+  const scroll = useVerticalScroll(styles.content);
+  const { inSight, scrollProps } = useFieldInSight();
+  return (
+    <FieldInSightContext value={inSight}>
+      <ScrollView
+        testID={testID}
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        {...scroll}
+        {...scrollProps}
+      >
+        {children}
+      </ScrollView>
+    </FieldInSightContext>
+  );
+}
+
 /** The frame of every screen: background, safe area, keyboard and scrolling. */
 export function ScreenContainer(props: ScreenContainerProps) {
   const { children, scrolls = true, edges = SIDE_EDGES, testID = 'screen' } = props;
   const { colors } = useTheme();
-  const scroll = useVerticalScroll(styles.content);
   return (
     <SafeAreaView
       edges={edges}
@@ -61,19 +80,7 @@ export function ScreenContainer(props: ScreenContainerProps) {
       style={[styles.fill, { backgroundColor: colors.background }]}
     >
       <AboveKeyboard>
-        {scrolls ? (
-          <ScrollView
-            testID={`${testID}-scroll`}
-            keyboardShouldPersistTaps="handled"
-            contentInsetAdjustmentBehavior="automatic"
-            automaticallyAdjustKeyboardInsets
-            {...scroll}
-          >
-            {children}
-          </ScrollView>
-        ) : (
-          children
-        )}
+        {scrolls ? <Scrolling testID={`${testID}-scroll`}>{children}</Scrolling> : children}
       </AboveKeyboard>
     </SafeAreaView>
   );

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
+import { FieldInSight, FieldInSightContext } from '../keep-in-sight';
+import { themeColors } from '../tokens';
 import { TextField } from './TextField';
 
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
@@ -39,4 +41,31 @@ it('passes keyboard settings to the input', async () => {
     <TextField label="Amount" value="" onChangeText={jest.fn()} keyboardType="decimal-pad" />,
   );
   expect(screen.getByLabelText('Amount').props['keyboardType']).toBe('decimal-pad');
+});
+
+it('draws the cursor and the selection in the accent colour', async () => {
+  await render(<TextField label="Email" value="" onChangeText={jest.fn()} />);
+  const { accent } = themeColors(Platform.OS, 'light');
+  const input = screen.getByLabelText('Email');
+  expect(input.props['cursorColor']).toEqual(accent);
+  expect(input.props['selectionColor']).toEqual(accent);
+});
+
+it('tells its screen when typing starts, goes on and ends, and still tells its owner', async () => {
+  const setField = jest.fn();
+  const show = jest.fn();
+  const onFocus = jest.fn();
+  const onBlur = jest.fn();
+  const field = <TextField label="Email" value="" onFocus={onFocus} onBlur={onBlur} />;
+  const inSight = Object.assign(new FieldInSight(), { setField, show });
+  await render(<FieldInSightContext value={inSight}>{field}</FieldInSightContext>);
+
+  await fireEvent(screen.getByLabelText('Email'), 'focus');
+  expect(setField).toHaveBeenLastCalledWith(expect.anything());
+  show.mockClear();
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'a');
+  expect(show).toHaveBeenCalledTimes(1);
+  await fireEvent(screen.getByLabelText('Email'), 'blur');
+  expect(setField).toHaveBeenLastCalledWith(null);
+  expect([onFocus.mock.calls.length, onBlur.mock.calls.length]).toEqual([1, 1]);
 });
