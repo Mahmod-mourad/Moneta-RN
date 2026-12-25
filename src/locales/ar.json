@@ -1,0 +1,18 @@
+{
+  "gallery": {
+    "items_zero": "لا توجد عناصر",
+    "items_one": "عنصر واحد",
+    "items_two": "عنصران",
+    "items_few": "{{count}} عناصر",
+    "items_many": "{{count}} عنصرًا",
+    "items_other": "{{count}} عنصر"
+  },
+  "settings": {
+    "language": {
+      "title": "اللغة",
+      "system": "لغة الهاتف",
+      "en": "English",
+      "ar": "العربية"
+    }
+  }
+}

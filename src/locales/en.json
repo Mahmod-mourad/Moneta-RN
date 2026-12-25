@@ -1,0 +1,14 @@
+{
+  "gallery": {
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items"
+  },
+  "settings": {
+    "language": {
+      "title": "Language",
+      "system": "Phone language",
+      "en": "English",
+      "ar": "العربية"
+    }
+  }
+}
