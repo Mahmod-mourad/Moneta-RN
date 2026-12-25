@@ -27,6 +27,7 @@ export interface ScreenContainerProps {
 }
 
 const SIDE_EDGES: readonly Edge[] = ['left', 'right'];
+const isSide = (edge: Edge) => SIDE_EDGES.includes(edge);
 
 /**
  * Keeps the content above the keyboard on Android, where a scroll view does not do so by itself.
@@ -50,8 +51,18 @@ function AboveKeyboard({ children }: { children: ReactNode }) {
   );
 }
 
-function Scrolling({ testID, children }: { testID: string; children: ReactNode }) {
-  const scroll = useVerticalScroll(styles.content);
+interface ScrollingProps {
+  testID: string;
+  edges: readonly Edge[];
+  children: ReactNode;
+}
+
+/**
+ * Reaches both sides of the screen, so that the header above it does too and the scroll bar is
+ * at the edge. Only the content keeps clear of a notch at the side.
+ */
+function Scrolling({ testID, edges, children }: ScrollingProps) {
+  const scroll = useVerticalScroll();
   const { inSight, scrollProps } = useFieldInSight();
   return (
     <FieldInSightContext value={inSight}>
@@ -63,7 +74,9 @@ function Scrolling({ testID, children }: { testID: string; children: ReactNode }
         {...scroll}
         {...scrollProps}
       >
-        {children}
+        <SafeAreaView testID={`${testID}-content`} edges={edges} style={styles.content}>
+          {children}
+        </SafeAreaView>
       </ScrollView>
     </FieldInSightContext>
   );
@@ -75,12 +88,18 @@ export function ScreenContainer(props: ScreenContainerProps) {
   const { colors } = useTheme();
   return (
     <SafeAreaView
-      edges={edges}
+      edges={scrolls ? edges.filter((edge) => !isSide(edge)) : edges}
       testID={testID}
       style={[styles.fill, { backgroundColor: colors.background }]}
     >
       <AboveKeyboard>
-        {scrolls ? <Scrolling testID={`${testID}-scroll`}>{children}</Scrolling> : children}
+        {scrolls ? (
+          <Scrolling testID={`${testID}-scroll`} edges={edges.filter(isSide)}>
+            {children}
+          </Scrolling>
+        ) : (
+          children
+        )}
       </AboveKeyboard>
     </SafeAreaView>
   );

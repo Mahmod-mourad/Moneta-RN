@@ -13,17 +13,10 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 /** A text field with a visible label and an error line. The error is words, not colour alone. */
-export function TextField({
-  label,
-  error,
-  onFocus,
-  onBlur,
-  onChangeText,
-  ...input
-}: TextFieldProps) {
+export function TextField({ label, error, ...input }: TextFieldProps) {
   const { colors } = useTheme();
   useAnnounce(error);
-  const { frameProps, typingStarted, typed, typingEnded } = useStaysInSight();
+  const { frameProps, inputProps } = useStaysInSight(input);
   const look = {
     color: colors.textPrimary,
     backgroundColor: colors.surface,
@@ -40,18 +33,7 @@ export function TextField({
         cursorColor={colors.accent}
         selectionColor={colors.accent}
         {...input}
-        onFocus={(event) => {
-          typingStarted();
-          onFocus?.(event);
-        }}
-        onChangeText={(text) => {
-          onChangeText?.(text);
-          typed();
-        }}
-        onBlur={(event) => {
-          typingEnded();
-          onBlur?.(event);
-        }}
+        {...inputProps}
         accessibilityLabel={label}
         {...(error === undefined ? {} : { accessibilityHint: error })}
         style={[styles.input, look]}

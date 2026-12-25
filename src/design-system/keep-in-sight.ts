@@ -5,6 +5,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
+  type TextInputProps,
 } from 'react-native';
 
 import { spacing } from './tokens';
@@ -96,20 +97,27 @@ export function useFieldInSight() {
   return { inSight, scrollProps };
 }
 
-/** For a field: the props for its frame, which holds the label and the error too. */
-export function useStaysInSight() {
+type Typing = Pick<TextInputProps, 'onFocus' | 'onChangeText' | 'onBlur'>;
+
+/** For a field: the props of its input, and of its frame, which holds the label and the error. */
+export function useStaysInSight({ onFocus, onChangeText, onBlur }: Typing) {
   const inSight = use(FieldInSightContext);
   const frame = useRef<HostInstance>(null);
-  return {
-    // The frame grows when an error appears.
-    frameProps: { ref: frame, onLayout: inSight.show },
-    typingStarted: () => {
+  const inputProps: Required<Typing> = {
+    onFocus: (event) => {
       inSight.setField(frame.current);
+      onFocus?.(event);
     },
     // Android stops a scroll that is still moving to follow the cursor, so each change asks again.
-    typed: inSight.show,
-    typingEnded: () => {
+    onChangeText: (text) => {
+      onChangeText?.(text);
+      inSight.show();
+    },
+    onBlur: (event) => {
       inSight.setField(null);
+      onBlur?.(event);
     },
   };
+  // The frame grows when an error appears.
+  return { frameProps: { ref: frame, onLayout: inSight.show }, inputProps };
 }
