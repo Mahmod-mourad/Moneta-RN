@@ -114,6 +114,14 @@ Face ID or Touch ID with the device passcode as fallback.
 **Privacy cover**
 The blank view with a lock shown while the app is not active, so the app switcher shows no account data.
 
+## Settings
+
+**Language choice**
+What the person picked for the app's words: follow the phone, English or Arabic. The **language** is what is shown, so it is never "follow the phone".
+
+**Appearance**
+Follow the phone, light or dark.
+
 ## Code structure
 
 **Feature**
