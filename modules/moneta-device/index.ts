@@ -1,9 +1,12 @@
 import { requireNativeModule } from 'expo';
+import { Platform } from 'react-native';
 
 interface MonetaDeviceModule {
   isDeviceLockSet(): boolean;
   elapsedMs(): number;
   setPrivacyCover(isOn: boolean): Promise<void>;
+  /** Android only. */
+  setDarkSystemButtons(isDark: boolean): Promise<void>;
 }
 
 const native = requireNativeModule<MonetaDeviceModule>('MonetaDevice');
@@ -25,4 +28,12 @@ export function elapsedMs(): number {
 /** While it is on, the app switcher shows no content of the app. */
 export function setPrivacyCover(isOn: boolean): Promise<void> {
   return native.setPrivacyCover(isOn);
+}
+
+/**
+ * Dark buttons are for a light app. iOS has no such buttons, and picks the look of its own bars
+ * by itself.
+ */
+export async function setDarkSystemButtons(isDark: boolean): Promise<void> {
+  if (Platform.OS === 'android') await native.setDarkSystemButtons(isDark);
 }

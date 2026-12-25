@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.core.view.WindowInsetsControllerCompat
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -13,6 +14,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 
 class MonetaDeviceModule : Module() {
   private var isCovered = false
+  private var hasDarkButtons: Boolean? = null
 
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -36,10 +38,28 @@ class MonetaDeviceModule : Module() {
       Unit
     }.runOnQueue(Queues.MAIN)
 
-    // The system may have made a new activity meanwhile, and that one is not covered yet.
+    // React Native chooses their look once, from the phone's setting, before the app's own
+    // appearance is known.
+    AsyncFunction("setDarkSystemButtons") { isDark: Boolean ->
+      hasDarkButtons = isDark
+      appContext.currentActivity?.let { styleButtons(it) }
+      Unit
+    }.runOnQueue(Queues.MAIN)
+
+    // The system may have made a new activity meanwhile, and that one knows nothing of this.
     OnActivityEntersForeground {
-      appContext.currentActivity?.let { cover(it) }
+      appContext.currentActivity?.let {
+        cover(it)
+        styleButtons(it)
+      }
     }
+  }
+
+  /** The back, home and recents buttons. The system draws the bar behind them to fit. */
+  private fun styleButtons(activity: Activity) {
+    val isDark = hasDarkButtons ?: return
+    WindowInsetsControllerCompat(activity.window, activity.window.decorView)
+      .isAppearanceLightNavigationBars = isDark
   }
 
   /** Before Android 13 only FLAG_SECURE hides the picture, and it also stops screenshots. */

@@ -1,5 +1,4 @@
 import { LocaleProvider } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 
 import { directionOf } from '@/core/language';
 import { DirectionProvider } from '@/design-system';
@@ -10,6 +9,7 @@ import { AppProviders } from './AppProviders';
 import { AppTabs } from './AppTabs';
 import type { AppDependencies } from './create-app-dependencies';
 import { NavigationTheme } from './NavigationTheme';
+import { SystemBars } from './SystemBars';
 
 /**
  * Three things have to be told the direction, and then a change of language turns the whole app at
@@ -21,7 +21,7 @@ function Shell() {
   return (
     <LocaleProvider direction={direction}>
       <NavigationTheme>
-        <StatusBar style="auto" />
+        <SystemBars />
         <DirectionProvider direction={direction}>
           <SessionGate>
             <AppTabs direction={direction} />
