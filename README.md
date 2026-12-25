@@ -4,9 +4,13 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 **Status:** the foundation is done. The app has four tabs, a Settings screen for language and appearance, and three empty screens. English and Arabic switch inside the app without a restart, and the layout turns with them. It has been run on an iOS simulator and an Android emulator, not on a real phone. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
-| iOS                                                                       | Android                                                                           |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/01-ios.png" alt="Settings on iOS" width="280"> | <img src="docs/screenshots/01-android.png" alt="Settings on Android" width="280"> |
+**iOS**
+
+![iOS: Settings in light English and dark Arabic, the design system in Arabic, and the keyboard below a field with an error](docs/screenshots/01-ios.png)
+
+**Android**
+
+![Android: Settings in light English and dark Arabic, the design system in Arabic, and the keyboard below a field with an error](docs/screenshots/01-android.png)
 
 ## Run it
 

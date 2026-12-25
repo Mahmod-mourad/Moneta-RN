@@ -1,6 +1,6 @@
 /**
  * Ported from the iOS app, `Packages/Core/Tests/CoreTests`: MoneyArithmeticTests.swift and the
- * arithmetic cases of MoneyTests.swift. The test names follow the Swift ones.
+ * arithmetic cases of MoneyTests.swift.
  *
  * Where the answer differs: iOS holds a `Decimal` with any number of decimals, so it has `rounded()`
  * and a conversion at full precision (`convertsAtFullPrecision`). Here `Money` is whole minor units,

@@ -30,6 +30,7 @@ What the installed sources say (React Native 0.88, react-native-screens 4.31, Ex
 - The tab bar takes its direction through `unstable_nativeProps`, which may change in a minor version of the SDK. `App.test.tsx` fails if it stops arriving.
 - On iOS the scroll bar stays on the right in Arabic, where the system would put it on the left.
 - Alerts and other windows of the system follow the phone, not the app.
+- On Android in Arabic a drag that starts on a one-line text field does not scroll the page. In English it does, and so does a drag beside the field. React Native keeps the drag for a field that can still scroll sideways, and there Android says it can. No workaround for now.
 
 ## How it was checked
 

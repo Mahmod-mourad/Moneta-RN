@@ -1,5 +1,7 @@
 # The four tabs and the gallery in one language and one appearance. A tap on the open tab goes back
 # to its first screen, on both platforms.
+# The swipes are beside the text fields: on Android in Arabic a one-line field keeps a drag that
+# starts on it.
 appId: com.moneta.rn
 ---
 - tapOn: 'Settings|الإعدادات'
@@ -39,21 +41,35 @@ appId: com.moneta.rn
     element:
       id: 'gallery-link'
     timeout: 90000
+# On iOS the large title has become a small one in a band by now.
+- takeScreenshot: '${LOOK}-1b-settings-scrolled'
 - tapOn:
     id: 'gallery-link'
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: '${LOOK}-5-gallery'
-- scroll
+- swipe:
+    start: '2%, 70%'
+    end: '2%, 25%'
 - takeScreenshot: '${LOOK}-6-gallery'
-- scroll
+- swipe:
+    start: '2%, 70%'
+    end: '2%, 25%'
 - takeScreenshot: '${LOOK}-7-gallery'
-- scroll
+- swipe:
+    start: '2%, 70%'
+    end: '2%, 25%'
 - takeScreenshot: '${LOOK}-8-gallery'
 # The last thing in the gallery.
-- scrollUntilVisible:
-    element: 'Try again|حاول مرة أخرى'
-    timeout: 90000
+- repeat:
+    times: 12
+    while:
+      notVisible: 'Try again|حاول مرة أخرى'
+    commands:
+      - swipe:
+          start: '2%, 70%'
+          end: '2%, 25%'
+- assertVisible: 'Try again|حاول مرة أخرى'
 - takeScreenshot: '${LOOK}-9-gallery'
 - runFlow:
     when:

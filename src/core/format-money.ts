@@ -33,7 +33,7 @@ export interface MoneyPart {
  * Why not `Intl`, as Hermes in React Native 0.88 has it (tried on both platforms on 2026-12-25):
  * it refuses a `bigint`, and it reads a decimal string as a `number`, so `12345678901234567.89`
  * lost its cents. In `ar` it wrote Latin digits on iOS 27 and Arabic ones on Android 14. The two
- * apps should agree, so here Arabic has the digits CLDR gives `ar`: Latin. And its order of `US$`
+ * apps, this one and the Swift one, should agree, so here Arabic has the digits CLDR gives `ar`: Latin. And its order of `US$`
  * has the fault described above.
  */
 export function formatMoneyParts(money: Money, language: Language): MoneyPart[] {

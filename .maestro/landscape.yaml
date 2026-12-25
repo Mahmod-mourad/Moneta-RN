@@ -1,5 +1,5 @@
-# Three tabs and the gallery, upright and on the side, to be looked at in review (ADR 005). Run it
-# once as the phone is, and once with the largest text:
+# Home, Settings and the gallery, upright and on the side, to be looked at in review (ADR 005). The
+# gallery is scrolled down first, because only then iOS draws the band of the header. Run it once as the phone is, and once with the largest text:
 #   xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large   (back: large)
 #   adb shell settings put system font_scale 2.0                                  (back: 1.0)
 appId: com.moneta.rn
@@ -29,3 +29,8 @@ appId: com.moneta.rn
 - takeScreenshot: '5-gallery'
 - scroll
 - takeScreenshot: '6-gallery'
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: '7-gallery-landscape'
+- setOrientation: PORTRAIT

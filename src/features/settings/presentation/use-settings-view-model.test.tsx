@@ -16,7 +16,7 @@ async function setUp() {
   return { fake, state, ...hook };
 }
 
-/** `SettingsViewModelTests.shows and saves what was selected` in the iOS app. */
+/** `SettingsViewModelTests.selectingUpdatesStateAndSaves` in the iOS app. */
 it('shows and saves what was selected', async () => {
   const { fake, result } = await setUp();
   await act(() => {

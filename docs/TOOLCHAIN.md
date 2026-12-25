@@ -4,7 +4,7 @@ Checked on 2026-12-25 on one Mac (Apple silicon, 16 GB).
 
 | Tool                | Version                                                            | Where it comes from                                              |
 | ------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Node                | 26.13 (React Native accepts 24.3 or newer 24, and 26 or newer)     | `.nvmrc`, `engines`                                              |
+| Node                | 26.13 (this project accepts 24.3 or newer 24, and 26 or newer)     | `.nvmrc`, `engines`                                              |
 | pnpm                | 10.32.1                                                            | `packageManager`                                                 |
 | Expo SDK            | 58.1.5                                                             | lock file                                                        |
 | React Native, React | 0.88.2, 19.3.0                                                     | the versions SDK 58 is made for                                  |
