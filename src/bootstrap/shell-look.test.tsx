@@ -5,6 +5,7 @@ import { Platform, Text } from 'react-native';
 
 import { colors } from '@/design-system';
 import { scheme } from '@/design-system/test-scheme';
+import * as tokens from '@/design-system/tokens';
 
 import { App } from './App';
 import { createAppDependencies } from './create-app-dependencies';
@@ -94,4 +95,14 @@ it('draws the header of Android in the colour of the screen, and names every tab
     hideShadow: true,
   });
   expect(JSON.stringify(screen.toJSON())).toContain('"labelVisibilityMode":"labeled"');
+});
+
+it('shows the colour of the screen behind a screen that slides away', async () => {
+  const page = { backgroundColor: '#123456' };
+  jest.spyOn(tokens, 'themeColors').mockReturnValue({
+    ...tokens.themeColors('ios', 'light'),
+    background: page.backgroundColor,
+  });
+  await start();
+  expect(JSON.stringify(screen.toJSON())).toContain(JSON.stringify(page));
 });
