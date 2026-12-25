@@ -1,4 +1,5 @@
 import type { Appearance, LanguageChoice, Preferences } from '../domain/preferences';
+import type { ApplyAppearance } from './appearance-port';
 import { changeAppearance } from './change-appearance';
 import { changeLanguage } from './change-language';
 import { loadPreferences } from './load-preferences';
@@ -13,8 +14,12 @@ export interface PreferencesState {
 }
 
 /** A choice changes here only after it was saved, so a restart never shows something else. */
-export function createPreferencesState(repository: PreferencesRepository): PreferencesState {
+export function createPreferencesState(
+  repository: PreferencesRepository,
+  applyAppearance: ApplyAppearance,
+): PreferencesState {
   let current = loadPreferences(repository);
+  applyAppearance(current.appearance);
   const listeners = new Set<() => void>();
 
   const apply = (result: ChangeResult, next: Partial<Preferences>): ChangeResult => {
@@ -34,7 +39,10 @@ export function createPreferencesState(repository: PreferencesRepository): Prefe
     },
     changeLanguage: (language) =>
       apply(changeLanguage(repository, current.language, language), { language }),
-    changeAppearance: (appearance) =>
-      apply(changeAppearance(repository, current.appearance, appearance), { appearance }),
+    changeAppearance: (appearance) => {
+      const result = changeAppearance(repository, current.appearance, appearance);
+      if (result === 'saved') applyAppearance(appearance);
+      return apply(result, { appearance });
+    },
   };
 }

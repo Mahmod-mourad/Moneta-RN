@@ -14,7 +14,7 @@ async function setUp(language: Language = 'en', props: SettingsScreenProps = {})
   const fake = createFakeRepository();
   await render(
     <I18nextProvider i18n={createI18n(language)}>
-      <SettingsProvider settings={createPreferencesState(fake.repository)}>
+      <SettingsProvider settings={createPreferencesState(fake.repository, jest.fn())}>
         <SettingsScreen {...props} />
       </SettingsProvider>
     </I18nextProvider>,

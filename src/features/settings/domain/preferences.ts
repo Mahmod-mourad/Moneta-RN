@@ -38,7 +38,3 @@ export function resolveLanguage(choice: LanguageChoice, phoneTags: readonly stri
 }
 
 export const directionOf = (language: Language): Direction => (language === 'ar' ? 'rtl' : 'ltr');
-
-/** The scheme to force, or nothing when the phone decides. */
-export const forcedScheme = (appearance: Appearance): 'light' | 'dark' | undefined =>
-  appearance === 'system' ? undefined : appearance;

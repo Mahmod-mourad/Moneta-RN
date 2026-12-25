@@ -9,9 +9,9 @@ Screens need use cases, use cases need storage, and tests need to replace the st
 
 ## Decision
 
-- `src/bootstrap/create-app-dependencies.ts` is the only place that creates objects. It takes what the platform gives (`AppPorts`, today a key-value storage) and calls one factory per feature (`createSettings`).
+- `src/bootstrap/create-app-dependencies.ts` is the only place that creates objects. It takes what the platform gives (`AppPorts`) and calls one factory per feature (`createSettings`).
 - Each feature has one typed React context, defined inside the feature and exported through its `index.ts`. `AppProviders` fills them. A hook throws with the provider's name when it is missing.
-- Where one feature's state changes something shared, bootstrap connects them: the appearance from Settings becomes the scheme of the theme.
+- What a feature needs from the platform arrives the same way, as a port: Settings gets the storage and the function that changes the appearance.
 - Tests call the same factories with fakes.
 
 ## Alternatives considered

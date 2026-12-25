@@ -1,11 +1,5 @@
 /** Ported from the iOS app, `SettingsTests.swift`: `AppLanguageTests`. German waits for module 11. */
-import {
-  directionOf,
-  forcedScheme,
-  parseAppearance,
-  parseLanguageChoice,
-  resolveLanguage,
-} from './preferences';
+import { directionOf, parseAppearance, parseLanguageChoice, resolveLanguage } from './preferences';
 
 it('arabicIsRightToLeft', () => {
   expect(directionOf('ar')).toBe('rtl');
@@ -42,10 +36,4 @@ it.each(['system', 'light', 'dark'])('reads the saved appearance %s', (saved) =>
 it.each(['klingon', '', 'EN', null])('returnsNilForGarbage: %j', (saved) => {
   expect(parseLanguageChoice(saved)).toBeNull();
   expect(parseAppearance(saved)).toBeNull();
-});
-
-it('forces a scheme only when the person chose one', () => {
-  expect(forcedScheme('system')).toBeUndefined();
-  expect(forcedScheme('light')).toBe('light');
-  expect(forcedScheme('dark')).toBe('dark');
 });

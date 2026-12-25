@@ -1,46 +1,37 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
+import { Text } from 'react-native';
 
-import { AppText, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { SettingsScreen } from '@/features/settings';
 import { createI18n } from '@/i18n/create-i18n';
 
 import { AppProviders } from './AppProviders';
 import { createAppDependencies } from './create-app-dependencies';
 
-function SchemeProbe() {
-  return <AppText>{`scheme: ${useTheme().scheme}`}</AppText>;
+function ThemeProbe() {
+  return <Text testID="background">{JSON.stringify(useTheme().colors.background)}</Text>;
 }
 
-function createStorage(entries: Record<string, string> = {}) {
-  const map = new Map(Object.entries(entries));
-  return {
-    get: (key: string) => map.get(key) ?? null,
-    set: (key: string, value: string) => {
-      map.set(key, value);
-    },
-  };
-}
-
-async function start(storage = createStorage()) {
+async function start() {
+  const applyAppearance = jest.fn();
+  const storage = { get: () => null, set: () => undefined };
   await render(
     <I18nextProvider i18n={createI18n('en')}>
-      <AppProviders dependencies={createAppDependencies({ storage })}>
-        <SchemeProbe />
+      <AppProviders dependencies={createAppDependencies({ storage, applyAppearance })}>
+        <ThemeProbe />
         <SettingsScreen />
       </AppProviders>
     </I18nextProvider>,
   );
+  return applyAppearance;
 }
 
-it('starts with the saved appearance', async () => {
-  await start(createStorage({ 'settings.appearance': 'dark' }));
-  expect(screen.getByText('scheme: dark')).toBeOnTheScreen();
-});
-
-it('changes the theme of the whole app from the settings screen', async () => {
-  await start();
-  expect(screen.getByText('scheme: light')).toBeOnTheScreen();
+it('gives a chosen appearance to the platform and keeps the platform colours', async () => {
+  const applyAppearance = await start();
   await fireEvent.press(screen.getByRole('radio', { name: 'Dark' }));
-  expect(screen.getByText('scheme: dark')).toBeOnTheScreen();
+  expect(applyAppearance).toHaveBeenLastCalledWith('dark');
+  expect(screen.getByTestId('background')).toHaveTextContent(
+    '{"semantic":["systemGroupedBackground"]}',
+  );
 });

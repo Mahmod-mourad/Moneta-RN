@@ -8,6 +8,8 @@ it('is built from a key-value storage and remembers between two builds', () => {
       map.set(key, value);
     },
   };
-  createSettings({ storage }).changeLanguage('ar');
-  expect(createSettings({ storage }).getPreferences().language).toBe('ar');
+  createSettings({ storage, applyAppearance: jest.fn() }).changeLanguage('ar');
+  expect(createSettings({ storage, applyAppearance: jest.fn() }).getPreferences().language).toBe(
+    'ar',
+  );
 });

@@ -8,7 +8,7 @@ import { useSettingsViewModel } from './use-settings-view-model';
 
 async function setUp() {
   const fake = createFakeRepository();
-  const state = createPreferencesState(fake.repository);
+  const state = createPreferencesState(fake.repository, jest.fn());
   const wrapper = ({ children }: { children: ReactNode }) => (
     <SettingsProvider settings={state}>{children}</SettingsProvider>
   );

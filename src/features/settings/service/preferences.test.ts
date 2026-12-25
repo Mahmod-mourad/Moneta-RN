@@ -39,8 +39,28 @@ it('starts with the system choices when storage cannot be read', () => {
 });
 
 describe('preferences state', () => {
+  it('applies the saved appearance when it is created', () => {
+    const fake = createFakeRepository();
+    fake.appearance = 'dark';
+    const apply = jest.fn();
+    createPreferencesState(fake.repository, apply);
+    expect(apply.mock.calls).toEqual([['dark']]);
+  });
+
+  it('applies an appearance only after it was saved', () => {
+    const fake = createFakeRepository();
+    const apply = jest.fn();
+    const state = createPreferencesState(fake.repository, apply);
+    state.changeAppearance('light');
+    state.changeAppearance('light');
+    state.changeLanguage('ar');
+    fake.broken = true;
+    state.changeAppearance('dark');
+    expect(apply.mock.calls).toEqual([['system'], ['light']]);
+  });
+
   it('tells its listeners about a saved change, until they leave', () => {
-    const state = createPreferencesState(createFakeRepository().repository);
+    const state = createPreferencesState(createFakeRepository().repository, jest.fn());
     const listener = jest.fn();
     const leave = state.subscribe(listener);
 
@@ -54,7 +74,7 @@ describe('preferences state', () => {
   });
 
   it('gives the same object until something changes', () => {
-    const state = createPreferencesState(createFakeRepository().repository);
+    const state = createPreferencesState(createFakeRepository().repository, jest.fn());
     const before = state.getPreferences();
     state.changeLanguage('system');
     expect(state.getPreferences()).toBe(before);
@@ -62,7 +82,7 @@ describe('preferences state', () => {
 
   it('keeps the old choice when saving fails, so a restart shows the same thing', () => {
     const fake = createFakeRepository();
-    const state = createPreferencesState(fake.repository);
+    const state = createPreferencesState(fake.repository, jest.fn());
     const listener = jest.fn();
     state.subscribe(listener);
     fake.broken = true;
