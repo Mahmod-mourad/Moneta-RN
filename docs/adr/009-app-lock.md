@@ -1,7 +1,7 @@
 # 009: The lock takes the app away instead of covering it
 
 **Date:** 2026-12-25
-**Status:** Accepted. Not yet run on a device.
+**Status:** Accepted. Checked on an iOS simulator with a simulated face and on an Android emulator with a PIN, not on a phone.
 
 ## Context
 
@@ -34,7 +34,23 @@ Three things go wrong easily:
 
 - What a person was typing is lost when the lock closes. For a transfer that is acceptable after 30 seconds away. The transfer module has to keep a payment whose result is unknown.
 - The cover also shows for a moment when a system prompt or the notification centre opens on iOS.
+- Android 13 and newer hide the stored picture. Somebody who opens the recents screen straight from the app still sees the running app there until they leave it.
 - This protects against somebody holding the phone. It does not protect the tokens: see ADR 008.
+
+## How it was checked
+
+| Step                     | iOS                                 | Android                                           |
+| ------------------------ | ----------------------------------- | ------------------------------------------------- |
+| Away for 5 seconds       | stays open                          | stays open                                        |
+| Away for 33 seconds      | locked, asks at once                | locked, asks at once                              |
+| Prompt closed            | lock screen with Unlock and Log out | the same                                          |
+| Wrong face or PIN        | stays locked                        | stays locked                                      |
+| Link opened while locked | stays locked, opens after unlocking | stays locked                                      |
+| App killed and started   | locked                              | locked                                            |
+| No face set up           | asks for the passcode               | asks for the PIN                                  |
+| No screen lock at all    | cannot be tried in a simulator      | the app opens, and the switch is off and says why |
+
+The passcode page of iOS is a page of the system. A simulator accepts any code there.
 
 ## Compared with the iOS app
 

@@ -11,7 +11,7 @@ appId: com.moneta.rn
     timeout: 1500
 - takeScreenshot: '2-home-landscape'
 - setOrientation: PORTRAIT
-- tapOn: 'Settings'
+- tapOn: 'Settings|الإعدادات'
 - takeScreenshot: '3-settings'
 - setOrientation: LANDSCAPE_LEFT
 - waitForAnimationToEnd:

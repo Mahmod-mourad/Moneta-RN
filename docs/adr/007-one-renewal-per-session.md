@@ -1,7 +1,7 @@
 # 007: Requests share one token renewal, and a request stays in its session
 
 **Date:** 2026-12-25
-**Status:** Accepted for the client. Not yet run on a device.
+**Status:** Accepted. Seen in the log of the mock bank with both platforms: one renewal after an access token ran out.
 
 ## Context
 

@@ -3,7 +3,7 @@
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml
-- tapOn: 'Settings'
+- tapOn: 'Settings|الإعدادات'
 - runFlow: helpers/open-gallery.yaml
 # On a busy machine reading the screen once can take longer than the 20 seconds Maestro allows.
 - scrollUntilVisible:

@@ -2,7 +2,7 @@
 
 A demo banking app for iOS and Android, built with Expo and React Native. **All data is mock data. There is no real bank and no real money.**
 
-**Status:** the foundation is done. The app has four tabs, a Settings screen for language and appearance, and three empty screens. English and Arabic switch inside the app without a restart, and the layout turns with them. It has been run on an iOS simulator and an Android emulator, not on a real phone. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
+**Status:** the foundation and sign-in are done. A person signs in to a mock bank, the session renews itself, and an app lock asks for the face, the finger or the passcode of the phone. Settings has the language, the appearance and the lock. English and Arabic switch inside the app without a restart, and the layout turns with them. The other three tabs are still empty. It has been run on an iOS simulator and an Android emulator, not on a real phone. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
 **iOS**
 

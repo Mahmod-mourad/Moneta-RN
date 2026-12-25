@@ -3,12 +3,12 @@
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml
-- tapOn: 'Settings'
+- tapOn: 'Settings|الإعدادات'
 - tapOn:
     id: 'appearance-dark'
 - takeScreenshot: 'settings-dark'
 - runFlow: launch.yaml
 - takeScreenshot: 'home-dark-relaunched'
-- tapOn: 'Settings'
+- tapOn: 'Settings|الإعدادات'
 - tapOn:
     id: 'appearance-system'

@@ -3,7 +3,7 @@
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml
-- tapOn: 'Settings'
+- tapOn: 'Settings|الإعدادات'
 - tapOn:
     id: 'language-ar'
 - assertVisible: 'اللغة'

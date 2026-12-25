@@ -1,7 +1,7 @@
 # 008: Tokens live in the Keychain and the Keystore, and end with the installation
 
 **Date:** 2026-12-25
-**Status:** Accepted. Not yet run on a device.
+**Status:** Accepted. Checked on an iOS simulator and an Android emulator, not on a phone.
 
 ## Context
 
@@ -31,6 +31,12 @@ The two platforms differ in ways that a shared JavaScript API hides:
 
 - A phone that was rooted or jailbroken while it is unlocked can still give the tokens away. Short lived access tokens and refresh tokens that work once limit the harm.
 - One extra read of the ordinary store at each launch, for the marker.
+
+## How it was checked
+
+- iOS: signed in, turned the lock on, deleted the app and installed it again. It asked to sign in and the lock was off.
+- Both: an hour of use, then the whole system log was searched for the password and for anything shaped like a token. Nothing was found.
+- Not checked: a backup restored on another phone.
 
 ## Compared with the iOS app
 
