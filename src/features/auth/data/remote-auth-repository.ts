@@ -1,17 +1,9 @@
 import type { ApiClient } from '@moneta/networking';
 
-import { toAppError } from '@/api/to-app-error';
+import { translated } from '@/api/to-app-error';
 
 import type { AuthRepository } from '../service/auth-repository';
 import { profileRequest, signInRequest, signOutRequest } from './auth-api';
-
-async function translated<T>(work: () => Promise<T>): Promise<T> {
-  try {
-    return await work();
-  } catch (error) {
-    throw toAppError(error);
-  }
-}
 
 export function createRemoteAuthRepository({ send, session }: ApiClient): AuthRepository {
   const tell = (refreshToken: string) => send(signOutRequest(refreshToken)).catch(() => undefined);

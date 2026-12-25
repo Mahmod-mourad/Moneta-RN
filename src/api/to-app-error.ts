@@ -26,3 +26,12 @@ export function toAppError(error: unknown): unknown {
   const { failure } = error;
   return new AppError(FAILURES[failure.kind], 'code' in failure ? failure.code : null);
 }
+
+/** Runs the work of a repository, and rejects with an `AppError` when it fails. */
+export async function translated<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    throw toAppError(error);
+  }
+}
