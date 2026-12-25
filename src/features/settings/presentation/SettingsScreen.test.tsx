@@ -34,9 +34,6 @@ it('shows both choices with the current one checked', async () => {
   expect(radio('Phone language', true)).toBeOnTheScreen();
   expect(radio('Phone setting', true)).toBeOnTheScreen();
   expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
-  expect(
-    screen.getByText('Changing between English and Arabic restarts the app.'),
-  ).toBeOnTheScreen();
 });
 
 it('is written in Arabic when the app is', async () => {
@@ -65,21 +62,15 @@ it('saves what is pressed and moves the check', async () => {
   expect(fake).toMatchObject({ language: 'ar', appearance: 'dark' });
 });
 
-it('says so when the choice could not be saved', async () => {
+it('says so each time a choice could not be saved', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   const fake = await setUp();
   fake.broken = true;
   await fireEvent.press(radio('English', false));
-  expect(announce).toHaveBeenCalledWith(SAVE_FAILED);
+  await fireEvent.press(radio('English', false));
+  expect(announce.mock.calls).toEqual([[SAVE_FAILED], [SAVE_FAILED]]);
   expect(screen.getByRole('alert')).toHaveTextContent(SAVE_FAILED);
   expect(radio('Phone language', true)).toBeOnTheScreen();
-});
-
-it('asks for a restart by hand when the direction could not be changed', async () => {
-  await setUp('en', { restartNeeded: true });
-  expect(screen.getByRole('alert')).toHaveTextContent(
-    'Close the app and open it again to finish changing the language.',
-  );
 });
 
 it('shows what the caller puts below the choices', async () => {

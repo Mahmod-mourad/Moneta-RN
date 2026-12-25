@@ -25,8 +25,6 @@ const APPEARANCE_LABELS = {
 } as const satisfies Record<Appearance, string>;
 
 export interface SettingsScreenProps {
-  /** The layout direction is still the old one, and only closing the app will change it. */
-  restartNeeded?: boolean;
   /** Put below the choices by the composition root. */
   footer?: ReactNode;
 }
@@ -34,11 +32,7 @@ export interface SettingsScreenProps {
 function LanguageGroup({ model }: { model: SettingsViewModel }) {
   const { t } = useTranslation();
   return (
-    <Group
-      title={t('settings.language.title')}
-      footer={t('settings.language.note')}
-      accessibilityRole="radiogroup"
-    >
+    <Group title={t('settings.language.title')} accessibilityRole="radiogroup">
       {LANGUAGE_CHOICES.map((language) => (
         <ChoiceRow
           key={language}
@@ -73,15 +67,11 @@ function AppearanceGroup({ model }: { model: SettingsViewModel }) {
   );
 }
 
-export function SettingsScreen({ restartNeeded = false, footer }: SettingsScreenProps) {
+export function SettingsScreen({ footer }: SettingsScreenProps) {
   const { t } = useTranslation();
   const model = useSettingsViewModel();
-  const problem = model.saveFailed
-    ? t('settings.saveFailed')
-    : restartNeeded
-      ? t('settings.language.restartNeeded')
-      : undefined;
-  useAnnounce(problem);
+  const problem = model.failedSaves > 0 ? t('settings.saveFailed') : undefined;
+  useAnnounce(problem, model.failedSaves);
   return (
     <ScreenContainer testID="screen-settings">
       {problem === undefined ? null : (

@@ -25,24 +25,26 @@ it('selectingUpdatesStateAndSaves', async () => {
   await act(() => {
     result.current.selectAppearance('dark');
   });
-  expect(result.current).toMatchObject({ language: 'ar', appearance: 'dark', saveFailed: false });
+  expect(result.current).toMatchObject({ language: 'ar', appearance: 'dark', failedSaves: 0 });
   expect(fake.language).toBe('ar');
   expect(fake.appearance).toBe('dark');
 });
 
-it('keeps the choice and reports it when saving fails, until a save works', async () => {
+it('keeps the choice and counts the failed saves, until a save works', async () => {
   const { fake, result } = await setUp();
   fake.broken = true;
-  await act(() => {
-    result.current.selectLanguage('ar');
-  });
-  expect(result.current).toMatchObject({ language: 'system', saveFailed: true });
+  for (const failedSaves of [1, 2]) {
+    await act(() => {
+      result.current.selectLanguage('ar');
+    });
+    expect(result.current).toMatchObject({ language: 'system', failedSaves });
+  }
 
   fake.broken = false;
   await act(() => {
     result.current.selectAppearance('light');
   });
-  expect(result.current).toMatchObject({ appearance: 'light', saveFailed: false });
+  expect(result.current).toMatchObject({ appearance: 'light', failedSaves: 0 });
 });
 
 it('follows a change made elsewhere', async () => {
