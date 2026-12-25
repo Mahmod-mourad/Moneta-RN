@@ -14,6 +14,7 @@ export interface ButtonProps {
   disabled?: boolean;
   /** Shows a spinner and ignores taps. */
   loading?: boolean;
+  testID?: string;
 }
 
 const LOOK: Record<ButtonKind, { fill: ColorRole | null; content: ColorRole }> = {
@@ -23,13 +24,14 @@ const LOOK: Record<ButtonKind, { fill: ColorRole | null; content: ColorRole }> =
 };
 
 export function Button(props: ButtonProps) {
-  const { title, onPress, kind = 'primary', disabled = false, loading = false } = props;
+  const { title, onPress, kind = 'primary', disabled = false, loading = false, testID } = props;
   const { colors } = useTheme();
   const { fill, content } = LOOK[kind];
   const blocked = disabled || loading;
   const look = { backgroundColor: fill === null ? transparent : colors[fill] };
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: blocked, busy: loading }}

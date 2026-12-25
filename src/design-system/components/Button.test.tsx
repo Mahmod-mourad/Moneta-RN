@@ -44,3 +44,8 @@ it.each([
   await render(<Button title="Send" kind={kind} onPress={jest.fn()} />);
   expect(screen.getByRole('button', { name: 'Send' })).toHaveStyle({ backgroundColor });
 });
+
+it('can be found by a flow through its test id', async () => {
+  await render(<Button title="Send" testID="send" onPress={jest.fn()} />);
+  expect(screen.getByTestId('send')).toBeOnTheScreen();
+});

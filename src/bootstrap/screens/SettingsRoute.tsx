@@ -11,6 +11,7 @@ function GalleryLink() {
   const { t } = useTranslation();
   return (
     <Button
+      testID="gallery-link"
       title={t('settings.openGallery')}
       kind="secondary"
       onPress={() => {
