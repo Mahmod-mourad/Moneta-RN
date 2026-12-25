@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, use } from 'react';
 import { Platform, StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
 
-type Direction = 'ltr' | 'rtl';
+import type { Direction } from '@/core/language';
 
 const DirectionContext = createContext<Direction>('ltr');
 
