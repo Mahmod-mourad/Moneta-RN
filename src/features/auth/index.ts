@@ -3,7 +3,11 @@ import type { ApiClient } from '@moneta/networking';
 
 import { createDeviceOwnerGuard, type OwnerDevice } from './data/device-owner-guard';
 import { createRemoteAuthRepository } from './data/remote-auth-repository';
-import { createLockRepository, type SecretStore } from './data/secure-storage';
+import {
+  createLockRepository,
+  createProfileStorage,
+  type SecretStore,
+} from './data/secure-storage';
 import type { AuthServices } from './presentation/auth-context';
 import { AppLock } from './service/app-lock';
 import { connectPhone, type PhoneEvents } from './service/connect-phone';
@@ -31,7 +35,9 @@ export type Auth = AuthServices;
 
 export function createAuth(ports: AuthPorts): Auth {
   const guard = createDeviceOwnerGuard(ports.owner, ports.cancelWord);
-  const session = createSessionStore(createRemoteAuthRepository(ports.client));
+  const session = createSessionStore(
+    createRemoteAuthRepository(ports.client, createProfileStorage(ports.secrets)),
+  );
   const lock = new AppLock(createLockRepository(ports.secrets), guard, ports.elapsedMs);
   connectPhone(session, lock, ports);
   return { session, lock };

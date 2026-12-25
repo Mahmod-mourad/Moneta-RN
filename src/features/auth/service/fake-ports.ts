@@ -9,40 +9,31 @@ export const demo: Profile = { id: 'u1', email: 'demo@moneta.test', displayName:
 export function createFakeAuth({ isSaved = false } = {}) {
   const fake = {
     isSaved,
+    /** What the phone remembers. */
+    remembered: null as Profile | null,
     told: 0,
     asked: [] as string[],
     errors: {} as Partial<Record<keyof AuthRepository | 'tellServer', Error>>,
     /** Every answer waits for it. */
     before: Promise.resolve() as Promise<unknown>,
   };
-  const answer = async (name: keyof AuthRepository | 'tellServer') => {
+  const answer = async <T>(name: keyof AuthRepository | 'tellServer', give: () => T) => {
     fake.asked.push(name);
     await fake.before;
     const error = fake.errors[name];
     if (error) throw error;
+    return give();
   };
   const repository: AuthRepository = {
-    hasSession: async () => {
-      await answer('hasSession');
-      return fake.isSaved;
-    },
-    signIn: async () => {
-      await answer('signIn');
-      fake.isSaved = true;
-      return demo;
-    },
-    loadProfile: async () => {
-      await answer('loadProfile');
-      return demo;
-    },
-    endSession: async () => {
-      await answer('endSession');
-      fake.isSaved = false;
-      return async () => {
-        await answer('tellServer');
-        fake.told += 1;
-      };
-    },
+    hasSession: () => answer('hasSession', () => fake.isSaved),
+    signIn: () => answer('signIn', () => ((fake.isSaved = true), demo)),
+    savedProfile: () => answer('savedProfile', () => fake.remembered),
+    loadProfile: () => answer('loadProfile', () => demo),
+    endSession: () =>
+      answer('endSession', () => {
+        fake.isSaved = false;
+        return () => answer('tellServer', () => void (fake.told += 1));
+      }),
   };
   return Object.assign(fake, { repository });
 }

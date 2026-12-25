@@ -18,29 +18,49 @@ export interface SessionStore {
   expired: () => void;
 }
 
-export function createSessionStore(repository: AuthRepository): SessionStore {
+/** The state and everyone who listens to it. */
+function createState() {
   let state: SessionState = { status: 'restoring' };
   const listeners = new Set<() => void>();
-  const change = (next: SessionChange) => {
-    const before = state;
-    state = nextSession(state, next);
-    if (state === before) return;
-    listeners.forEach((listener) => {
-      listener();
-    });
-  };
-
   return {
     getState: () => state,
-    subscribe: (listener) => {
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    change: (next: SessionChange) => {
+      const before = state;
+      state = nextSession(state, next);
+      if (state === before) return;
+      listeners.forEach((listener) => {
+        listener();
+      });
+    },
+  };
+}
+
+export function createSessionStore(repository: AuthRepository): SessionStore {
+  const { getState, subscribe, change } = createState();
+  /** Asks the server behind the app that is already open. */
+  const refreshProfile = async () => {
+    const shown = getState();
+    const profile = await repository.loadProfile();
+    if (getState() === shown) change({ type: 'signedIn', profile });
+  };
+
+  return {
+    getState,
+    subscribe,
     restore: async () => {
       const result = await restoreSession(repository);
       if (result.type === 'failed') return result.failure;
       // A log out while the server was still answering: that answer is about nobody.
-      if (state.status === 'restoring') change(result);
+      if (getState().status !== 'restoring') return null;
+      change(result);
+      if (result.type === 'signedIn' && result.isFromPhone === true) {
+        // Without an answer the saved one stays. A session that ended reports itself (`expired`).
+        refreshProfile().catch(() => undefined);
+      }
       return null;
     },
     signIn: async (email, password) => {

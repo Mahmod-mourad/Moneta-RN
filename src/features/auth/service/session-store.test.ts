@@ -3,6 +3,13 @@ import { AppError } from '@/core/app-error';
 import { createFakeAuth, demo } from './fake-ports';
 import { createSessionStore } from './session-store';
 
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 const PASSWORD = 'moneta-demo-pass';
 const start = (options?: { isSaved?: boolean }) => {
   const fake = createFakeAuth(options);
@@ -54,6 +61,49 @@ describe('at launch', () => {
     answering.resolve(undefined);
     await restored;
     expect(store.getState()).toEqual({ status: 'signedOut', reason: 'loggedOut' });
+  });
+});
+
+describe('at launch, with the person remembered', () => {
+  const remembering = () => {
+    const rig = start({ isSaved: true });
+    rig.fake.remembered = { ...demo, displayName: 'Old name' };
+    return rig;
+  };
+  const name = (store: ReturnType<typeof start>['store']) => {
+    const state = store.getState();
+    return state.status === 'signedIn' ? state.profile.displayName : state.status;
+  };
+
+  it('opens before the server answers, and then takes the new name', async () => {
+    const { fake, store } = remembering();
+    const answering = Promise.withResolvers<undefined>();
+    const { loadProfile } = fake.repository;
+    fake.repository.loadProfile = () => answering.promise.then(loadProfile);
+    expect(await store.restore()).toBeNull();
+    expect(name(store)).toBe('Old name');
+    answering.resolve(undefined);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(name(store)).toBe('Demo');
+  });
+
+  it('opens without a connection', async () => {
+    const { fake, store } = remembering();
+    fake.errors.loadProfile = new AppError('offline');
+    expect(await store.restore()).toBeNull();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(name(store)).toBe('Old name');
+  });
+
+  it('does not sign a person in again who logged out before the server answered', async () => {
+    const { fake, store } = remembering();
+    const answering = Promise.withResolvers<undefined>();
+    fake.repository.loadProfile = () => answering.promise.then(() => demo);
+    await store.restore();
+    await store.logOut();
+    answering.resolve(undefined);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(name(store)).toBe('signedOut');
   });
 });
 

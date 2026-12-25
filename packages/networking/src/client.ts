@@ -38,7 +38,7 @@ export interface ApiClientOptions {
 
 export interface ApiClient {
   readonly send: Send;
-  readonly session: Pick<Session, 'start' | 'end' | 'isActive' | 'refreshToken'>;
+  readonly session: Pick<Session, 'start' | 'end' | 'isActive' | 'current' | 'refreshToken'>;
 }
 
 /** One request on the wire, with a token or without. */

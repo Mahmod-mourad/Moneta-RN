@@ -7,7 +7,12 @@ import { renewSession } from './auth-api';
 import { createDeviceOwnerGuard, type OwnerDevice } from './device-owner-guard';
 import { forgetOldInstallation } from './first-launch';
 import { createRemoteAuthRepository } from './remote-auth-repository';
-import { createLockRepository, createTokenStorage, type SecretStore } from './secure-storage';
+import {
+  createLockRepository,
+  createProfileStorage,
+  createTokenStorage,
+  type SecretStore,
+} from './secure-storage';
 
 const pair = { accessToken: 'a-1', refreshToken: 'r-1' };
 const saved = JSON.stringify({ v: 1, ...pair });
@@ -43,6 +48,23 @@ describe('the saved tokens', () => {
       expect(map.size).toBe(0);
     },
   );
+});
+
+describe('the remembered person', () => {
+  it('comes back, and goes away with the session', async () => {
+    const { map, secrets } = createSecrets();
+    const profile = createProfileStorage(secrets);
+    expect(await profile.load()).toBeNull();
+    await profile.save(demo);
+    expect(await profile.load()).toEqual(demo);
+    await createTokenStorage(secrets).clear();
+    expect(map.size).toBe(0);
+  });
+
+  it.each(['', '{', '{"v":1,"id":""}'])('is nobody when it cannot be read: %j', async (text) => {
+    const { secrets } = createSecrets({ 'session.profile': text });
+    expect(await createProfileStorage(secrets).load()).toBeNull();
+  });
 });
 
 describe('the choice to lock', () => {
@@ -168,7 +190,13 @@ describe('the bank', () => {
         });
       },
     });
-    return { map, secrets, sent, client, bank: createRemoteAuthRepository(client) };
+    return {
+      map,
+      secrets,
+      sent,
+      client,
+      bank: createRemoteAuthRepository(client, createProfileStorage(secrets)),
+    };
   }
   const login: [number, string] = [200, JSON.stringify({ ...pair, expiresIn: 120 })];
   const credentials = { email: demo.email, password: 'secret' };
@@ -178,6 +206,7 @@ describe('the bank', () => {
     const { bank, sent } = start({ '/auth/login': login, '/me': [200, profile] });
     expect(await bank.signIn(credentials)).toEqual(demo);
     expect(await bank.hasSession()).toBe(true);
+    expect(await bank.savedProfile()).toEqual(demo);
     expect(sent).toEqual([
       { path: '/auth/login', body: JSON.stringify(credentials) },
       { path: '/me', token: 'Bearer a-1' },
@@ -199,6 +228,22 @@ describe('the bank', () => {
     expect(sent.at(-1)).toEqual(loggedOut);
     expect(map.size).toBe(0);
     expect(await bank.hasSession()).toBe(false);
+  });
+
+  it('forgets the person before when the profile of the next one does not come', async () => {
+    const { bank, map } = start({ '/auth/login': login, '/me': [500, ''] });
+    map.set('session.profile', JSON.stringify({ v: 1, ...demo, id: 'before' }));
+    await expect(bank.signIn(credentials)).rejects.toThrow();
+    expect(await bank.savedProfile()).toBeNull();
+  });
+
+  it('does not remember a person whose session ended before the answer came', async () => {
+    const { bank, client, map } = start({ '/me': [200, profile] });
+    await client.session.start(pair);
+    const late = bank.loadProfile();
+    await client.session.end();
+    await expect(late).rejects.toEqual(new AppError('sessionExpired'));
+    expect(map.size).toBe(0);
   });
 
   it('forgets the session first and tells the server after', async () => {
