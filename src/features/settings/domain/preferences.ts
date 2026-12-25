@@ -12,9 +12,6 @@ export interface Preferences {
   readonly appearance: Appearance;
 }
 
-const DIRECTIONS = ['ltr', 'rtl'] as const;
-export type Direction = (typeof DIRECTIONS)[number];
-
 const oneOf = <T extends string>(all: readonly T[], value: string | null): T | null =>
   all.find((item) => item === value) ?? null;
 
@@ -23,8 +20,6 @@ export const parseLanguageChoice = (value: string | null): LanguageChoice | null
 
 export const parseAppearance = (value: string | null): Appearance | null =>
   oneOf(APPEARANCES, value);
-
-export const parseDirection = (value: string | null): Direction | null => oneOf(DIRECTIONS, value);
 
 /**
  * The language to show. For `system` it is the first language of the phone that the app has,
@@ -39,5 +34,3 @@ export function resolveLanguage(choice: LanguageChoice, phoneTags: readonly stri
   }
   return 'en';
 }
-
-export const directionOf = (language: Language): Direction => (language === 'ar' ? 'rtl' : 'ltr');

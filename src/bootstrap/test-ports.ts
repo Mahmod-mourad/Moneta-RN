@@ -2,18 +2,22 @@
 interface TestPortOptions {
   saved?: Record<string, string>;
   phone?: readonly string[];
-  rtl?: boolean;
-  canRestart?: boolean;
-  restartFails?: boolean;
 }
 
 export function createTestPorts(options: TestPortOptions = {}) {
-  const { saved = {}, phone = ['en-US'], rtl = false } = options;
-  const { canRestart = true, restartFails = false } = options;
   const log: string[] = [];
-  const map = new Map(Object.entries(saved));
+  const map = new Map(Object.entries(options.saved ?? {}));
+  const listeners: (() => void)[] = [];
+  let phone = options.phone ?? ['en-US'];
   return {
     log,
+    /** The person leaves the app, picks other languages in the phone's settings, and returns. */
+    returnWithPhoneIn: (languages: readonly string[]) => {
+      phone = languages;
+      listeners.forEach((listener) => {
+        listener();
+      });
+    },
     ports: {
       storage: {
         get: (key: string) => map.get(key) ?? null,
@@ -25,19 +29,13 @@ export function createTestPorts(options: TestPortOptions = {}) {
       applyAppearance: (appearance: string) => {
         log.push(`appearance ${appearance}`);
       },
-      direction: {
-        isRtl: () => rtl,
-        setRtl: (next: boolean) => {
-          log.push(`setRtl ${String(next)}`);
-        },
-        restart: canRestart
-          ? () => {
-              log.push('restart');
-              return restartFails ? Promise.reject(new Error('failed')) : Promise.resolve();
-            }
-          : null,
+      applyDirection: (direction: string) => {
+        log.push(`direction ${direction}`);
       },
       phoneLanguages: () => phone,
+      onForeground: (listener: () => void) => {
+        listeners.push(listener);
+      },
     },
   };
 }

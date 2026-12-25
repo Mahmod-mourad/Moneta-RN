@@ -1,13 +1,5 @@
 /** Ported from the iOS app, `SettingsTests.swift`: `AppLanguageTests`. German waits for module 11. */
-import { directionOf, parseAppearance, parseLanguageChoice, resolveLanguage } from './preferences';
-
-it('arabicIsRightToLeft', () => {
-  expect(directionOf('ar')).toBe('rtl');
-});
-
-it('englishIsLeftToRight', () => {
-  expect(directionOf('en')).toBe('ltr');
-});
+import { parseAppearance, parseLanguageChoice, resolveLanguage } from './preferences';
 
 it.each(['en', 'ar'] as const)('explicitLanguagesUseTheirOwnLocale: %s', (language) => {
   expect(resolveLanguage(language, ['fr-FR'])).toBe(language);

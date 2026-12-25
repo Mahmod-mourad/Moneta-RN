@@ -1,37 +1,7 @@
 {
   "gallery": {
     "items_one": "{{count}} item",
-    "items_other": "{{count}} items",
-    "title": "Design system",
-    "text": "Text",
-    "largeTitle": "Large title",
-    "headline": "Headline",
-    "body": "Body text",
-    "caption": "Caption",
-    "buttons": "Buttons",
-    "primary": "Primary",
-    "secondary": "Secondary",
-    "destructive": "Destructive",
-    "disabled": "Disabled",
-    "loading": "Loading",
-    "fields": "Text fields",
-    "field": "A field",
-    "fieldWithError": "A field with an error",
-    "fieldError": "This value is not valid.",
-    "card": "A card is for one object.",
-    "choices": "Choices",
-    "first": "First",
-    "second": "Second",
-    "choiceNote": "One of the two is chosen.",
-    "amounts": "Amounts",
-    "plurals": "Plural forms",
-    "states": "Screen states",
-    "emptyTitle": "Nothing here",
-    "emptyMessage": "There is nothing to show.",
-    "action": "Add",
-    "errorTitle": "Something went wrong",
-    "errorMessage": "The list could not be loaded.",
-    "retry": "Try again"
+    "items_other": "{{count}} items"
   },
   "home": {
     "emptyTitle": "No accounts",
@@ -42,9 +12,7 @@
       "title": "Language",
       "system": "Phone language",
       "en": "English",
-      "ar": "العربية",
-      "note": "Changing between English and Arabic restarts the app.",
-      "restartNeeded": "Close the app and open it again to finish changing the language."
+      "ar": "العربية"
     },
     "appearance": {
       "title": "Appearance",
@@ -52,8 +20,7 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "saveFailed": "Your choice was not saved. Try again.",
-    "openGallery": "Design system"
+    "saveFailed": "Your choice was not saved. Try again."
   },
   "tabs": {
     "home": "Home",

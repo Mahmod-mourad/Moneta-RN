@@ -123,7 +123,7 @@ What the person picked for the app's words: follow the phone, English or Arabic.
 Follow the phone, light or dark.
 
 **Layout direction**
-Left to right or right to left. It follows the **language**, and it changes only when the app loads again. See ADR 003.
+Left to right or right to left. It follows the **language** and changes together with it, while the app runs. See ADR 003.
 
 ## Code structure
 

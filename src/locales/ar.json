@@ -5,37 +5,7 @@
     "items_two": "عنصران",
     "items_few": "{{count}} عناصر",
     "items_many": "{{count}} عنصرًا",
-    "items_other": "{{count}} عنصر",
-    "title": "نظام التصميم",
-    "text": "النصوص",
-    "largeTitle": "عنوان كبير",
-    "headline": "عنوان فرعي",
-    "body": "نص عادي",
-    "caption": "تعليق",
-    "buttons": "الأزرار",
-    "primary": "أساسي",
-    "secondary": "ثانوي",
-    "destructive": "حذف",
-    "disabled": "معطّل",
-    "loading": "جارٍ التحميل",
-    "fields": "حقول الإدخال",
-    "field": "حقل",
-    "fieldWithError": "حقل به خطأ",
-    "fieldError": "هذه القيمة غير صحيحة.",
-    "card": "البطاقة لعنصر واحد قائم بذاته.",
-    "choices": "الاختيارات",
-    "first": "الأول",
-    "second": "الثاني",
-    "choiceNote": "يُختار واحد من الاثنين.",
-    "amounts": "المبالغ",
-    "plurals": "صيغ الجمع",
-    "states": "حالات الشاشة",
-    "emptyTitle": "لا يوجد شيء",
-    "emptyMessage": "ليس هناك ما يُعرض.",
-    "action": "إضافة",
-    "errorTitle": "حدث خطأ",
-    "errorMessage": "تعذّر تحميل القائمة.",
-    "retry": "حاول مرة أخرى"
+    "items_other": "{{count}} عنصر"
   },
   "home": {
     "emptyTitle": "لا توجد حسابات",
@@ -46,9 +16,7 @@
       "title": "اللغة",
       "system": "لغة الهاتف",
       "en": "English",
-      "ar": "العربية",
-      "note": "التبديل بين العربية والإنجليزية يعيد تشغيل التطبيق.",
-      "restartNeeded": "أغلق التطبيق وافتحه من جديد لإتمام تغيير اللغة."
+      "ar": "العربية"
     },
     "appearance": {
       "title": "المظهر",
@@ -56,8 +24,7 @@
       "light": "فاتح",
       "dark": "داكن"
     },
-    "saveFailed": "لم يُحفظ اختيارك. حاول مرة أخرى.",
-    "openGallery": "نظام التصميم"
+    "saveFailed": "لم يُحفظ اختيارك. حاول مرة أخرى."
   },
   "tabs": {
     "home": "الرئيسية",

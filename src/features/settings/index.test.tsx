@@ -10,7 +10,6 @@ it('is built from its ports and remembers between two builds', () => {
       },
     },
     applyAppearance: jest.fn(),
-    direction: { isRtl: () => false, setRtl: jest.fn(), restart: null },
     phoneLanguages: () => ['ar-EG'],
   };
   expect(createSettings(ports).language()).toBe('ar');
@@ -18,5 +17,4 @@ it('is built from its ports and remembers between two builds', () => {
   const next = createSettings(ports);
   expect(next.getPreferences().language).toBe('en');
   expect(next.language()).toBe('en');
-  expect(next.syncDirection(jest.fn())).toBe('in-sync');
 });

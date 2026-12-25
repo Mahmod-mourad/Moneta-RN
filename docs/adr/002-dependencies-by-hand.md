@@ -1,7 +1,7 @@
 # 002: Dependencies are wired by hand, one typed context per feature
 
 **Date:** 2026-12-25
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
@@ -11,7 +11,7 @@ Screens need use cases, use cases need storage, and tests need to replace the st
 
 - `src/bootstrap/create-app-dependencies.ts` is the only place that creates objects. It takes what the platform gives (`AppPorts`) and calls one factory per feature (`createSettings`).
 - Each feature has one typed React context, defined inside the feature and exported through its `index.ts`. `AppProviders` fills them. A hook throws with the provider's name when it is missing.
-- What a feature needs from the platform arrives the same way, as a port: Settings gets the storage and the function that changes the appearance.
+- What a feature needs from the platform arrives the same way, as a port: Settings gets a store, the function that changes the appearance and the languages of the phone. `platform-ports.ts` fills them for a phone.
 - Tests call the same factories with fakes.
 
 ## Alternatives considered
@@ -25,7 +25,7 @@ Screens need use cases, use cases need storage, and tests need to replace the st
 - Easier: the whole object graph is read in one place, and a missing port is a type error.
 - Harder: bootstrap grows with every feature, and providers nest one level per feature.
 - The compiler does not catch a missing provider. That fails at run time, on the first render.
-- Not resolved: the lifetime of objects that must outlive a screen (API client, database) is decided in modules 2 and 3. The storage port is still filled from memory in `platform-ports.ts`, because the SQLite adapter is not installed.
+- Not resolved: the lifetime of objects that must outlive a screen (API client, database) is decided when they are added.
 
 ## Compared with the iOS app
 

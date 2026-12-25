@@ -1,38 +1,43 @@
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
-import { act, screen } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
-import { App, RESTART_TIMEOUT_MS } from './App';
+import { App } from './App';
 import { createAppDependencies } from './create-app-dependencies';
-import { HomeRoute } from './screens/HomeRoute';
 import { createTestPorts } from './test-ports';
+
+const Home = () => <TextInput testID="draft" />;
 
 async function start(options?: Parameters<typeof createTestPorts>[0]) {
   const dependencies = createAppDependencies(createTestPorts(options).ports);
-  const Root = () => <App dependencies={dependencies} />;
-  await renderRouter({ _layout: Root, '(home)/index': HomeRoute });
-  return JSON.stringify(screen.toJSON());
+  await renderRouter({
+    _layout: () => <App dependencies={dependencies} />,
+    '(home)/index': Home,
+  });
+  return dependencies.settings;
 }
 
-afterEach(() => {
-  jest.useRealTimers();
-});
+const tree = () => JSON.stringify(screen.toJSON());
 
-it('tells the native tab bar the direction, and names the tabs in the language', async () => {
-  const tree = await start({ saved: { 'settings.language': 'ar' }, rtl: true });
-  expect(tree).toContain('"layoutDirection":"rtl"');
-  expect(tree).toContain('الرئيسية');
-});
-
-it('tells it left to right in English', async () => {
-  expect(await start()).toContain('"layoutDirection":"ltr"');
-});
-
-it('draws nothing while it waits for a restart, and gives up waiting after a while', async () => {
-  jest.useFakeTimers();
+it('starts in the saved language, with the tab bar in its direction', async () => {
   await start({ saved: { 'settings.language': 'ar' } });
-  expect(screen.queryByTestId('screen-home')).not.toBeOnTheScreen();
+  expect(tree()).toContain('"layoutDirection":"rtl"');
+  expect(tree()).toContain('الرئيسية');
+});
+
+it('turns to Arabic in place: the words, the views and the tab bar, and nothing typed is lost', async () => {
+  const settings = await start();
+  expect(tree()).toContain('"layoutDirection":"ltr"');
+  await fireEvent(screen.getByTestId('draft'), 'layout');
+  const draft = screen.getByTestId('draft');
+
   await act(() => {
-    jest.advanceTimersByTime(RESTART_TIMEOUT_MS);
+    settings.changeLanguage('ar');
   });
-  expect(screen.getByTestId('screen-home')).toBeOnTheScreen();
+
+  expect(tree()).toContain('"layoutDirection":"rtl"');
+  expect(tree()).not.toContain('"layoutDirection":"ltr"');
+  expect(tree()).toContain('"direction":"rtl"');
+  expect(tree()).toContain('الرئيسية');
+  expect(screen.getByTestId('draft')).toBe(draft);
 });

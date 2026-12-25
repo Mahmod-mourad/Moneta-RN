@@ -1,39 +1,38 @@
+import { LocaleProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+
+import { directionOf } from '@/core/language';
+import { DirectionProvider } from '@/design-system';
+import { useLanguage } from '@/i18n/use-language';
 
 import { AppProviders } from './AppProviders';
 import { AppTabs } from './AppTabs';
 import type { AppDependencies } from './create-app-dependencies';
 import { NavigationTheme } from './NavigationTheme';
 
-/** A restart that has not happened by then is not going to. */
-export const RESTART_TIMEOUT_MS = 3000;
-
-/** True while a restart asked for at launch is expected to replace the app. */
-function useHeldForRestart(restarting: boolean): boolean {
-  const [held, setHeld] = useState(restarting);
-  useEffect(() => {
-    if (!held) return undefined;
-    const timer = setTimeout(() => {
-      setHeld(false);
-    }, RESTART_TIMEOUT_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [held]);
-  return held;
-}
-
-/** Draws nothing while the app is about to turn around, so no frame has the wrong direction. */
-export function App({ dependencies }: { dependencies: AppDependencies }) {
-  const held = useHeldForRestart(dependencies.language.getState().restarting);
-  if (held) return null;
+/**
+ * Three things have to be told the direction, and then a change of language turns the whole app at
+ * once: the views, through the style of the outermost one; the headers, through the router; and
+ * the tab bar. See ADR 003.
+ */
+function Shell() {
+  const direction = directionOf(useLanguage());
   return (
-    <AppProviders dependencies={dependencies}>
+    <LocaleProvider direction={direction}>
       <NavigationTheme>
         <StatusBar style="auto" />
-        <AppTabs direction={dependencies.layoutDirection} />
+        <DirectionProvider direction={direction}>
+          <AppTabs direction={direction} />
+        </DirectionProvider>
       </NavigationTheme>
+    </LocaleProvider>
+  );
+}
+
+export function App({ dependencies }: { dependencies: AppDependencies }) {
+  return (
+    <AppProviders dependencies={dependencies}>
+      <Shell />
     </AppProviders>
   );
 }
