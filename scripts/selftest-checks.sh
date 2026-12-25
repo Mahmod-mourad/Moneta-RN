@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Proves that the checks can fail: writes files that break each rule on purpose, runs the
 # checks on them, and lists every rule that stayed silent. Removes its files on exit.
+# Rules that share one message are probed one line each: `expect_at` looks for the line.
 # Run it after any change to eslint.config.mjs, .dependency-cruiser.cjs or check-size.sh.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
@@ -10,20 +11,21 @@ B=src/features/probe-b
 CORE=src/core/probe
 OUT=src/bootstrap/probe
 NET=packages/networking/probe
-for d in "$A" "$B" "$CORE" "$OUT" "$NET"; do
+DS=src/design-system/probe
+for d in "$A" "$B" "$CORE" "$OUT" "$NET" "$DS"; do
   [ -e "$d" ] && { echo "$d already exists, not touching it" >&2; exit 2; }
 done
 made_packages=0
 [ -d packages ] || made_packages=1
 log=$(mktemp)
 cleanup() {
-  rm -rf "$A" "$B" "$CORE" "$OUT" "$NET" "$log"
+  rm -rf "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$log" "$log".*
   [ "$made_packages" -eq 1 ] && rmdir packages/networking packages 2>/dev/null
   return 0
 }
 trap cleanup EXIT
 
-mkdir -p "$A"/{domain,service,data,presentation} "$B"/domain "$CORE" "$OUT" "$NET"
+mkdir -p "$A"/{domain,service,data,presentation} "$B"/domain "$CORE" "$OUT" "$NET" "$DS"
 echo "export const b = 1;" >"$B/domain/b.ts"
 echo "export { b } from './domain/b';" >"$B/index.ts"
 echo "import { View } from 'react-native'; export const v = View;" >"$A/domain/framework.ts"
@@ -39,16 +41,35 @@ echo "import { v } from '../../../src/features/probe-a/domain/framework'; export
 echo "import { two } from './two'; export const one = (): number => two();" >"$CORE/one.ts"
 echo "import { one } from './one'; export const two = (): number => one();" >"$CORE/two.ts"
 echo "import { nope } from './does-not-exist'; export const no = nope;" >"$CORE/missing.ts"
+echo "import { z } from '@/bootstrap/probe/deep'; export const up = z;" >"$A/service/shell.ts"
+echo "import { b } from '@/features/probe-b'; export const w = b;" >"$DS/feature.ts"
+echo "import { useLanguage } from '@/i18n/use-language'; export const l = useLanguage;" >"$DS/words.ts"
+echo "export const fake = 1;" >"$A/service/fake-store.ts"
+echo "import { fake } from './fake-store'; export const f = fake;" >"$A/service/uses-fake.ts"
+echo "import { I18nManager } from 'react-native'; export const rtl = I18nManager;" >"$A/presentation/platform.ts"
 
 cat >"$A/presentation/Bad.tsx" <<'TSX'
 import { StyleSheet, View } from 'react-native';
-export interface Row { amount: number }
-export const cents = parseFloat('1.10');
 export const load = () => fetch('/me');
-export function pay(fee: number) { console.log(fee); return load(); }
+export function pay() { console.log(1); return load(); }
 export const Bad = () => <View style={styles.box} />;
 export const Inline = () => <View style={{ flex: 1 }} />;
 const styles = StyleSheet.create({ box: { marginLeft: 4, backgroundColor: '#fff' } });
+TSX
+cat >"$A/domain/money.ts" <<'TS'
+export interface Row { amount: number }
+export interface Account { openingBalance: number }
+export const pay = (fee: number) => fee;
+export const cents = parseFloat('1.10');
+export const more = Number.parseFloat('1.10');
+export const rounded = (total: string) => Number(total);
+export const plus = (row: { price: string }) => +row.price;
+TS
+cat >"$A/presentation/Words.tsx" <<'TSX'
+import { Text } from 'react-native';
+export const A = () => <Text>Hello</Text>;
+export const B = () => <Text accessibilityLabel="Hello" />;
+export const C = () => <Text accessibilityLabel={'Hello'} />;
 TSX
 { echo "export function long(): void {"; for _ in $(seq 45); do echo "  void 0;"; done; echo "}"; } >"$A/domain/long.ts"
 for i in $(seq 260); do echo "export const v$i = $i;"; done >"$A/domain/file.ts"
@@ -57,31 +78,53 @@ cp "$A/data/Big.swift" "$A/data/Big.kt"
 
 # The locale check reads folders it is given: one key per kind of mistake.
 mkdir -p "$OUT/locales" "$OUT/words"
-echo '{"a":"x {{n}}","only":"x","stale":"x","p_one":"x","p_other":"x"}' >"$OUT/locales/en.json"
-echo '{"a":"x {{m}}","stale":"x","p_other":"x"}' >"$OUT/locales/ar.json"
-echo "t('a'); t('only'); t('p'); t('ghost'); t(\`p.\${x}\`);" >"$OUT/words/screen.tsx"
+echo '{"a":"x {{n}}","only":"x","stale":"x","blank":"x","p_one":"x","p_other":"x"}' >"$OUT/locales/en.json"
+echo '{"a":"x {{m}}","stale":"x","blank":"","p_other":"x"}' >"$OUT/locales/ar.json"
+echo "t('a'); t('only'); t('p'); t('blank'); t('ghost'); t(\`p.\${x}\`);" >"$OUT/words/screen.tsx"
 
 dirs=(src)
 [ -d packages ] && dirs+=(packages)
-{
-  pnpm exec depcruise --config .dependency-cruiser.cjs "${dirs[@]}"
-  pnpm exec eslint "$A"
-  CHANGED_FILES="$A/data/Big.swift $A/data/Big.kt" bash scripts/check-size.sh
-  node scripts/check-locales.mjs "$OUT/locales" "$OUT/words"
-} >"$log" 2>&1
+# One line for each problem: path:line: message [rule]
+one_line_each='let text = ""; process.stdin.on("data", (part) => (text += part)).on("end", () => {
+  for (const file of JSON.parse(text)) for (const m of file.messages)
+    console.log(`${file.filePath}:${m.line}: ${m.message} [${m.ruleId}]`);
+});'
+# At the same time, each into its own file, because together they take most of a minute.
+pnpm exec depcruise --config .dependency-cruiser.cjs "${dirs[@]}" >"$log.arch" 2>&1 &
+pnpm exec eslint --format json "$A" 2>"$log.lint-errors" | node -e "$one_line_each" >"$log.lint" 2>&1 &
+CHANGED_FILES="$A/data/Big.swift $A/data/Big.kt" bash scripts/check-size.sh >"$log.size" 2>&1 &
+node scripts/check-locales.mjs "$OUT/locales" "$OUT/words" >"$log.words" 2>&1 &
+wait
+cat "$log".* >"$log"
 
 missed=0
 expect() {
   if grep -qF -- "$1" "$log"; then echo "ok      $1"; else echo "SILENT  $1"; missed=1; fi
 }
+# expect_at <file> <line> <text>: the text was reported for that line.
+expect_at() {
+  if grep -E "/$1:$2:" "$log" | grep -qF -- "$3"; then
+    echo "ok      $1:$2 $3"
+  else
+    echo "SILENT  $1:$2 $3"
+    missed=1
+  fi
+}
 for rule in no-circular domain-is-pure service-has-no-framework presentation-not-to-data \
-  data-has-no-ui features-are-independent one-public-entry-point shared-knows-no-feature \
-  core-is-plain-typescript networking-stands-alone not-resolvable \
-  "Money is never a number" "parseFloat loses cents" "Use Start/End" "Use the API client" \
-  no-console react-native/no-inline-styles react-native/no-color-literals \
-  max-lines-per-function "File has too many lines" "Big.swift" "Big.kt" "probe-a/presentation/native.ts" \
-  "missing key: ar only" "missing key: src asks for ghost" "unused key: stale" \
-  "missing plural form: ar p_few" "different placeholders: a" "built key in"; do
+  data-has-no-ui features-are-independent one-public-entry-point nothing-knows-the-shell \
+  shared-knows-no-feature design-system-knows-only-core core-imports-nothing \
+  no-test-helpers-in-the-app networking-stands-alone not-resolvable \
+  "Use the API client" no-console react-native/no-inline-styles react-native/no-color-literals \
+  "A screen does not change the platform" max-lines-per-function "File has too many lines" \
+  "Big.swift" "Big.kt" "probe-a/presentation/native.ts" "missing key: ar only" \
+  "missing key: src asks for ghost" "unused key: stale" "missing plural form: ar p_few" \
+  "missing placeholder: ar a has no {{n}}" "empty text: ar blank" "built key in"; do
   expect "$rule"
 done
+for line in 1 2 3; do expect_at money.ts "$line" "Money is never a number"; done
+for line in 4 5; do expect_at money.ts "$line" "parseFloat loses cents"; done
+for line in 6 7; do expect_at money.ts "$line" "Turning money into a number"; done
+expect_at Bad.tsx 6 "Use Start/End"
+expect_at Words.tsx 2 "Strings not allowed in JSX"
+for line in 3 4; do expect_at Words.tsx "$line" "Words on screen come from the locale files"; done
 [ "$missed" -eq 0 ] && echo "Every rule can fail." || { echo "A silent rule protects nothing. Fix it."; exit 1; }

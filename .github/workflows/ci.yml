@@ -25,7 +25,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm check:selftest
-      - run: pnpm bundle:check
+      # Bundles both platforms too, so a bundle that cannot be made fails here.
+      - run: pnpm bundle:gallery
 
   secret-scan:
     runs-on: ubuntu-latest

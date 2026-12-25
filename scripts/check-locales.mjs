@@ -1,7 +1,8 @@
 /**
  * Fails when the texts and the code disagree: a key a language lacks, a key the code asks for that
- * no file has, a key nothing uses, a plural form a language needs and does not have, or different
- * placeholders. English and Arabic are compared with each other.
+ * no file has, a key nothing uses, a plural form a language needs and does not have, a text with
+ * nothing in it, or different placeholders. The languages are compared with each other, and so
+ * are the plural forms of one text.
  *
  *   node scripts/check-locales.mjs [locales-folder] [source-folder]
  */
@@ -46,11 +47,26 @@ function baseOf(key, pluralBases) {
   return pluralBases.has(base) ? base : key;
 }
 
-function placeholders(texts, key, pluralBases) {
-  const names = [...texts]
-    .filter(([name]) => baseOf(name, pluralBases) === key)
-    .flatMap(([, value]) => [...value.matchAll(/\{\{\s*([^},\s]+)/g)].map((match) => match[1]));
-  return [...new Set(names)].sort().join(', ');
+const placeholders = (text) =>
+  [...new Set([...text.matchAll(/\{\{\s*([^},\s]+)/g)].map((match) => match[1]))].sort();
+
+/** The forms for exactly none, one and two can say the number in words. */
+const COUNT_IN_WORDS = /_(zero|one|two)$/;
+
+/** Every text of a key has to have the same placeholders, in each language and plural form. */
+function comparePlaceholders(locales, key, pluralBases) {
+  const texts = locales.flatMap(({ language, texts: all }) =>
+    [...all]
+      .filter(([name]) => baseOf(name, pluralBases) === key)
+      .map(([name, value]) => ({ language, name, names: placeholders(value) })),
+  );
+  const expected = [...new Set(texts.flatMap(({ names }) => names))];
+  return texts.flatMap(({ language, name, names }) =>
+    expected
+      .filter((one) => !names.includes(one))
+      .filter((one) => !(one === 'count' && COUNT_IN_WORDS.test(name)))
+      .map((one) => `missing placeholder: ${language} ${name} has no {{${one}}}`),
+  );
 }
 
 function compareKey({ language, texts }, key, pluralBases) {
@@ -62,12 +78,16 @@ function compareKey({ language, texts }, key, pluralBases) {
 }
 
 function compareLocales(locales, keys, pluralBases) {
-  return keys.flatMap((key) => {
+  const empty = locales.flatMap(({ language, texts }) =>
+    [...texts]
+      .filter(([, value]) => value.trim() === '')
+      .map(([name]) => `empty text: ${language} ${name}`),
+  );
+  const different = keys.flatMap((key) => {
     const missing = locales.flatMap((locale) => compareKey(locale, key, pluralBases));
-    if (missing.length > 0) return missing;
-    const used = new Set(locales.map(({ texts }) => placeholders(texts, key, pluralBases)));
-    return used.size > 1 ? [`different placeholders: ${key}`] : [];
+    return missing.length > 0 ? missing : comparePlaceholders(locales, key, pluralBases);
   });
+  return [...empty, ...different];
 }
 
 function compareCode(sources, keys) {

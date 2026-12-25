@@ -6,7 +6,9 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactNative from 'eslint-plugin-react-native';
 import tseslint from 'typescript-eslint';
 
-const MONEY = '/^(amount|balance|total|fee|price|rate|spent|limit)([A-Z].*)?$/';
+// `amount`, `amountDue` and `openingBalance`. Not `rate` at the end: `sampleRate` is no money.
+const MONEY =
+  '/^(amount|balance|total|fee|price|rate|spent|limit)([A-Z].*)?$|[a-z0-9](Amount|Balance|Total|Fee|Price|Spent)$/';
 const PHYSICAL = '/^((margin|padding)(Left|Right)|left|right|border(Left|Right)(Width|Color))$/';
 
 const moneyRules = [
@@ -17,6 +19,10 @@ const moneyRules = [
   {
     selector: `Identifier[name=${MONEY}] > TSTypeAnnotation > TSNumberKeyword`,
     message: 'Money is never a number. Use Money (or a decimal string at the network edge).',
+  },
+  {
+    selector: `:matches(CallExpression[callee.name="Number"], UnaryExpression[operator="+"]) > :matches(Identifier[name=${MONEY}], MemberExpression[property.name=${MONEY}])`,
+    message: 'Turning money into a number loses cents. Keep it a Money.',
   },
   {
     selector: 'CallExpression[callee.name="parseFloat"]',
@@ -33,6 +39,13 @@ const layoutRules = [
     message: 'Use Start/End (marginStart, paddingEnd, start, end) so that Arabic mirrors.',
   },
 ];
+
+/** What a screen would change for the whole phone or app. It asks for it through a port instead. */
+const PLATFORM_WIDE = ['Appearance', 'AppState', 'I18nManager', 'NativeModules', 'Settings'];
+
+/** Words that a person reads come from the locale files, also when they are given to a component. */
+const WORDS_IN_PROPS =
+  '/^(accessibilityHint|accessibilityLabel|error|footer|label|message|placeholder|retryLabel|title)$/';
 
 export default tseslint.config(
   {
@@ -75,6 +88,40 @@ export default tseslint.config(
       'no-restricted-globals': [
         'error',
         { name: 'fetch', message: 'Use the API client. Only packages/networking calls fetch.' },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'react/jsx-no-literals': ['error', { noStrings: true, ignoreProps: true }],
+      'no-restricted-syntax': [
+        'error',
+        ...moneyRules,
+        ...layoutRules,
+        {
+          selector: `JSXAttribute[name.name=${WORDS_IN_PROPS}] > Literal, JSXAttribute[name.name=${WORDS_IN_PROPS}] > JSXExpressionContainer > :matches(Literal, TemplateLiteral)`,
+          message: 'Words on screen come from the locale files: t(...).',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/design-system/**/*.{ts,tsx}', 'src/features/*/presentation/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: PLATFORM_WIDE,
+              message: 'A screen does not change the platform. Ask for it through a port.',
+            },
+          ],
+        },
       ],
     },
   },

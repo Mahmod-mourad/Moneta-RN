@@ -22,6 +22,9 @@ const PLURAL_AR = {
   n_other: '{{count}} آخر',
 };
 
+const withName = (texts) =>
+  Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, `{{name}} ${text}`]));
+
 function run({ en, ar, code }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locales-'));
   made.push(root);
@@ -64,7 +67,25 @@ it.each([
   [
     'another placeholder',
     { ar: { a: { title: 'أهلا {{who}}' }, ...PLURAL_AR } },
-    'different placeholders: a.title',
+    'missing placeholder: ar a.title has no {{name}}',
+  ],
+  [
+    'a plural form that lost its number',
+    { ar: { a: good.ar.a, ...PLURAL_AR, n_many: 'كثير' } },
+    'missing placeholder: ar n_many has no {{count}}',
+  ],
+  [
+    'a plural form that lost another placeholder, also where the number is a word',
+    {
+      en: { a: good.en.a, n_one: '{{name}} has one', n_other: '{{name}} has {{count}}' },
+      ar: { a: good.ar.a, ...withName(PLURAL_AR), n_two: 'اثنان' },
+    },
+    'missing placeholder: ar n_two has no {{name}}',
+  ],
+  [
+    'a text with nothing in it',
+    { ar: { a: { title: ' ' }, ...PLURAL_AR } },
+    'empty text: ar a.title',
   ],
   [
     'a key built from parts, which could not be checked',
