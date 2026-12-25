@@ -47,6 +47,7 @@
     "logOut": {
       "action": "Log out",
       "question": "Log out of Moneta?",
+      "note": "You need your password to sign in again.",
       "cancel": "Cancel",
       "failed": "You are still signed in, because the session could not be removed from this phone. Try again."
     }
