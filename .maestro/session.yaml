@@ -14,11 +14,23 @@ appId: com.moneta.rn
     id: 'log-out'
 - assertVisible: 'Log out of Moneta\?'
 - takeScreenshot: 'log-out-question'
-- tapOn:
-    text: 'Log out'
-    rightOf: 'Cancel'
-    above:
-      id: 'log-out'
+# On iOS the button of the screen can still be found behind the question. On Android it cannot.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Log out'
+          rightOf: 'Cancel'
+          above:
+            id: 'log-out'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: 'Log out'
+          rightOf: 'Cancel'
 - extendedWaitUntil:
     visible:
       id: 'screen-sign-in'
