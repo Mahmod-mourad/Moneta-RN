@@ -93,4 +93,13 @@ export default tseslint.config(
     files: ['**/*.{js,cjs}'],
     languageOptions: { globals: globals.node, sourceType: 'commonjs' },
   },
+  {
+    files: ['**/*.test.js'],
+    languageOptions: { globals: globals.jest },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node, sourceType: 'module' },
+    rules: { 'no-console': 'off' },
+  },
 );

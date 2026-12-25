@@ -17,11 +17,12 @@
     "format:check": "prettier --check .",
     "arch": "depcruise --config .dependency-cruiser.cjs src modules",
     "size:native": "bash scripts/check-size.sh --all",
+    "locales": "node scripts/check-locales.mjs",
     "test": "jest",
     "bundle:check": "expo export --platform ios --platform android --output-dir .expo/export-check",
     "bundle:gallery": "bash scripts/check-gallery-excluded.sh",
     "doctor": "expo-doctor",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch && pnpm size:native && pnpm test",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch && pnpm size:native && pnpm locales && pnpm test",
     "check:selftest": "bash scripts/selftest-checks.sh",
     "e2e": "bash scripts/e2e.sh"
   },

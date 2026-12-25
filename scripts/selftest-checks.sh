@@ -55,12 +55,19 @@ for i in $(seq 260); do echo "export const v$i = $i;"; done >"$A/domain/file.ts"
 for i in $(seq 260); do echo "let v$i = $i"; done >"$A/data/Big.swift"
 cp "$A/data/Big.swift" "$A/data/Big.kt"
 
+# The locale check reads folders it is given: one key per kind of mistake.
+mkdir -p "$OUT/locales" "$OUT/words"
+echo '{"a":"x {{n}}","only":"x","stale":"x","p_one":"x","p_other":"x"}' >"$OUT/locales/en.json"
+echo '{"a":"x {{m}}","stale":"x","p_other":"x"}' >"$OUT/locales/ar.json"
+echo "t('a'); t('only'); t('p'); t('ghost'); t(\`p.\${x}\`);" >"$OUT/words/screen.tsx"
+
 dirs=(src)
 [ -d packages ] && dirs+=(packages)
 {
   pnpm exec depcruise --config .dependency-cruiser.cjs "${dirs[@]}"
   pnpm exec eslint "$A"
   CHANGED_FILES="$A/data/Big.swift $A/data/Big.kt" bash scripts/check-size.sh
+  node scripts/check-locales.mjs "$OUT/locales" "$OUT/words"
 } >"$log" 2>&1
 
 missed=0
@@ -72,7 +79,9 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   core-is-plain-typescript networking-stands-alone not-resolvable \
   "Money is never a number" "parseFloat loses cents" "Use Start/End" "Use the API client" \
   no-console react-native/no-inline-styles react-native/no-color-literals \
-  max-lines-per-function "File has too many lines" "Big.swift" "Big.kt" "probe-a/presentation/native.ts"; do
+  max-lines-per-function "File has too many lines" "Big.swift" "Big.kt" "probe-a/presentation/native.ts" \
+  "missing key: ar only" "missing key: src asks for ghost" "unused key: stale" \
+  "missing plural form: ar p_few" "different placeholders: a" "built key in"; do
   expect "$rule"
 done
 [ "$missed" -eq 0 ] && echo "Every rule can fail." || { echo "A silent rule protects nothing. Fix it."; exit 1; }
