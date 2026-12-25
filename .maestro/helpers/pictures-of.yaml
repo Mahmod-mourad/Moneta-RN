@@ -21,6 +21,8 @@ appId: com.moneta.rn
 - takeScreenshot: '${LOOK}-4-gallery'
 - scroll
 - takeScreenshot: '${LOOK}-5-gallery'
+- scroll
+- takeScreenshot: '${LOOK}-6-gallery'
 - runFlow:
     when:
       platform: Android

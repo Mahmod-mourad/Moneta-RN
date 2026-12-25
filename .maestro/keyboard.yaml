@@ -1,0 +1,17 @@
+# A field low on the screen is still in sight when the keyboard is open, and what is typed is
+# there. Uses the gallery, so it needs a development build.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- tapOn: 'Settings'
+- tapOn:
+    id: 'gallery-link'
+# On a busy machine reading the screen once can take longer than the 20 seconds Maestro allows.
+- scrollUntilVisible:
+    element: 'A field with an error'
+    timeout: 90000
+- tapOn: 'A field with an error'
+- inputText: 'Hello'
+- assertVisible: 'Hello'
+- assertVisible: 'This value is not valid.'
+- takeScreenshot: 'keyboard-open'

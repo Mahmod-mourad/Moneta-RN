@@ -12,6 +12,9 @@ appId: com.moneta.rn
 - tapOn: 'Settings'
 - assertVisible:
     id: 'screen-settings'
-- tapOn: 'Home'
+# Android's own button is called Home too.
+- tapOn:
+    text: 'Home'
+    leftOf: 'Transactions'
 - assertVisible:
     id: 'screen-home'
