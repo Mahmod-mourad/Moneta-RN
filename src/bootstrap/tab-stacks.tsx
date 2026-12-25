@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 /** Large titles are an iOS habit. */
 const largeTitle = Platform.OS === 'ios';
 
-type TitleKey = 'tabs.home' | 'tabs.transactions' | 'tabs.transfer' | 'tabs.settings';
+type TitleKey = 'tabs.home' | 'tabs.transactions' | 'tabs.transfer';
 
 /** Each tab has its own stack, for the platform's header and title. */
 function TabStack({ titleKey }: { titleKey: TitleKey }) {
@@ -16,4 +16,15 @@ function TabStack({ titleKey }: { titleKey: TitleKey }) {
 export const HomeStack = () => <TabStack titleKey="tabs.home" />;
 export const TransactionsStack = () => <TabStack titleKey="tabs.transactions" />;
 export const TransferStack = () => <TabStack titleKey="tabs.transfer" />;
-export const SettingsStack = () => <TabStack titleKey="tabs.settings" />;
+export function SettingsStack() {
+  const { t } = useTranslation();
+  return (
+    <Stack screenOptions={{ title: t('tabs.settings'), headerLargeTitleEnabled: largeTitle }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen
+        name="gallery"
+        options={{ title: t('gallery.title'), headerLargeTitleEnabled: false }}
+      />
+    </Stack>
+  );
+}

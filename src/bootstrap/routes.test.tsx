@@ -1,5 +1,5 @@
 /** Runs the real route files of `src/app`, with the ports the app is started with. */
-import { act, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
@@ -30,4 +30,10 @@ it('keeps a tab bar with four tabs, each named for the flows', async () => {
     router.navigate('/transfer');
   });
   expect(screen.getByTestId('screen-transfer')).toBeOnTheScreen();
+});
+
+it('opens the gallery from Settings in development', async () => {
+  await renderRouter('src/app', { initialUrl: '/settings' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Design system' }));
+  expect(screen.getByTestId('moneta-dev-gallery-4c1f')).toBeOnTheScreen();
 });

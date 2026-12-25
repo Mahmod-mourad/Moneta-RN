@@ -5,7 +5,37 @@
     "items_two": "عنصران",
     "items_few": "{{count}} عناصر",
     "items_many": "{{count}} عنصرًا",
-    "items_other": "{{count}} عنصر"
+    "items_other": "{{count}} عنصر",
+    "title": "نظام التصميم",
+    "text": "النصوص",
+    "largeTitle": "عنوان كبير",
+    "headline": "عنوان فرعي",
+    "body": "نص عادي",
+    "caption": "تعليق",
+    "buttons": "الأزرار",
+    "primary": "أساسي",
+    "secondary": "ثانوي",
+    "destructive": "حذف",
+    "disabled": "معطّل",
+    "loading": "جارٍ التحميل",
+    "fields": "حقول الإدخال",
+    "field": "حقل",
+    "fieldWithError": "حقل به خطأ",
+    "fieldError": "هذه القيمة غير صحيحة.",
+    "card": "البطاقة لعنصر واحد قائم بذاته.",
+    "choices": "الاختيارات",
+    "first": "الأول",
+    "second": "الثاني",
+    "choiceNote": "يُختار واحد من الاثنين.",
+    "amounts": "المبالغ",
+    "plurals": "صيغ الجمع",
+    "states": "حالات الشاشة",
+    "emptyTitle": "لا يوجد شيء",
+    "emptyMessage": "ليس هناك ما يُعرض.",
+    "action": "إضافة",
+    "errorTitle": "حدث خطأ",
+    "errorMessage": "تعذّر تحميل القائمة.",
+    "retry": "حاول مرة أخرى"
   },
   "home": {
     "emptyTitle": "لا توجد حسابات",
@@ -26,7 +56,8 @@
       "light": "فاتح",
       "dark": "داكن"
     },
-    "saveFailed": "لم يُحفظ اختيارك. حاول مرة أخرى."
+    "saveFailed": "لم يُحفظ اختيارك. حاول مرة أخرى.",
+    "openGallery": "نظام التصميم"
   },
   "tabs": {
     "home": "الرئيسية",

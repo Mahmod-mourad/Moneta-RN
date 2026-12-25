@@ -19,6 +19,7 @@
     "size:native": "bash scripts/check-size.sh --all",
     "test": "jest",
     "bundle:check": "expo export --platform ios --platform android --output-dir .expo/export-check",
+    "bundle:gallery": "bash scripts/check-gallery-excluded.sh",
     "doctor": "expo-doctor",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch && pnpm size:native && pnpm test",
     "check:selftest": "bash scripts/selftest-checks.sh",
