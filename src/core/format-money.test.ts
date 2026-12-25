@@ -7,7 +7,7 @@
  * The expected strings are what ICU (CLDR 49, Node 26) prints for `en` and `ar`. Whether Hermes on a
  * phone agrees is not tested here.
  */
-import { formatMoney } from './format-money';
+import { formatMoney, formatMoneyParts } from './format-money';
 import { CURRENCIES, Money } from './money';
 
 const NBSP = '\u00a0';
@@ -64,3 +64,14 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
     expect(new Set(texts).size).toBe(CURRENCIES.length);
   });
 });
+
+it.each([
+  ['en', -500n, ['-', '€*', '5.00']],
+  ['ar', -500n, [`${RLM}${LRM}-5.00${NBSP}`, '€*']],
+] as const)(
+  'marks the currency apart from the number in %s, so it can be drawn smaller',
+  (language, minorUnits, expected) => {
+    const parts = formatMoneyParts(Money.of(minorUnits, 'EUR'), language);
+    expect(parts.map((part) => `${part.text}${part.isCurrency ? '*' : ''}`)).toEqual(expected);
+  },
+);
