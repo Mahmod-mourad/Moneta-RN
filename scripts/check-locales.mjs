@@ -6,14 +6,14 @@
  *
  *   node scripts/check-locales.mjs [locales-folder] [source-folder]
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const [localesDir = 'src/locales', sourceDir = 'src'] = process.argv.slice(2);
 
 const CATEGORY = /_(zero|one|two|few|many|other)$/;
 const SOURCE = /\.(ts|tsx|js)$/;
-const NOT_APP_CODE = /(\.test\.[a-z]+|\.d\.ts)$|(^|\/)(test-ports|fake-repository)\.ts$/;
+const NOT_APP_CODE = /(\.test\.[a-z]+|\.d\.ts)$|(^|\/)(test|fake)-[^/]+\.ts$/;
 
 function flatten(object, prefix = '') {
   return Object.entries(object).flatMap(([key, value]) =>
@@ -23,12 +23,12 @@ function flatten(object, prefix = '') {
   );
 }
 
-function readLocales() {
-  return readdirSync(localesDir)
+function readLocales(dir) {
+  return readdirSync(dir)
     .filter((file) => file.endsWith('.json'))
     .map((file) => ({
       language: basename(file, '.json'),
-      texts: new Map(flatten(JSON.parse(readFileSync(join(localesDir, file), 'utf8')))),
+      texts: new Map(flatten(JSON.parse(readFileSync(join(dir, file), 'utf8')))),
     }));
 }
 
@@ -104,7 +104,11 @@ function compareCode(sources, keys) {
   ];
 }
 
-const locales = readLocales();
+const locales = readLocales(localesDir);
+// What the phone shows itself, such as the reason for Face ID. No code asks for those keys.
+const systemDir = join(localesDir, 'system');
+const system = existsSync(systemDir) ? readLocales(systemDir) : [];
+const systemKeys = [...new Set(system.flatMap(({ texts }) => [...texts.keys()]))];
 const allKeys = locales.flatMap(({ texts }) => [...texts.keys()]);
 const pluralBases = new Set(
   allKeys.filter((key) => key.endsWith('_other')).map((key) => key.replace(CATEGORY, '')),
@@ -112,6 +116,7 @@ const pluralBases = new Set(
 const keys = [...new Set(allKeys.map((key) => baseOf(key, pluralBases)))];
 const problems = [
   ...compareLocales(locales, keys, pluralBases),
+  ...compareLocales(system, systemKeys, new Set()),
   ...compareCode(readSources(sourceDir), keys),
 ];
 

@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name           = 'MonetaDevice'
   s.version        = '1.0.0'
-  s.summary        = 'Asks the phone whether a passcode is set'
+  s.summary        = 'Passcode check, a clock that does not sleep, and the cover for the app switcher'
   s.homepage       = 'https://github.com/Mahmod-mourad/Moneta-RN'
   s.license        = 'UNLICENSED'
   s.author         = 'Mahmoud Mourad'

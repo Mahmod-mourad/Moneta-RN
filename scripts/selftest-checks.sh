@@ -136,7 +136,9 @@ for i in $(seq 260); do echo "let v$i = $i"; done >"$A/data/Big.swift"
 cp "$A/data/Big.swift" "$A/data/Big.kt"
 
 # The locale check reads folders it is given: one key per kind of mistake.
-mkdir -p "$OUT/locales" "$OUT/words"
+mkdir -p "$OUT/locales/system" "$OUT/words"
+echo '{"reason":"x"}' >"$OUT/locales/system/en.json"
+echo '{}' >"$OUT/locales/system/ar.json"
 echo '{"a":"x {{n}}","only":"x","stale":"x","blank":"x","p_one":"x","p_other":"x"}' >"$OUT/locales/en.json"
 echo '{"a":"x {{m}}","stale":"x","blank":"","p_other":"x"}' >"$OUT/locales/ar.json"
 echo "t('a'); t('only'); t('p'); t('blank'); t('ghost'); t(\`p.\${x}\`);" >"$OUT/words/screen.tsx"
@@ -175,7 +177,7 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   no-test-helpers-in-the-app networking-stands-alone not-resolvable \
   "Use the API client" no-console react-native/no-inline-styles react-native/no-color-literals \
   "A screen does not change the platform" max-lines-per-function "File has too many lines" \
-  "Big.swift" "Big.kt" "probe-a/presentation/native.ts" "missing key: ar only" \
+  "Big.swift" "Big.kt" "probe-a/presentation/native.ts" "missing key: ar only" "missing key: ar reason" \
   "missing key: src asks for ghost" "unused key: stale" "missing plural form: ar p_few" \
   "missing placeholder: ar a has no {{n}}" "empty text: ar blank" "built key in" \
   "presentation-not-to-data: $A/presentation/net.ts" "presentation-not-to-data: $A/presentation/db.ts" \
