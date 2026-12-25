@@ -45,7 +45,7 @@ it('covers the app in the app switcher only while somebody is signed in', async 
   expect(covers).toEqual([true, false, true]);
 });
 
-it('forgets the person at log out, and has no lock for the next one', async () => {
+it('forgets the person at log out, and opens the lock, because the next one has a password to type', async () => {
   const { session, lock, onSignedOut, away } = start();
   await session.restore();
   expect(onSignedOut).not.toHaveBeenCalled();

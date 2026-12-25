@@ -19,7 +19,7 @@ The two platforms differ in ways that a shared JavaScript API hides:
 - **Both tokens are one item**, so a crash between two writes cannot leave a new access token beside an old refresh token. What comes back is checked. An item this version cannot read is removed and the person signs in.
 - **The first start of an installation throws away what it finds.** A marker lives in the ordinary store, which goes away with the app. No marker means a new installation. The old secrets are overwritten before anything can read them, and the marker is written last.
 - **`allowBackup` is off on Android.** Everything else in the app comes from the bank again.
-- The app lock setting is kept here too, not with the language and the appearance.
+- The app lock setting is kept here too, not with the language and the appearance. It belongs to the phone and not to an account, so it stays on after logging out.
 
 ## Alternatives considered
 

@@ -1,7 +1,7 @@
 # 006: A small API client of our own, in a package that knows nothing about the app
 
 **Date:** 2026-12-25
-**Status:** Accepted. On the Android emulator each kind of failure was caused in the mock bank and seen on screen. On the iOS simulator only the working case and a wrong password were.
+**Status:** Accepted. Each kind of failure was caused in the mock bank and seen on screen, on an iOS simulator and an Android emulator.
 
 ## Context
 

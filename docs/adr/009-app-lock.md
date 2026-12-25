@@ -39,16 +39,18 @@ Three things go wrong easily:
 
 ## How it was checked
 
-| Step                     | iOS                                 | Android                                           |
-| ------------------------ | ----------------------------------- | ------------------------------------------------- |
-| Away for 5 seconds       | stays open                          | stays open                                        |
-| Away for 33 seconds      | locked, asks at once                | locked, asks at once                              |
-| Prompt closed            | lock screen with Unlock and Log out | the same                                          |
-| Wrong face or PIN        | stays locked                        | stays locked                                      |
-| Link opened while locked | stays locked, opens after unlocking | stays locked                                      |
-| App killed and started   | locked                              | locked                                            |
-| No face set up           | asks for the passcode               | asks for the PIN                                  |
-| No screen lock at all    | cannot be tried in a simulator      | the app opens, and the switch is off and says why |
+| Step                         | iOS                                                 | Android                                           |
+| ---------------------------- | --------------------------------------------------- | ------------------------------------------------- |
+| Away for 5 seconds           | stays open                                          | stays open                                        |
+| Away for 33 seconds          | locked, asks at once                                | locked, asks at once                              |
+| Prompt closed                | lock screen with Unlock and Log out                 | the same                                          |
+| Wrong face or PIN            | stays locked                                        | stays locked                                      |
+| Link opened while locked     | stays locked, opens after unlocking                 | stays locked                                      |
+| App killed and started       | locked                                              | locked                                            |
+| Log out while locked         | asks, then the sign-in screen                       | the same                                          |
+| Link opened while signed out | stays on the sign-in screen, opens after signing in | stays on the sign-in screen                       |
+| No face set up               | asks for the passcode                               | asks for the PIN                                  |
+| No screen lock at all        | cannot be tried in a simulator                      | the app opens, and the switch is off and says why |
 
 The passcode page of iOS is a page of the system. A simulator accepts any code there.
 
