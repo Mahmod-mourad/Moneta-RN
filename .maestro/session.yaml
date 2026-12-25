@@ -16,7 +16,9 @@ appId: com.moneta.rn
 - takeScreenshot: 'log-out-question'
 - tapOn:
     text: 'Log out'
-    below: 'Log out of Moneta\?'
+    rightOf: 'Cancel'
+    above:
+      id: 'log-out'
 - extendedWaitUntil:
     visible:
       id: 'screen-sign-in'
@@ -47,10 +49,7 @@ appId: com.moneta.rn
 - eraseText: 50
 - inputText: 'moneta-demo-pass'
 - pressKey: Enter
-- extendedWaitUntil:
-    visible:
-      id: 'screen-home'
-    timeout: 60000
+- runFlow: helpers/signed-in.yaml
 
 # A restart does not ask again.
 - runFlow: helpers/open-dev-build.yaml

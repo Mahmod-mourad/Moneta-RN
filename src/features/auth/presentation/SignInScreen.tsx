@@ -44,6 +44,7 @@ function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
         value={model.email}
         onChangeText={model.typeEmail}
         error={emailError}
+        tries={model.tries}
         keyboardType="email-address"
         autoComplete="email"
         textContentType="username"
@@ -60,6 +61,7 @@ function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
         value={model.password}
         onChangeText={model.typePassword}
         error={emailError === undefined ? words : undefined}
+        tries={model.tries}
         secureTextEntry
         autoComplete="current-password"
         textContentType="password"

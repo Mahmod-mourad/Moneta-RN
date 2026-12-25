@@ -13,7 +13,4 @@ appId: com.moneta.rn
           id: 'sign-in-password'
       - inputText: 'moneta-demo-pass'
       - pressKey: Enter
-      - extendedWaitUntil:
-          visible:
-            id: 'screen-home'
-          timeout: 60000
+      - runFlow: signed-in.yaml

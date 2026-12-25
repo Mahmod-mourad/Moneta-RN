@@ -12,7 +12,5 @@ module.exports = {
     '<rootDir>/{src,modules,packages}/**/*.test.{ts,tsx}',
     '<rootDir>/scripts/**/*.test.js',
   ],
-  // The first render of the whole app takes seconds on a busy machine.
-  testTimeout: 15_000,
   collectCoverageFrom: ['{src,modules,packages}/**/*.{ts,tsx}', '!**/*.d.ts', '!**/*.test.*'],
 };
