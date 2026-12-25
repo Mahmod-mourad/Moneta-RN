@@ -1,8 +1,8 @@
-# The app opens and its native module answers.
+# The app opens on the Home tab.
 appId: com.moneta.rn
 ---
 - runFlow: helpers/open-dev-build.yaml
 - extendedWaitUntil:
-    visible: 'Moneta'
+    visible:
+      id: 'screen-home'
     timeout: 60000
-- assertVisible: 'Device lock: (on|off)'

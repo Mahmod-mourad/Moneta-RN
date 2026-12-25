@@ -3,6 +3,10 @@
     "items_one": "{{count}} item",
     "items_other": "{{count}} items"
   },
+  "home": {
+    "emptyTitle": "No accounts",
+    "emptyMessage": "This version has no accounts to show."
+  },
   "settings": {
     "language": {
       "title": "Language",
@@ -19,5 +23,19 @@
       "dark": "Dark"
     },
     "saveFailed": "Your choice was not saved. Try again."
+  },
+  "tabs": {
+    "home": "Home",
+    "transactions": "Transactions",
+    "transfer": "Transfer",
+    "settings": "Settings"
+  },
+  "transactions": {
+    "emptyTitle": "No transactions",
+    "emptyMessage": "This version has no transactions to show."
+  },
+  "transfer": {
+    "emptyTitle": "Transfers are not available",
+    "emptyMessage": "This version cannot send money."
   }
 }

@@ -7,6 +7,10 @@
     "items_many": "{{count}} عنصرًا",
     "items_other": "{{count}} عنصر"
   },
+  "home": {
+    "emptyTitle": "لا توجد حسابات",
+    "emptyMessage": "لا توجد في هذا الإصدار حسابات للعرض."
+  },
   "settings": {
     "language": {
       "title": "اللغة",
@@ -23,5 +27,19 @@
       "dark": "داكن"
     },
     "saveFailed": "لم يُحفظ اختيارك. حاول مرة أخرى."
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "transactions": "المعاملات",
+    "transfer": "التحويل",
+    "settings": "الإعدادات"
+  },
+  "transactions": {
+    "emptyTitle": "لا توجد معاملات",
+    "emptyMessage": "لا توجد في هذا الإصدار معاملات للعرض."
+  },
+  "transfer": {
+    "emptyTitle": "التحويل غير متاح",
+    "emptyMessage": "لا يستطيع هذا الإصدار إرسال أموال."
   }
 }
