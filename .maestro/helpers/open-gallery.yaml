@@ -1,0 +1,13 @@
+# From Settings to the gallery. Its link is the last thing on the page and starts out behind the
+# glass tab bar of iOS, where a tap would hit the bar.
+appId: com.moneta.rn
+---
+- scroll
+- scrollUntilVisible:
+    element:
+      id: 'gallery-link'
+    timeout: 90000
+- tapOn:
+    id: 'gallery-link'
+- assertVisible:
+    id: 'moneta-dev-gallery-4c1f'

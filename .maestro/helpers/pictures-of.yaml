@@ -37,14 +37,10 @@ appId: com.moneta.rn
     id: 'screen-transfer'
 - takeScreenshot: '${LOOK}-4-transfer'
 - tapOn: 'Settings|الإعدادات'
-- scrollUntilVisible:
-    element:
-      id: 'gallery-link'
-    timeout: 90000
+- scroll
 # On iOS the large title has become a small one in a band by now.
 - takeScreenshot: '${LOOK}-1b-settings-scrolled'
-- tapOn:
-    id: 'gallery-link'
+- runFlow: open-gallery.yaml
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: '${LOOK}-5-gallery'

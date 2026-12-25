@@ -18,12 +18,7 @@ appId: com.moneta.rn
     timeout: 1500
 - takeScreenshot: '4-settings-landscape'
 - setOrientation: PORTRAIT
-- scrollUntilVisible:
-    element:
-      id: 'gallery-link'
-    timeout: 90000
-- tapOn:
-    id: 'gallery-link'
+- runFlow: helpers/open-gallery.yaml
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: '5-gallery'
