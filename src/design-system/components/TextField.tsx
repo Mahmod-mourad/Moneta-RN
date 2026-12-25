@@ -1,20 +1,14 @@
-import { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
 import { useTheme } from '../theme';
 import { borderWidth, minTouchTarget, radius, spacing, typography } from '../tokens';
+import { useAnnounce } from '../use-announce';
 import { AppText } from './AppText';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
   /** Shown under the field, given to screen readers as its hint and announced. */
   error?: string | undefined;
-}
-
-function useAnnounce(message: string | undefined): void {
-  useEffect(() => {
-    if (message !== undefined) AccessibilityInfo.announceForAccessibility(message);
-  }, [message]);
 }
 
 /** A text field with a visible label and an error line. The error is words, not colour alone. */
