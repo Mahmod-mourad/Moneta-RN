@@ -27,7 +27,7 @@ module.exports = {
       severity: 'error',
       from: { path: `${FEATURE}presentation/` },
       to: {
-        path: '^(src/features/[^/]+/data|packages/networking|modules)/|expo-sqlite|expo-secure-store',
+        path: '^(src/(features/[^/]+/data|database)|packages/networking|modules)/|expo-sqlite|expo-secure-store',
       },
     },
     {
@@ -62,7 +62,7 @@ module.exports = {
     {
       name: 'shared-knows-no-feature',
       severity: 'error',
-      from: { path: '^(src/(core|design-system|i18n)|packages|modules)/' },
+      from: { path: '^(src/(core|design-system|i18n|api|database)|packages|modules)/' },
       to: { path: '^src/features/' },
     },
     {
