@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet } from 'react-native';
 
 import { useTheme } from '../theme';
 import { type ColorRole, minTouchTarget, opacity, radius, spacing, transparent } from '../tokens';
@@ -37,10 +37,11 @@ export function Button(props: ButtonProps) {
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
+      android_ripple={{ color: colors.border, foreground: true }}
       style={({ pressed }) => [
         styles.button,
         look,
-        pressed && styles.pressed,
+        pressed && Platform.OS === 'ios' && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
@@ -63,6 +64,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
     borderCurve: 'continuous',
+    overflow: 'hidden',
   },
   // A title that wraps at a large text size stays centred.
   title: { textAlign: 'center', flexShrink: 1 },

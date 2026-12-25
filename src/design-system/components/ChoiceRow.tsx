@@ -1,7 +1,8 @@
+import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../theme';
-import { borderWidth, minTouchTarget, radio, spacing } from '../tokens';
+import { borderWidth, mark, minTouchTarget, spacing } from '../tokens';
 import { AppText } from './AppText';
 
 export interface ChoiceRowProps {
@@ -11,20 +12,39 @@ export interface ChoiceRowProps {
   testID?: string;
 }
 
-/** The mark of a radio button, drawn, so that it needs no icon font and mirrors safely. */
-function RadioMark({ selected }: { selected: boolean }) {
+function Checkmark({ selected }: { selected: boolean }) {
   const { colors } = useTheme();
-  const ring = selected ? colors.accent : colors.textSecondary;
   return (
-    <View style={[styles.ring, { borderColor: ring }]}>
+    <View style={styles.mark}>
       {selected ? (
-        <View testID="radio-dot" style={[styles.dot, { backgroundColor: colors.accent }]} />
+        <SymbolView
+          testID="choice-mark"
+          name={{ ios: 'checkmark' }}
+          weight="semibold"
+          size={mark.check}
+          tintColor={colors.accent}
+        />
       ) : null}
     </View>
   );
 }
 
-/** One option of a set where exactly one is chosen. The row highlights while pressed. */
+function RadioButton({ selected }: { selected: boolean }) {
+  const { colors } = useTheme();
+  const ring = selected ? colors.accent : colors.textSecondary;
+  return (
+    <View style={[styles.mark, styles.ring, { borderColor: ring }]}>
+      {selected ? (
+        <View testID="choice-mark" style={[styles.dot, { backgroundColor: colors.accent }]} />
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * One option of a set where exactly one is chosen. Each platform has its own habit: a checkmark
+ * after the words on iOS, a radio button before them on Android.
+ */
 export function ChoiceRow({ label, selected, onSelect, testID }: ChoiceRowProps) {
   const { colors } = useTheme();
   const android = Platform.OS === 'android';
@@ -41,8 +61,9 @@ export function ChoiceRow({ label, selected, onSelect, testID }: ChoiceRowProps)
         pressed && !android ? { backgroundColor: colors.border } : null,
       ]}
     >
+      {android ? <RadioButton selected={selected} /> : null}
       <AppText style={styles.label}>{label}</AppText>
-      <RadioMark selected={selected} />
+      {android ? null : <Checkmark selected={selected} />}
     </Pressable>
   );
 }
@@ -52,18 +73,17 @@ const styles = StyleSheet.create({
     minHeight: minTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
   },
   label: { flex: 1 },
-  ring: {
-    width: radio.size,
-    height: radio.size,
-    borderRadius: radio.size / 2,
-    borderWidth: borderWidth.thick,
+  mark: {
+    width: mark.size,
+    height: mark.size,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: radio.dot, height: radio.dot, borderRadius: radio.dot / 2 },
+  ring: { borderRadius: mark.size / 2, borderWidth: borderWidth.thick },
+  dot: { width: mark.dot, height: mark.dot, borderRadius: mark.dot / 2 },
 });

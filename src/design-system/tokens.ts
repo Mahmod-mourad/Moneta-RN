@@ -105,7 +105,8 @@ export const borderWidth = { thin: 1, thick: 2 } as const;
 
 export const opacity = { pressed: 0.8, disabled: 0.5 } as const;
 
-export const radio = { size: 22, dot: 10 } as const;
+/** What marks the chosen row of a set. */
+export const mark = { size: 20, dot: 10, check: 17 } as const;
 
 /**
  * The platform's font. `dynamicTypeRamp` is the iOS text style whose growth each step follows.
