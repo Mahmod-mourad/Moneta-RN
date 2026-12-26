@@ -156,6 +156,11 @@ export default tseslint.config(
     languageOptions: { globals: globals.jest },
   },
   {
+    // Maestro runs these in an engine of its own, which has these two.
+    files: ['.maestro/helpers/*.js'],
+    languageOptions: { globals: { http: 'readonly', output: 'readonly' } },
+  },
+  {
     files: ['scripts/**/*.mjs'],
     languageOptions: { globals: globals.node, sourceType: 'module' },
     rules: { 'no-console': 'off' },

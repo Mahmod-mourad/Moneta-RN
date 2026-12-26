@@ -1,0 +1,41 @@
+# The bank has a problem. The app opens with what it saved and says how old that is, and "Try
+# again" brings the new data. In English, so that the words can be checked.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-up.js
+---
+- runFlow: launch.yaml
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-en'
+- tapOn: 'Transactions'
+- extendedWaitUntil:
+    visible:
+      id: 'transaction-tx_.*'
+    timeout: 30000
+
+- runScript: helpers/bank-down.js
+# launch.yaml stops the app before it opens it.
+- runFlow: launch.yaml
+- extendedWaitUntil:
+    visible: 'The bank has a problem right now.*Last update: .*'
+    timeout: 60000
+- assertVisible:
+    id: 'total'
+- takeScreenshot: '1-home'
+- tapOn: 'Transactions'
+- extendedWaitUntil:
+    visible: 'The bank has a problem right now.*Last update: .*'
+    timeout: 60000
+- assertVisible:
+    id: 'transaction-tx_.*'
+- takeScreenshot: '2-list'
+
+- runScript: helpers/bank-up.js
+- tapOn: 'Try again'
+- extendedWaitUntil:
+    notVisible: 'The bank has a problem right now.*'
+    timeout: 30000
+- assertVisible:
+    id: 'transaction-tx_.*'
+- takeScreenshot: '3-again'

@@ -1,0 +1,36 @@
+# A payment that was just made is seen: the list is at its top, somebody pays, and the list is
+# pulled down. If the rows kept their place then, the new one would be hidden above them.
+# Largest first, because there the new row is always the first one.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-en'
+- tapOn: 'Transactions'
+- extendedWaitUntil:
+    visible:
+      id: 'transaction-tx_.*'
+    timeout: 30000
+- tapOn:
+    id: 'open-filter'
+- tapOn:
+    id: 'filter-account-acc_main'
+- tapOn:
+    id: 'filter-sort-largest'
+- runFlow: helpers/close-filter.yaml
+- extendedWaitUntil:
+    visible: '.*, Main Account, .*20[0-9][0-9]'
+    timeout: 60000
+# The notice about older transactions is gone.
+- waitForAnimationToEnd:
+    timeout: 3000
+
+- runScript: helpers/pay.js
+- swipe:
+    start: '50%, 35%'
+    end: '50%, 80%'
+- extendedWaitUntil:
+    visible: '${output.paid}'
+    timeout: 20000
+- takeScreenshot: 'new-payment'

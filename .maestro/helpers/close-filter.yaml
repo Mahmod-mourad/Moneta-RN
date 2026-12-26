@@ -1,0 +1,15 @@
+# Every choice in the filter counts at once, so there is nothing to confirm. iOS has a button to
+# close the page, Android its back arrow.
+appId: com.moneta.rn
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: 'filter-done'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
