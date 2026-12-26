@@ -24,6 +24,7 @@ const config: ExpoConfig = {
     'expo-splash-screen',
     './plugins/with-android-theme',
     './plugins/with-text-size-changes',
+    './plugins/with-https-only',
     'expo-sqlite',
     ['expo-secure-store', { faceIDPermission: FACE_ID }],
     ['expo-local-authentication', { faceIDPermission: FACE_ID }],
