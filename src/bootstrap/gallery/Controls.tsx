@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, ChoiceRow, Group, spacing, TextField } from '@/design-system';
+import { AppText, Button, ChoiceRow, Group, spacing, SwitchRow, TextField } from '@/design-system';
 
 import { useWords } from './words';
 
@@ -29,6 +29,7 @@ export function Controls() {
   const words = useWords();
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState<(typeof CHOICES)[number]>('first');
+  const [isOn, setIsOn] = useState(true);
   return (
     <View style={styles.section}>
       <Buttons />
@@ -54,6 +55,10 @@ export function Controls() {
             }}
           />
         ))}
+      </Group>
+      <Group title={words.switches}>
+        <SwitchRow label={words.setting} value={isOn} onChange={setIsOn} />
+        <SwitchRow label={words.disabled} value={false} disabled onChange={nothing} />
       </Group>
     </View>
   );
