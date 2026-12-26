@@ -1,5 +1,8 @@
 const { transformIgnorePatterns } = require('jest-expo/jest-preset');
 
+// The same on every machine, and not UTC: there a mistake with the zone of the phone cannot show.
+process.env.TZ = 'Africa/Cairo';
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',

@@ -53,12 +53,12 @@ describe('at launch', () => {
 
   it('does not sign a person in who logged out before the answer came', async () => {
     const { fake, store } = start({ isSaved: true });
-    const answering = Promise.withResolvers<undefined>();
-    fake.before = answering.promise;
+    const answering = Promise.withResolvers<typeof demo>();
+    fake.repository.loadProfile = () => answering.promise;
     const restored = store.restore();
-    fake.before = Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     await store.logOut();
-    answering.resolve(undefined);
+    answering.resolve(demo);
     await restored;
     expect(store.getState()).toEqual({ status: 'signedOut', reason: 'loggedOut' });
   });
@@ -85,6 +85,14 @@ describe('at launch, with the person remembered', () => {
     answering.resolve(undefined);
     await jest.advanceTimersByTimeAsync(0);
     expect(name(store)).toBe('Demo');
+  });
+
+  it('stays with that person when the server names somebody else', async () => {
+    const { fake, store } = remembering();
+    fake.repository.loadProfile = () => Promise.resolve({ ...demo, id: 'u2', displayName: 'Sam' });
+    await store.restore();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(name(store)).toBe('Old name');
   });
 
   it('opens without a connection', async () => {

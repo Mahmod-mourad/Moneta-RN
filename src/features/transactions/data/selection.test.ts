@@ -3,7 +3,7 @@ import { NO_FILTER, type TransactionFilter } from '../domain/transaction-filter'
 import { createTestFeed, START, type TestRow } from './test-bank';
 
 const DAY = 24 * 60;
-/** The test runs in any time zone, so the rows are placed by the day here. */
+/** Where the phone is, which is not where UTC is. */
 const midnight = Math.round((new Date(2026, 0, 2).getTime() - START) / 60_000);
 const days = (count: number) => midnight + count * DAY;
 
@@ -60,22 +60,23 @@ it.each([
 });
 
 describe('a part of the list', () => {
-  // Rows of the same minute in two accounts, and rows of the same size in one.
+  // Rows of the same minute in two accounts, and rows of the same size in one. The ids do not
+  // follow the time.
   const EQUALS: Record<string, readonly TestRow[]> = {
     a: [
       { at: 5, amount: '-5.00' },
       { at: 4, amount: '5.00' },
       { at: 3, amount: '-9.00' },
-      { at: 1, amount: '-5.00' },
+      { at: 1, amount: '-5.00', id: 'z' },
     ],
     b: [{ at: 5 }, { at: 3 }, { at: 2 }],
   };
 
   it.each<[string, Partial<TransactionFilter>, string[]]>([
-    ['newest', {}, ['b-005', 'a-005', 'a-004', 'b-003', 'a-003', 'b-002', 'a-001']],
-    ['oldest', {}, ['a-001', 'b-002', 'a-003', 'b-003', 'a-004', 'a-005', 'b-005']],
-    ['largest', { accountId: 'a' }, ['a-003', 'a-005', 'a-004', 'a-001']],
-    ['smallest', { accountId: 'a' }, ['a-005', 'a-004', 'a-001', 'a-003']],
+    ['newest', {}, ['b-005', 'a-005', 'a-004', 'b-003', 'a-003', 'b-002', 'z']],
+    ['oldest', {}, ['z', 'b-002', 'a-003', 'b-003', 'a-004', 'a-005', 'b-005']],
+    ['largest', { accountId: 'a' }, ['a-003', 'a-005', 'a-004', 'z']],
+    ['smallest', { accountId: 'a' }, ['a-005', 'a-004', 'z', 'a-003']],
   ])('goes on after the last row, %s first', async (sort, change, expected) => {
     const { bank, repository } = createTestFeed({ pageSize: 10 });
     bank.rows = EQUALS;

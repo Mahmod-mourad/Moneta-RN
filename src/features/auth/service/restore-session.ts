@@ -12,7 +12,7 @@ export async function restoreSession(repository: AuthRepository): Promise<Restor
   try {
     if (!(await repository.hasSession())) return { type: 'noSession' };
     const saved = await repository.savedProfile();
-    // Known already, so the app opens at once and without a connection. See ADR 010.
+    // Known already, so the app opens at once and without a connection. See ADR 008.
     if (saved !== null) return { type: 'signedIn', profile: saved, isFromPhone: true };
     return { type: 'signedIn', profile: await repository.loadProfile() };
   } catch (error) {

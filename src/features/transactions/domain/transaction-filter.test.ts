@@ -8,12 +8,12 @@ it('a day starts and ends at midnight of the calendar here', () => {
 });
 
 it('a day with a clock change has its real length', () => {
-  // The clocks of Cairo went forward at midnight on 24 April 2026, so that day has 23 hours. The
-  // tests run in the zone of the machine, so this holds for any zone.
-  for (const day of ['2026-03-29', '2026-04-24', '2026-10-25']) {
-    const [year = 0, month = 0, date = 0] = day.split('-').map(Number);
-    expect(startOfDay(day, 1)).toEqual(new Date(year, month - 1, date + 1));
-  }
+  // The tests run in the zone of Cairo. Its clocks go from 0:00 to 1:00 on 24 April 2026, and from
+  // 24:00 back to 23:00 on 29 October.
+  const hours = (day: string) =>
+    (startOfDay(day, 1).getTime() - startOfDay(day).getTime()) / 3_600_000;
+  expect([hours('2026-04-24'), hours('2026-10-29'), hours('2026-10-30')]).toEqual([23, 25, 24]);
+  expect(localDay(startOfDay('2026-04-24'))).toBe('2026-04-24');
 });
 
 it('rules about amounts hold only inside one account', () => {

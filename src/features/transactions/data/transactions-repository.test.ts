@@ -58,6 +58,28 @@ describe('the feed', () => {
     expect(await feedOf(rig)).toEqual([60, 50, 30, 20]);
   });
 
+  it('takes the new amount of a row that the bank corrected', async () => {
+    const rig = createTestFeed();
+    const amount = async () => (await rig.repository.find('a-001'))?.amount.toDecimalString();
+    rig.bank.rows['a'] = [{ at: 1, amount: '-10.00' }];
+    await rig.repository.refresh(['a']);
+    expect(await amount()).toBe('-10.00');
+    rig.bank.rows['a'] = [{ at: 1, amount: '-12.50' }];
+    await rig.repository.refresh(['a']);
+    expect(await amount()).toBe('-12.50');
+  });
+
+  it('keeps an older row of the moment at which the newest page ends', async () => {
+    const rig = createTestFeed();
+    const sameMoment = ['r', 'q', 'p'].map((id) => ({ at: 5, id }));
+    rig.bank.rows['a'] = [{ at: 9 }, { at: 8 }, ...sameMoment, { at: 4 }];
+    await rig.repository.refresh(['a']);
+    await loadAll(rig);
+    // The page ends with R again. It says nothing about Q and P.
+    await rig.repository.refresh(['a']);
+    expect(await idsOf(rig)).toEqual(['a-009', 'a-008', 'r', 'q', 'p', 'a-004']);
+  });
+
   it('has no hole when an older page arrives after the feed started again', async () => {
     const rig = createTestFeed();
     rig.bank.set('a', [10, 9, 8, 7, 6, 5]);
@@ -104,13 +126,15 @@ describe('the feed', () => {
     expect(rig.bank.requests).toHaveLength(3);
   });
 
-  it('forgets a closed account', async () => {
+  it('forgets a closed account, and what a search found in it', async () => {
     const rig = createTestFeed();
     rig.bank.set('a', [9, 8, 7, 6]);
-    rig.bank.set('b', [5]);
+    rig.bank.set('b', [8]);
     await rig.repository.refresh(['a', 'b']);
+    await rig.repository.search('Shop', ['a', 'b']);
     await rig.repository.refresh(['b']);
-    expect(await feedOf(rig)).toEqual([5]);
+    expect(await idsOf(rig)).toEqual(['b-008']);
+    expect(await foundIn(rig, 'Shop')).toEqual(['b-008']);
     expect(await more(rig)).toBe(false);
   });
 
@@ -189,6 +213,14 @@ describe('the feed', () => {
     expect(await feedOf(rig)).toEqual([]);
     expect(await rig.repository.find('a-003')).toBeNull();
   });
+});
+
+it('keeps every cent of an amount that a number cannot hold', async () => {
+  const rig = createTestFeed();
+  rig.bank.rows['a'] = [{ at: 1, amount: '-90071992547409.93' }];
+  await rig.repository.refresh(['a']);
+  const saved = await rig.repository.find('a-001');
+  expect(saved?.amount.toDecimalString()).toBe('-90071992547409.93');
 });
 
 describe('a row that cannot be shown exactly', () => {
@@ -274,6 +306,17 @@ describe('a search', () => {
     rig.bank.release();
     await expect(first).rejects.toMatchObject({ name: 'AbortError' });
     expect(await foundIn(rig, 'Cafe')).toEqual(['a-002']);
+  });
+
+  it('has nothing left of the one before', async () => {
+    const rig = createTestFeed();
+    rig.bank.rows['a'] = [
+      { at: 2, merchant: 'Cafe' },
+      { at: 1, merchant: 'Car' },
+    ];
+    await rig.repository.search('Cafe', ['a']);
+    await rig.repository.search('Car', ['a']);
+    expect(await foundIn(rig, 'Car')).toEqual(['a-001']);
   });
 
   it('never shows the rows of one text under another', async () => {

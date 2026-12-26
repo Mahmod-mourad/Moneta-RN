@@ -182,7 +182,7 @@ describe('the next person', () => {
     await expect(running).rejects.toThrow('closed');
   });
 
-  it('gets nothing from work that the person before began', async () => {
+  it('gets nothing from work of the person before that still waited for its turn', async () => {
     const { people } = start();
     people.signedIn('layla');
     const hers = people.current();
@@ -250,5 +250,7 @@ describe('the tables', () => {
     const broken = [...MIGRATIONS.slice(0, 1), ['CREATE TABLE extra (id TEXT)', 'nonsense']];
     await expect(openFor(file, 'layla', broken)).rejects.toThrow();
     expect(file.isOpen).toBe(false);
+    const left = await file.open();
+    expect(await left.all('SELECT name FROM sqlite_master')).toEqual([]);
   });
 });
