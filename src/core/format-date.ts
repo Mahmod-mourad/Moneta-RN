@@ -43,6 +43,8 @@ export const formatTime = (date: Date, language: Language): string =>
 export const formatFullDay = (date: Date, language: Language): string =>
   formatter(language, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 
-/** "Dec 18, 2026", for a line that has more than the day. */
+/** "Dec 18, 2026", for a line that has more than the day. It never breaks in the middle. */
 export const formatShortDay = (date: Date, language: Language): string =>
-  formatter(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+  formatter(language, { day: 'numeric', month: 'short', year: 'numeric' })
+    .format(date)
+    .replaceAll(' ', '\u00a0');

@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AmountLabel, AppText, GroupedRow, PressableRow, spacing } from '@/design-system';
 import { formatShortDay } from '@/core/format-date';
+import { AmountLabel, AppText, GroupedRow, PressableRow, spacing } from '@/design-system';
 import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
