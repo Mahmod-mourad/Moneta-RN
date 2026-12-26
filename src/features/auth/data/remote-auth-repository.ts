@@ -6,11 +6,9 @@ import type { AuthRepository } from '../service/auth-repository';
 import type { ProfileStorage } from './secure-storage';
 import { profileRequest, signInRequest, signOutRequest } from './auth-api';
 
-export function createRemoteAuthRepository(
-  { send, session }: ApiClient,
-  saved: ProfileStorage,
-): AuthRepository {
-  const loadProfile = async () => {
+/** Asks the bank who is signed in, and remembers it for a launch without a connection. */
+function profileLoader({ send, session }: ApiClient, saved: ProfileStorage) {
+  return async () => {
     const asked = await session.current();
     const profile = await send(profileRequest);
     // Rejects when nobody is signed in any more: a late answer must not bring a name back.
@@ -19,6 +17,14 @@ export function createRemoteAuthRepository(
     if (isCurrent) await saved.save(profile).catch(() => undefined);
     return profile;
   };
+}
+
+export function createRemoteAuthRepository(
+  client: ApiClient,
+  saved: ProfileStorage,
+): AuthRepository {
+  const { send, session } = client;
+  const loadProfile = profileLoader(client, saved);
   const tell = (refreshToken: string) => send(signOutRequest(refreshToken)).catch(() => undefined);
   return {
     hasSession: () => translated(() => session.isActive()),
