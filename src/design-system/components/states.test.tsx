@@ -1,10 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { listenToAnnouncements } from '../test-announcements';
 import { EmptyView } from './EmptyView';
 import { ErrorView } from './ErrorView';
 import { LoadingView } from './LoadingView';
+
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 it('loading is one element that says what it is waiting for', async () => {
   await render(<LoadingView message="Loading accounts" />);
@@ -16,6 +20,20 @@ it('loading is one element that says what it is waiting for', async () => {
     'contentInsetAdjustmentBehavior',
     'automatic',
   );
+});
+
+it('loading is seen only when the wait is long enough to read about it', async () => {
+  jest.useFakeTimers();
+  await render(<LoadingView message="Loading accounts" />);
+  const loading = screen.getByRole('progressbar');
+  await act(() => {
+    jest.advanceTimersByTime(399);
+  });
+  expect(loading).not.toBeVisible();
+  await act(() => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(loading).toBeVisible();
 });
 
 it('empty shows a heading and a message, says them, and has no button without an action', async () => {
