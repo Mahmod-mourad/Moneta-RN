@@ -22,7 +22,7 @@ Every screen uses the design system, so one changed token changes all of them, o
 
 - Easier: cheap to keep, and it looks at the real drawing on the real platform.
 - The honest cost: nothing fails on its own. A visual break gets through if nobody takes the pictures or nobody looks closely. A one-digit or two-point change is easy to miss by eye.
-- Two platforms, two appearances and two languages are eight sets of pictures. One run takes the four sets of a platform, so somebody has to look at 72 pictures.
+- Two platforms, two appearances and two languages are eight sets of pictures. One run takes the four sets of a platform, so somebody has to look at 80 pictures.
 - The edge of a text field that has no error is fainter than 3:1 against the screen. The visible label above it says where the field is. An error makes the edge thicker and red, and says so in words.
 - Revisit when a visual break reaches `main`, or when the components stop changing and reference pictures would stay valid for long.
 

@@ -108,13 +108,13 @@ The longer-lived, single-use key that buys a new pair. The server refusing it en
 Renewing the access token and repeating the request without the person noticing. Requests that fail together share one refresh.
 
 **App lock**
-A screen that hides the app until the device owner is confirmed again. On after 30 seconds in the background, and at launch. It hides the screen; it does not encrypt data.
+A screen that takes the place of the app until the device owner is confirmed again: at launch, and after 30 seconds in the background. It is off until the person turns it on. It hides the app; it does not encrypt data.
 
 **Device-owner authentication**
-Face ID or Touch ID with the device passcode as fallback.
+The question of the phone itself, whether its owner is there. It takes a face or a fingerprint, and the screen lock (passcode, PIN or pattern) when that does not work.
 
 **Privacy cover**
-The blank view with a lock shown while the app is not active, so the app switcher shows no account data.
+The plain view over the app while it is not in front, and on the way back until the **app lock** has decided. It keeps account data out of the app switcher and off the first picture.
 
 ## Settings
 

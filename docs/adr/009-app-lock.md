@@ -35,7 +35,7 @@ Three things go wrong easily:
 ## Consequences
 
 - What a person was typing is lost when the lock closes. For a transfer that is acceptable after 30 seconds away. The transfer module has to keep a payment whose result is unknown.
-- The cover also shows for a moment when a system prompt or the notification centre opens on iOS.
+- The cover also shows for a moment when a system prompt or the notification centre opens on iOS. On Android 7 to 9 it shows in split screen too, over the half that is not in use, because the system pauses that half.
 - Android 13 and newer hide the stored picture. Somebody who opens the recents screen straight from the app still sees the running app there until they leave it.
 - There is no time limit while the app is open. The European rules for payment accounts (Regulation 2018/389, article 4) allow five minutes without activity. A real bank would need that too.
 - This protects against somebody holding the phone. It does not protect the tokens: see ADR 008.
@@ -59,8 +59,8 @@ The passcode page of iOS is a page of the system. A simulator accepts any code t
 
 ## Compared with the iOS app
 
-The rule is the same and also lives in the Auth feature (its ADR 007). There one framework answers all questions. Here the two platforms use the same words for different things, which is why two answers come from a native module of ours.
+When it locks, and that the place stays, is the same, and it also lives in the Auth feature (its ADR 007). Turning the lock off asks for the owner here and not there. There one framework answers all questions. Here the two platforms use the same words for different things, which is why two answers come from a native module of ours.
 
 ## Interview answer (60 seconds)
 
-"Three details make a lock a lock. The clock has to run while the phone sleeps, and on Android the JavaScript one does not. 'Not enrolled' means different things on the two platforms, so I ask the system directly whether a screen lock exists. And when anything fails, the app stays closed."
+"Three details make a lock a lock. The clock has to run while the phone sleeps, and on Android the JavaScript one does not. 'Not enrolled' means different things on the two platforms, so I ask the system directly whether a screen lock exists. And a doubt keeps the app closed. The one exception is written down: when Android has lost the key, the setting is gone, but so are the tokens, so the app opens on the sign-in screen."

@@ -41,7 +41,7 @@ pnpm bundle:gallery  # fails if the development gallery is in a production bundl
 pnpm e2e ios .maestro/language.yaml  # one Maestro flow, or: android
 ```
 
-The flows need Maestro, a running `pnpm start`, and a simulator named "Moneta RN" or an emulator named "moneta". They never touch another device.
+The flows need Maestro, the mock bank, a running `pnpm start`, and a simulator named "Moneta RN" or an emulator named "moneta". They never touch another device.
 
 ## Decisions
 

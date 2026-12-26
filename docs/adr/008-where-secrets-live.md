@@ -24,7 +24,7 @@ The two platforms differ in ways that a shared JavaScript API hides:
 ## Alternatives considered
 
 - **`WHEN_UNLOCKED`.** Stricter. Rejected: work in the background would find no session while the phone is locked, and would look like a sign-out.
-- **A prompt for every read** (`requireAuthentication`). Rejected: the token is needed at each launch and renewal, so the person would confirm all day, and a new fingerprint would destroy the item. The app lock asks at the right moment instead (ADR 009). Module 4 uses a key like this for signing a transfer.
+- **A prompt for every read** (`requireAuthentication`). Rejected: the token is needed at each launch and renewal, so the person would confirm all day, and a new fingerprint would destroy the item. The app lock asks at the right moment instead (ADR 009). A key like this fits one act, such as signing a transfer, and not a session.
 - **AsyncStorage or MMKV with its own encryption.** Rejected: the key would have to be stored somewhere, which is the same question again.
 
 ## Consequences
@@ -35,7 +35,7 @@ The two platforms differ in ways that a shared JavaScript API hides:
 ## How it was checked
 
 - iOS: signed in, turned the lock on, deleted the app and installed it again. It asked to sign in and the lock was off.
-- Both: an hour of use, then the whole system log was searched for the password and for anything shaped like a token. Nothing was found.
+- Both: the system log was saved while the app was used, 49 minutes on iOS (the lines of the app) and 10 minutes on Android (all lines). Neither holds the password or anything shaped like a token.
 - Not checked: a backup restored on another phone.
 
 ## Compared with the iOS app

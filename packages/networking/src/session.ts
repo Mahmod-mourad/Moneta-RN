@@ -55,7 +55,8 @@ async function stored<T>(work: () => Promise<T>): Promise<T> {
  * Owns the tokens, and renews them once however many requests ask for it at the same time.
  *
  * Every change is made in its own turn: a sign-out that comes while a new pair is being saved
- * waits for it. So memory and storage always end up the same.
+ * waits for it, so two changes never mix. After a write that failed, memory and storage can still
+ * differ until the next launch.
  */
 export class Session {
   private tokens: TokenPair | null = null;
