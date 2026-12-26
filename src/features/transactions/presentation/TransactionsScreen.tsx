@@ -20,9 +20,12 @@ export function TransactionsScreen({ onOpen, onFilter }: TransactionsScreenProps
       <TransactionsHeader filter={model.filter} onType={model.setTyped} onFilter={onFilter} />
       {model.state === 'rows' ? (
         <TransactionList
+          // What was found is a list of its own, so it starts at its top. Another filter needs no
+          // key: the list goes away until its rows were read.
+          key={model.search.shown?.text}
           items={model.items}
           accounts={model.feed.accounts}
-          header={<ListNotices model={model} />}
+          notices={<ListNotices model={model} />}
           footer={<OlderRows older={model.older} />}
           pull={model.pull}
           onOpen={onOpen}

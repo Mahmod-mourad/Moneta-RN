@@ -61,6 +61,26 @@ it('asks once for fast typing, shows what the bank found, and ends when the text
   expect(await row('a-001')).toBeOnTheScreen();
 });
 
+it('shows what was found in a list of its own, which starts at its top', async () => {
+  await start();
+  await row('a-001');
+  // Not one that is somewhere further down, which would stay there and get other rows.
+  const list = () => screen.getByTestId('transaction-list');
+  const feed = list();
+  await look('Cafe');
+  await isGone('a-001');
+  const found = list();
+  expect(found === feed).toBe(false);
+  await pullDown('transaction-list');
+  await waitFor(() => {
+    expect(screen.queryByText('Searching')).toBeNull();
+  });
+  expect(list() === found).toBe(true);
+  await type('');
+  await row('a-001');
+  expect(list() === found).toBe(false);
+});
+
 it('does not ask for the old text again when somebody clears it and types on', async () => {
   const { asked } = await start();
   await row('a-001');
