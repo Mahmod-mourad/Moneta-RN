@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 import { listenToAnnouncements } from '../test-announcements';
-import { colors, minTouchTarget, radius } from '../tokens';
+import { colors, minTouchTarget, radius, spacing } from '../tokens';
 import { AppText } from './AppText';
 import { ChoiceRow } from './ChoiceRow';
 import { GroupedRow } from './GroupedRow';
@@ -86,6 +86,18 @@ it.each([
     expect(row?.children).toHaveLength(parts);
   },
 );
+
+// FlashList takes two heights for equal that are one pixel apart. A row with a line may not be one
+// pixel taller than a row without: rows would overlap, and the row above would cover some lines.
+it('gives the line of a long group no room of its own', async () => {
+  await render(
+    <GroupedRow isFirst={false} isLast={false}>
+      <AppText>Row</AppText>
+    </GroupedRow>,
+  );
+  const line = screen.getByTestId('row-line');
+  expect(line).toHaveStyle({ position: 'absolute', top: 0, start: spacing.md, end: 0 });
+});
 
 describe.each(['ios', 'android'] as const)('one of many, on %s', (os) => {
   it('is a checkbox that says whether it is chosen', async () => {
