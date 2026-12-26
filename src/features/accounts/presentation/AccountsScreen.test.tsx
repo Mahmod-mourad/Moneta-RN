@@ -1,6 +1,6 @@
 import { ApiError, type Send } from '@moneta/networking';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { PersonDatabase } from '@/database';
@@ -63,8 +63,10 @@ it('keeps what is saved when the bank cannot be reached, and says how old it is'
   expect(screen.getByTestId('account-a')).toBeOnTheScreen();
   bank.answer = [{ ...MAIN, balance: '11.00' }];
   await act(() => queries.invalidateQueries());
-  expect(screen.getByTestId('account-a')).toHaveTextContent(/11\.00/);
-  expect(screen.queryByTestId('old-data')).toBeNull();
+  await waitFor(() => {
+    expect(screen.getByTestId('account-a')).toHaveTextContent(/11\.00/);
+    expect(screen.queryByTestId('old-data')).toBeNull();
+  });
 });
 
 it('offers to try again when there is nothing saved', async () => {
