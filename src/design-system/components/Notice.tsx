@@ -29,7 +29,11 @@ export function Notice({ message, action, testID }: NoticeProps) {
       <AppText variant="caption" tone="textSecondary">
         {message}
       </AppText>
-      {action === undefined ? null : <Button kind="secondary" {...action} />}
+      {action === undefined ? null : (
+        <View style={styles.action}>
+          <Button kind="secondary" {...action} />
+        </View>
+      )}
     </View>
   );
 }
@@ -41,4 +45,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderCurve: 'continuous',
   },
+  // The words of the button start where the message starts, so its own padding hangs out.
+  action: { alignItems: 'flex-start', marginStart: -spacing.md },
 });
