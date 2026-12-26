@@ -158,7 +158,8 @@
       "description": "Description",
       "reference": "Reference",
       "missingTitle": "Not on this phone",
-      "missingMessage": "Open it from the list of transactions."
+      "missingMessage": "Open it from the list of transactions.",
+      "group": "Details"
     },
     "category": {
       "groceries": "Groceries",

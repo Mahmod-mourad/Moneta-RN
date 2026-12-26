@@ -54,6 +54,13 @@ export const appending = (window: FeedWindow, page: TransactionPage): FeedWindow
   hasSkipped: window.hasSkipped || page.hasSkipped,
 });
 
+/** One account can be complete further back than the feed of all of them. */
+export const windowsOf = (
+  windows: readonly FeedWindow[],
+  accountId: string | null,
+): readonly FeedWindow[] =>
+  accountId === null ? windows : windows.filter((window) => window.accountId === accountId);
+
 export const hasMore = (windows: readonly FeedWindow[]): boolean =>
   windows.some(({ nextCursor }) => nextCursor !== null);
 

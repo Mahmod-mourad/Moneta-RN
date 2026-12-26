@@ -71,9 +71,26 @@ describe('the feed', () => {
     const rig = createTestFeed();
     rig.bank.set('a', [10, 9, 8, 7]);
     await rig.repository.refresh(['a']);
-    await rig.repository.backfill();
+    await rig.repository.backfill(null);
     expect(await more(rig)).toBe(false);
     expect(rig.bank.requests.map(({ limit }) => limit)).toEqual(['50', '100']);
+  });
+
+  it('shows one account as far back as it is complete, and loads only that one', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [100, 90, 80, 70]);
+    rig.bank.set('b', [50, 40, 30, 20]);
+    await rig.repository.refresh(['a', 'b']);
+    const filter = { ...NO_FILTER, accountId: 'b' };
+    const ids = async () =>
+      (await rig.repository.list({ filter, search: null, limit: 9 })).rows.map(({ id }) => id);
+    // The feed of both ends at 80, because A may have more. B alone is known down to 30.
+    expect(await feedOf(rig)).toEqual([100, 90, 80]);
+    expect(await ids()).toEqual(['b-050', 'b-040', 'b-030']);
+    await rig.repository.backfill('b');
+    expect(await ids()).toEqual(['b-050', 'b-040', 'b-030', 'b-020']);
+    expect(rig.bank.requests.at(-1)?.account).toBe('b');
+    expect(rig.bank.requests).toHaveLength(3);
   });
 
   it('forgets a closed account', async () => {

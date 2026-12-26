@@ -1,7 +1,7 @@
 import { type AppFailure, failureIn } from '@/core/app-error';
 import type { Currency } from '@/core/money';
 
-import { hasMore, horizonOf } from '../domain/feed';
+import { hasMore, horizonOf, windowsOf } from '../domain/feed';
 import type { Transaction } from '../domain/transaction';
 import { needsHistory, type TransactionFilter } from '../domain/transaction-filter';
 import type { ListRequest, SavedList, TransactionsRepository } from './transactions-repository';
@@ -27,8 +27,8 @@ export interface FeedStatus {
   readonly hasMoreAtBank: boolean;
   /** The bank sent rows that this app cannot show exactly. */
   readonly hasSkipped: boolean;
-  /** The list goes back to here for now. `null` when it is complete. */
-  readonly horizon: Date | null;
+  /** The list of this account, or of all, goes back to here. `null` when it is complete. */
+  readonly horizonFor: (accountId: string | null) => Date | null;
 }
 
 export interface SearchOutcome {
@@ -68,7 +68,7 @@ async function statusOf(repository: TransactionsRepository): Promise<FeedStatus>
     updatedAt,
     hasMoreAtBank: hasMore(windows),
     hasSkipped: windows.some(({ hasSkipped }) => hasSkipped),
-    horizon: horizonOf(windows),
+    horizonFor: (accountId) => horizonOf(windowsOf(windows, accountId)),
   };
 }
 
@@ -89,9 +89,10 @@ export function createTransactionsService(
     loadOlder: repository.loadOlder,
     completeHistory: async (filter, onProgress, signal) => {
       let nextProgress = FIRST_PROGRESS;
-      const isIncomplete = async () => needsHistory(filter, (await status()).horizon);
+      const { accountId } = filter;
+      const isIncomplete = async () => needsHistory(filter, (await status()).horizonFor(accountId));
       for (let round = 1; await isIncomplete(); round += 1) {
-        await repository.backfill(signal);
+        await repository.backfill(accountId, signal);
         if (round !== nextProgress) continue;
         nextProgress *= 2;
         onProgress();

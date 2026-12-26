@@ -166,7 +166,8 @@
       "description": "الوصف",
       "reference": "المرجع",
       "missingTitle": "غير موجودة على هذا الهاتف",
-      "missingMessage": "افتحها من قائمة المعاملات."
+      "missingMessage": "افتحها من قائمة المعاملات.",
+      "group": "التفاصيل"
     },
     "category": {
       "groceries": "بقالة",

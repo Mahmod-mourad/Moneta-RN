@@ -26,14 +26,17 @@ function Details({ transaction }: { transaction: Transaction }) {
   const language = useLanguage();
   const account = useAccountList().find(({ id }) => id === transaction.accountId);
   const { bookedAt, merchant, description, category, amount, id } = transaction;
-  const date = `${formatFullDay(bookedAt, language)}, ${formatTime(bookedAt, language)}`;
+  const date = t('date.when', {
+    day: formatFullDay(bookedAt, language),
+    time: formatTime(bookedAt, language),
+  });
   return (
     <>
       <View accessible style={styles.head}>
         <AmountLabel kind="movement" money={amount} language={language} />
         <AppText tone="textSecondary">{merchant || description}</AppText>
       </View>
-      <Group title={t('transactions.details.title')}>
+      <Group title={t('transactions.details.group')}>
         <ValueRow label={t('transactions.details.date')} value={date} />
         {account && <ValueRow label={t('transactions.details.account')} value={account.name} />}
         <ValueRow label={t('transactions.details.category')} value={useCategoryText()(category)} />

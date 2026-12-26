@@ -3,7 +3,13 @@ import { CancelledError, type Send } from '@moneta/networking';
 import { translated } from '@/api/to-app-error';
 import type { Database, Reader } from '@/database';
 
-import { type FeedWindow, horizonOf, type TransactionPage, windowsToPage } from '../domain/feed';
+import {
+  type FeedWindow,
+  horizonOf,
+  type TransactionPage,
+  windowsOf,
+  windowsToPage,
+} from '../domain/feed';
 import type { Transaction } from '../domain/transaction';
 import type { ListRequest, TransactionsRepository } from '../service/transactions-repository';
 import { isAnswerTo, takeFound } from './found-rows';
@@ -27,7 +33,7 @@ async function list(db: Reader, { filter, search, limit }: ListRequest) {
     ? selectionOf(filter)
     : selectionOf(filter, {
         text: search?.text,
-        since: horizonOf((await readFeed(db)).windows),
+        since: horizonOf(windowsOf((await readFeed(db)).windows, filter.accountId)),
       });
   const rows = await selectRows(db, isFound ? 'found' : 'transactions', selection, limit + 1);
   return { rows: rows.slice(0, limit), hasMoreSaved: rows.length > limit };
@@ -64,9 +70,6 @@ async function takeOlderPages(
   });
 }
 
-const allWithMore = (windows: readonly FeedWindow[]) =>
-  windows.filter(({ nextCursor }) => nextCursor !== null);
-
 function firstPages(
   send: Send,
   accountIds: readonly string[],
@@ -97,8 +100,11 @@ export function createTransactionsRepository(sources: TransactionsSources): Tran
       }),
     loadOlder: (signal) =>
       translated(() => takeOlderPages(sources, windowsToPage, PAGE_SIZE, signal)),
-    backfill: (signal) =>
-      translated(() => takeOlderPages(sources, allWithMore, LARGEST_PAGE, signal)),
+    backfill: (accountId, signal) => {
+      const choose = (windows: readonly FeedWindow[]) =>
+        windowsOf(windows, accountId).filter(({ nextCursor }) => nextCursor !== null);
+      return translated(() => takeOlderPages(sources, choose, LARGEST_PAGE, signal));
+    },
     search: (text, accountIds, signal) =>
       translated(async () => {
         const saved = database();

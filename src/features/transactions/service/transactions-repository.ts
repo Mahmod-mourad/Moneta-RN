@@ -30,8 +30,8 @@ export interface TransactionsRepository {
   refresh: (accountIds: readonly string[], signal?: AbortSignal) => Promise<void>;
   /** Asks for the next page of the accounts that hold the feed back. */
   loadOlder: (signal?: AbortSignal) => Promise<void>;
-  /** Asks for a large page of each account that has more. */
-  backfill: (signal?: AbortSignal) => Promise<void>;
+  /** Asks for a large page of the account, or of each one, that has more. */
+  backfill: (accountId: string | null, signal?: AbortSignal) => Promise<void>;
   /** Saves what the bank finds, for `list`. True when it has more than it sent. */
   search: (text: string, accountIds: readonly string[], signal?: AbortSignal) => Promise<boolean>;
 }

@@ -59,7 +59,10 @@ export function useFeed(filter: TransactionFilter, isSearching: boolean) {
     staleTime: FRESH_FOR,
   });
   const older = useMutation({ mutationFn: () => service.loadOlder(), onSuccess: drawAgain });
-  const history = useHistory(filter, isSearching ? null : (status.data?.horizon ?? null));
+  const history = useHistory(
+    filter,
+    isSearching ? null : (status.data?.horizonFor(filter.accountId) ?? null),
+  );
 
   return {
     status: status.data ?? null,
