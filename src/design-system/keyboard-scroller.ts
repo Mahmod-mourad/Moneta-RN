@@ -38,8 +38,22 @@ export class KeyboardScroller {
   private scroll: (Measured & Pick<ScrollViewInstance, 'scrollTo'>) | null = null;
   private field: Measured | null = null;
   private offset = 0;
+  private fields = 0;
   /** A keyboard that was open before this screen tells nobody that it opens. */
   private keyboardTop = Keyboard.metrics()?.screenY ?? Number.POSITIVE_INFINITY;
+
+  /** `onFields` hears whether this screen has a field at all. */
+  constructor(private readonly onFields: (hasFields: boolean) => void = () => undefined) {}
+
+  /** A field appeared. Gives back what to call when it is gone. */
+  readonly addField = () => {
+    this.fields += 1;
+    this.onFields(true);
+    return () => {
+      this.fields -= 1;
+      this.onFields(this.fields > 0);
+    };
+  };
 
   readonly setScroll = (scroll: KeyboardScroller['scroll']) => {
     this.scroll = scroll;
@@ -77,7 +91,8 @@ export const KeyboardScrollerContext = createContext<KeyboardScroller | null>(nu
 
 /** For a scroll view: the props that keep the field being typed in above the keyboard. */
 export function useKeyboardScroller() {
-  const [scroller] = useState(() => new KeyboardScroller());
+  const [hasFields, setHasFields] = useState(false);
+  const [scroller] = useState(() => new KeyboardScroller(setHasFields));
   useEffect(() => {
     const opened = Keyboard.addListener('keyboardDidShow', (event) => {
       scroller.keyboardMoved(event.endCoordinates.screenY);
@@ -92,6 +107,9 @@ export function useKeyboardScroller() {
   }, [scroller]);
   const scrollProps = {
     ref: scroller.setScroll,
+    // Not without a field. On iOS every screen with this moves when a keyboard does, also one that
+    // belongs to the screen before, and Home would open with its first lines under the header.
+    automaticallyAdjustKeyboardInsets: hasFields,
     // On Android the keyboard makes the scroll view shorter, a moment after it opened.
     onLayout: scroller.show,
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -107,6 +125,7 @@ type Typing = Pick<TextInputProps, 'onFocus' | 'onChangeText' | 'onBlur'>;
 export function useFollowedField({ onFocus, onChangeText, onBlur }: Typing) {
   const scroller = use(KeyboardScrollerContext);
   const frame = useRef<HostInstance>(null);
+  useEffect(() => scroller?.addField(), [scroller]);
   const inputProps: Required<Typing> = {
     onFocus: (event) => {
       scroller?.setField(frame.current);

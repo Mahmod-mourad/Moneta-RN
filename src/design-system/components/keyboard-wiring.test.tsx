@@ -57,6 +57,24 @@ async function typing() {
   await fireEvent(screen.getByTestId('email'), 'focus');
 }
 
+it('follows the keyboard only while there is a field on the screen', async () => {
+  const expectFollowing = (isOn: boolean) => {
+    const scroll = screen.getByTestId('screen-scroll');
+    expect(scroll).toHaveProp('automaticallyAdjustKeyboardInsets', isOn);
+  };
+  await render(<ScreenContainer testID="screen">{null}</ScreenContainer>);
+  // The keyboard of the sign-in screen is still closing when Home appears.
+  expectFollowing(false);
+  await screen.rerender(
+    <ScreenContainer testID="screen">
+      <TextField testID="email" label="Email" value="" />
+    </ScreenContainer>,
+  );
+  expectFollowing(true);
+  await screen.rerender(<ScreenContainer testID="screen">{null}</ScreenContainer>);
+  expectFollowing(false);
+});
+
 it('scrolls the field above the keyboard, on from where the screen is', async () => {
   await typing();
   await fireEvent.scroll(screen.getByTestId('screen-scroll'), {

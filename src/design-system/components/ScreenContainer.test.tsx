@@ -26,11 +26,6 @@ it('can leave scrolling to its content', async () => {
   expect(screen.queryByTestId('screen-scroll')).not.toBeOnTheScreen();
 });
 
-it('lets the scroll view of iOS make room for the keyboard', async () => {
-  await show();
-  expect(screen.getByTestId('screen-scroll').props['automaticallyAdjustKeyboardInsets']).toBe(true);
-});
-
 it('listens to the keyboard only while it is on screen', async () => {
   const remove = jest.fn();
   const heard: Record<string, (event: KeyboardEvent) => void> = {};

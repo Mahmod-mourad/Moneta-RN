@@ -84,7 +84,6 @@ function Scrolling({ testID, edges, refresh, children }: ScrollingProps) {
         testID={testID}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
         {...(refresh && { refreshControl: <RefreshControl {...refresh} /> })}
         {...scroll}
         {...scrollProps}
