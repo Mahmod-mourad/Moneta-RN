@@ -34,6 +34,8 @@ class TestBank {
   rows: Record<string, readonly TestRow[]> = {};
   readonly requests: Query[] = [];
   error: ApiError | null = null;
+  /** Which requests get the error. */
+  failsFor: (query: Query) => boolean = () => true;
   /** The answer to a request that this picks waits for `release`. */
   holds: ((query: Query) => boolean) | null = null;
   private waiting: (() => void)[] = [];
@@ -62,7 +64,7 @@ class TestBank {
     const answer = this.page(accountId, query);
     if (this.holds?.(query)) await new Promise<void>((go) => this.waiting.push(go));
     if (signal?.aborted) throw new CancelledError();
-    if (this.error) throw this.error;
+    if (this.error && this.failsFor(query)) throw this.error;
     return request.parse(answer);
   };
 

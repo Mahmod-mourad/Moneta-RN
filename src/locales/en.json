@@ -74,7 +74,7 @@
     "rateNote": "In euros, at fixed demo rates. These are not market rates.",
     "noTotal": "There is no total, because one of your accounts could not be read.",
     "accounts": "Accounts",
-    "updated": "Updated {{when}}",
+    "updated": "Last update: {{when}}",
     "kind": {
       "current": "Current account",
       "savings": "Savings account",

@@ -8,6 +8,14 @@ jest.mock('./platform-ports', () => ({
     jest.requireActual<typeof import('./test-ports')>('./test-ports').createTestPorts().ports,
 }));
 
+/** What the native views of the tab bar are told to be called. */
+function titlesIn(node: unknown): unknown[] {
+  if (Array.isArray(node)) return node.flatMap(titlesIn);
+  if (node === null || typeof node !== 'object') return [];
+  const { props, children } = node as { props?: { title?: unknown }; children?: unknown };
+  return [props?.title, ...titlesIn(children)];
+}
+
 // The first render loads the whole app. On a busy machine that takes longer than one test may.
 beforeAll(async () => {
   await renderRouter('src/app', { initialUrl: '/' });
@@ -48,12 +56,10 @@ it('shows Settings in its tab', async () => {
 });
 
 it('keeps a tab bar with four named tabs', async () => {
-  // Not Home: a screen that can be pulled down has properties that are not JSON.
   await renderRouter('src/app', { initialUrl: '/transfer' });
-  const tabs = JSON.stringify(screen.toJSON());
-  for (const name of ['Home', 'Transactions', 'Transfer', 'Settings']) {
-    expect(tabs).toContain(`"title":"${name}"`);
-  }
+  expect(titlesIn(screen.toJSON())).toEqual(
+    expect.arrayContaining(['Home', 'Transactions', 'Transfer', 'Settings']),
+  );
   await act(() => {
     router.navigate('/settings');
   });
