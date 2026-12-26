@@ -1,3 +1,6 @@
+// How the router knows that it is on a phone. Without it effects end in another order than there.
+globalThis.navigator = { product: 'ReactNative' };
+
 /* global jest */
 // The library's own mock: a phone of 320 by 640 without a notch. The real provider draws nothing
 // until the native side has measured it, which never happens here.

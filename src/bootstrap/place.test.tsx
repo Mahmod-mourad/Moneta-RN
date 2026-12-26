@@ -110,6 +110,14 @@ it('is the one of a link that was opened while the app was locked', async () => 
   expect(place()).toBe('/settings');
 });
 
+it("is nobody's concern when Android closes the whole app", async () => {
+  const failed = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  await start();
+  await go('/transactions');
+  await screen.unmount();
+  expect(failed).not.toHaveBeenCalled();
+});
+
 it.each([
   ['with the app open', 0],
   ['with the app locked', 31_000],
