@@ -48,6 +48,7 @@ const RESERVED_HEADERS = new Set([
   'x-request-id',
   'host',
   'content-length',
+  'cache-control',
 ]);
 
 const invalid = () => new ApiError({ kind: 'invalidRequest' });
@@ -97,6 +98,8 @@ export function buildRequest(request: ApiRequest<unknown>, setup: WireSetup): Wi
       headers: {
         ...checked(request.headers),
         Accept: 'application/json',
+        // The phone has a cache of its own, and log out does not clear it.
+        'Cache-Control': 'no-store',
         'X-Request-ID': setup.id,
         ...(body === null ? {} : { 'Content-Type': 'application/json' }),
       },

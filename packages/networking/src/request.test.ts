@@ -68,7 +68,11 @@ describe('the body', () => {
   it('has no type when there is none', () => {
     const { body, headers } = build({ method: 'DELETE' });
     expect(body).toBeNull();
-    expect(headers).toEqual({ Accept: 'application/json', 'X-Request-ID': 'id-1' });
+    expect(headers).toEqual({
+      Accept: 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Request-ID': 'id-1',
+    });
   });
 
   it('is refused on a GET, and when JSON cannot hold it', () => {
@@ -83,6 +87,7 @@ describe('the headers', () => {
     expect(build({ method: 'POST', headers: { 'Idempotency-Key': 'k-1' } }).headers).toEqual({
       'Idempotency-Key': 'k-1',
       Accept: 'application/json',
+      'Cache-Control': 'no-store',
       'X-Request-ID': 'id-1',
     });
   });
