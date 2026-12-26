@@ -20,7 +20,7 @@ appId: com.moneta.rn
     id: 'filter-sort-largest'
 - runFlow: helpers/close-filter.yaml
 - extendedWaitUntil:
-    visible: '.*, Main Account, .*20[0-9][0-9]'
+    visible: '.*, received .*, Income, .*20[0-9][0-9]'
     timeout: 60000
 # The notice about older transactions is gone.
 - waitForAnimationToEnd:

@@ -14,7 +14,7 @@ export interface TransactionRowProps {
   isFirst: boolean;
   isLast: boolean;
   accountName: string | undefined;
-  /** For a list that has no days above its rows. */
+  /** For an order by amount. It has no days above its rows, and only one account in all of them. */
   withDay: boolean;
   onOpen: (id: string) => void;
 }
@@ -28,8 +28,8 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
   const { id, bookedAt, merchant, description, amount } = transaction;
   const language = useLanguage();
   const category = useCategoryText()(transaction.category);
-  const day = withDay ? formatShortDay(bookedAt, language) : undefined;
-  const details = [category, accountName, day].filter((detail) => detail !== undefined);
+  const dayOrAccount = withDay ? formatShortDay(bookedAt, language) : accountName;
+  const details = [category, dayOrAccount].filter((detail) => detail !== undefined);
   const spoken = useSpokenTransaction()(transaction, details);
   return (
     <GroupedRow isFirst={isFirst} isLast={isLast}>

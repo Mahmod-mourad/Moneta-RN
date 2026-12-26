@@ -152,7 +152,7 @@ it('compares amounts only inside one account', async () => {
   expect(await row('a-002')).toBeOnTheScreen();
 });
 
-it('has the day in each row when the days are mixed', async () => {
+it('has the day in each row when the days are mixed, and not the one account they all have', async () => {
   const amounts = [
     { at: 2, amount: '-5.00' },
     { at: 1, amount: '-9.00' },
@@ -161,7 +161,7 @@ it('has the day in each row when the days are mixed', async () => {
   await row('a-002');
   await press('filter-account-a');
   await press('filter-sort-largest');
-  expect(await screen.findAllByText(/^Dining · Main · .*2026$/)).toHaveLength(2);
+  expect(await screen.findAllByText(/^Dining · [^·]*2026$/)).toHaveLength(2);
 });
 
 it.each([

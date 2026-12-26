@@ -56,7 +56,7 @@ appId: com.moneta.rn
     timeout: 30000
 - takeScreenshot: '6-filtered'
 
-# By amount there are no days between the rows, so each row has its own date.
+# By amount there are no days between the rows. Each row has its own date, and not the one account.
 - tapOn:
     id: 'open-filter'
 - scrollUntilVisible:
@@ -74,7 +74,7 @@ appId: com.moneta.rn
     id: 'filter-sort-largest'
 - runFlow: helpers/close-filter.yaml
 - extendedWaitUntil:
-    visible: '.*, Main Account, .*20[0-9][0-9]'
+    visible: '.*, received .*, Income, .*20[0-9][0-9]'
     timeout: 60000
 - takeScreenshot: '7-largest'
 - tapOn:
