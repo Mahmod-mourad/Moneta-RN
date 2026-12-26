@@ -17,8 +17,8 @@ export type ApiFailure =
   | { readonly kind: 'server'; readonly status: number }
   /** A status this client has no meaning for, such as 405. */
   | { readonly kind: 'unexpectedStatus'; readonly status: number }
-  /** The server answered well, but the body is not what the caller expected. */
-  | { readonly kind: 'decoding' }
+  /** The server answered well, but the body is not what the caller expected. `field` is a name. */
+  | { readonly kind: 'decoding'; readonly field: string | null }
   /** The server did not answer in time. Whether it did what was asked is not known. */
   | { readonly kind: 'timeout' }
   /**

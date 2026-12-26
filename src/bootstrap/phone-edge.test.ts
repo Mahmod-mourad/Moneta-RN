@@ -35,6 +35,13 @@ it('shows the app again only after the lock screen had two frames to be drawn', 
   expect(uncover).toHaveBeenCalledTimes(1);
 });
 
+it('writes each request down in development', () => {
+  const written = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  const line = { id: 'id-1', method: 'GET', path: '/me', attempt: 2, ms: 34, outcome: '200' };
+  createPlatformPorts().bank.log?.(line);
+  expect(written.mock.calls).toEqual([['GET /me 200, 34 ms, try 2, id-1']]);
+});
+
 it('gives each request an id of its own', () => {
   expect(createPlatformPorts().bank.newId).toBe(randomUUID);
 });
@@ -63,6 +70,12 @@ describe('a release build', () => {
   afterEach(() => {
     release.__DEV__ = true;
     delete env['EXPO_PUBLIC_BANK_URL'];
+  });
+
+  it('writes no request down', () => {
+    release.__DEV__ = false;
+    env['EXPO_PUBLIC_BANK_URL'] = 'https://bank.test';
+    expect(createPlatformPorts().bank.log).toBeUndefined();
   });
 
   it.each(['http://bank.test', undefined])('does not start with the address %s', (address) => {

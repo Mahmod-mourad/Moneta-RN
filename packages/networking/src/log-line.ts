@@ -18,7 +18,12 @@ export interface LogLine {
 
 export function outcomeOf(result: { status: number } | { error: unknown }): string {
   if ('status' in result) return String(result.status);
-  if (result.error instanceof ApiError) return result.error.failure.kind;
+  if (result.error instanceof ApiError) {
+    const { failure } = result.error;
+    return failure.kind === 'decoding'
+      ? `does not fit: ${failure.field ?? 'the whole answer'}`
+      : failure.kind;
+  }
   return result.error instanceof CancelledError ? 'cancelled' : 'other';
 }
 

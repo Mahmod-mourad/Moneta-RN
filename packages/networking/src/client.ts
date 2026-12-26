@@ -1,7 +1,7 @@
 import { ApiError } from './errors';
 import { logLine, outcomeOf, type LogLine } from './log-line';
 import { buildRequest, type ApiRequest, type WireRequest } from './request';
-import { readAnswer, type WireResponse } from './response';
+import { isSuccess, readAnswer, type WireResponse } from './response';
 import { sendWithRetries } from './retry';
 import { DEFAULT_RETRY, isRepeatable, type RetryPolicy } from './retry-policy';
 import { Session, type SessionEvent, type TokenPair, type TokenStorage } from './session';
@@ -22,7 +22,10 @@ export interface ApiClientOptions {
   /** Buys a new pair with a refresh token. This `send` never uses the session it renews. */
   readonly renew: (send: Send, refreshToken: string) => Promise<TokenPair>;
   readonly onSessionEvent: (event: SessionEvent) => void;
-  /** Gets a line for each request on the wire, repeats included. Leave it out in a release. */
+  /**
+   * Gets a line for each request on the wire, repeats included, and one more for an answer that
+   * does not fit. Leave it out in a release.
+   */
   readonly log?: (line: LogLine) => void;
   readonly timeoutMs?: number;
   readonly retry?: RetryPolicy;
@@ -47,24 +50,30 @@ type SendOnce = (
 
 const platformFetch: Fetch = (url, init) => globalThis.fetch(url, init);
 
+/** Starts the clock of a line for the log. */
+function startLine(options: ApiClientOptions, request: WireRequest) {
+  const { log, now = () => performance.now() } = options;
+  const startedAt = now();
+  return (attempt: number, result: Parameters<typeof outcomeOf>[0]) => {
+    const ms = Math.round(now() - startedAt);
+    log?.(logLine(request, { attempt, ms, outcome: outcomeOf(result) }));
+  };
+}
+
 function createSendOnce(options: ApiClientOptions): SendOnce {
-  const { fetch = platformFetch, log, now = () => performance.now() } = options;
+  const { fetch = platformFetch } = options;
   return async (request, token, { attempt, signal }) => {
-    const startedAt = now();
-    const write = (result: Parameters<typeof outcomeOf>[0]) => {
-      const ms = Math.round(now() - startedAt);
-      log?.(logLine(request, { attempt, ms, outcome: outcomeOf(result) }));
-    };
+    const write = startLine(options, request);
     const signed =
       token === null
         ? request
         : { ...request, headers: { ...request.headers, Authorization: `Bearer ${token}` } };
     try {
       const response = await transport(fetch, signed, signal);
-      write(response);
+      write(attempt, response);
       return response;
     } catch (error) {
-      write({ error });
+      write(attempt, { error });
       throw error;
     }
   };
@@ -96,6 +105,23 @@ async function sendInSession(
   throw new ApiError({ kind: 'sessionExpired' });
 }
 
+/**
+ * The checked answer. One that does not fit is written down: the line from the wire only says 200,
+ * and a screen can only say that something went wrong.
+ */
+function checked<T>(
+  answer: WireResponse,
+  parse: ApiRequest<T>['parse'],
+  write: (error: unknown) => void,
+): T {
+  try {
+    return readAnswer(answer, parse);
+  } catch (error) {
+    if (isSuccess(answer)) write(error);
+    throw error;
+  }
+}
+
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const { baseUrl, newId, timeoutMs = 10_000 } = options;
   const { retry: policy = DEFAULT_RETRY, random = Math.random, sleep = pause } = options;
@@ -110,7 +136,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const wire = buildRequest(request, { baseUrl, id: newId(), timeoutMs });
     // Asked once, before the first attempt, so that no repeat can belong to the next person.
     const number = needsSession ? await waitFor(session.current(), signal) : null;
+    const write = startLine(options, wire);
+    let last = 1;
     const send = (attempt: number) => {
+      last = attempt;
       const sendWith = (token: string | null) => sendOnce(wire, token, { attempt, signal });
       return number === null
         ? sendWith(null)
@@ -119,7 +148,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const answer = isRepeatable(request.method)
       ? await sendWithRetries(send, { policy, random, sleep }, signal)
       : await send(1);
-    return readAnswer(answer, request.parse);
+    return checked(answer, request.parse, (error) => {
+      write(last, { error });
+    });
   }
 
   const session = new Session(

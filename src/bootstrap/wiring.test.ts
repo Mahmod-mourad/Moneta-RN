@@ -6,15 +6,35 @@ import { createQueryClient } from './create-query-client';
 import { testOwner } from './test-person';
 import { createTestPorts } from './test-ports';
 
+type Fetch = NonNullable<ApiClientOptions['fetch']>;
+
+const answer = (status: number, body: object) =>
+  Promise.resolve({
+    status,
+    headers: { get: () => null },
+    text: () => Promise.resolve(JSON.stringify(body)),
+  });
+const profile = { id: 'u1', email: 'demo@moneta.test', displayName: 'Demo' };
+
+it('names the field in the log when the bank renamed it', async () => {
+  const { id, email, displayName } = profile;
+  const outcomes: string[] = [];
+  const { ports } = createTestPorts();
+  const { auth } = createAppDependencies({
+    ...ports,
+    bank: {
+      ...ports.bank,
+      fetch: () => answer(200, { id, email, name: displayName }),
+      log: ({ outcome }) => outcomes.push(outcome),
+    },
+  });
+  expect(await auth.session.restore()).toBe('unknown');
+  expect(outcomes).toEqual(['200', 'does not fit: displayName']);
+});
+
 it('signs the person out when the bank ends the session', async () => {
   const bank = { hasEnded: false };
-  const profile = JSON.stringify({ id: 'u1', email: 'demo@moneta.test', displayName: 'Demo' });
-  const fetch: NonNullable<ApiClientOptions['fetch']> = () =>
-    Promise.resolve({
-      status: bank.hasEnded ? 401 : 200,
-      headers: { get: () => null },
-      text: () => Promise.resolve(bank.hasEnded ? '' : profile),
-    });
+  const fetch: Fetch = () => (bank.hasEnded ? answer(401, {}) : answer(200, profile));
   const { ports } = createTestPorts();
   const { auth } = createAppDependencies({ ...ports, bank: { ...ports.bank, fetch } });
   await auth.session.restore();

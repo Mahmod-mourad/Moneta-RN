@@ -10,6 +10,7 @@ import { bankAddress } from './bank-address';
 import type { AppPorts } from './create-app-dependencies';
 import { ownerDevice } from './owner-device';
 import { secrets } from './secrets';
+import { writeToConsole } from './write-to-console';
 
 const onAppState = (wanted: AppStateStatus) => (listener: () => void) => {
   AppState.addEventListener('change', (state) => {
@@ -50,6 +51,10 @@ export function createPlatformPorts(): AppPorts {
         requestAnimationFrame(() => void uncover());
       });
     },
-    bank: { baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__), newId: randomUUID },
+    bank: {
+      baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__),
+      newId: randomUUID,
+      ...(__DEV__ ? { log: writeToConsole } : {}),
+    },
   };
 }

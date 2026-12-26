@@ -78,7 +78,25 @@ describe('readAnswer', () => {
   it.each(['{"name":"x"}', '<html>', ''])('cannot use the good answer %j', (text) => {
     expect(failure(() => readAnswer(answer(200, text), parse)).failure).toEqual({
       kind: 'decoding',
+      field: null,
     });
+  });
+
+  it.each([
+    [[{ path: ['accounts', 0, 'currency'] }, { path: ['x'] }], 'accounts.0.currency'],
+    // A key can be data too, such as the number of a card.
+    [[{ path: ['cards', '4111 1111'] }], 'cards.?'],
+    [[{ path: [] }], null],
+    [[{ path: 'currency' }], null],
+    [[], null],
+    ['many', null],
+  ])('names the field that did not fit: %j', (issues, field) => {
+    const refuse = () => {
+      throw Object.assign(new Error('expected EUR, got 4111'), { issues });
+    };
+    const error = failure(() => readAnswer(answer(200, '{}'), refuse));
+    expect(error.failure).toEqual({ kind: 'decoding', field });
+    expect(`${String(error)} ${JSON.stringify(error)}`).not.toContain('4111');
   });
 
   it('never puts the answer of the server in the error', () => {

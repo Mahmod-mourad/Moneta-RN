@@ -44,12 +44,26 @@ export function failureOf(response: WireResponse): ApiFailure {
   return SIMPLE[status] ?? { kind: 'unexpectedStatus', status };
 }
 
+/**
+ * Where the first problem is, such as `accounts.0.currency`. The libraries that check data keep it
+ * in `issues`, each with a `path`. Only names are taken: the message can hold what was in the field.
+ */
+function misfitIn(error: unknown): string | null {
+  const issues = (error as { issues?: unknown } | undefined)?.issues;
+  const first: unknown = Array.isArray(issues) ? issues[0] : undefined;
+  const path = (first as { path?: unknown } | undefined)?.path;
+  if (!Array.isArray(path) || path.length === 0) return null;
+  const isName = (part: unknown) =>
+    typeof part === 'number' || /^[A-Za-z_]{1,40}$/.test(String(part));
+  return path.map((part: unknown) => (isName(part) ? String(part) : '?')).join('.');
+}
+
 /** The checked body of a good answer, or an `ApiError` for any other one. */
 export function readAnswer<T>(response: WireResponse, parse: (body: unknown) => T): T {
   if (!isSuccess(response)) throw new ApiError(failureOf(response));
   try {
     return parse(response.text === '' ? undefined : JSON.parse(response.text));
-  } catch {
-    throw new ApiError({ kind: 'decoding' });
+  } catch (error) {
+    throw new ApiError({ kind: 'decoding', field: misfitIn(error) });
   }
 }

@@ -263,6 +263,25 @@ describe('the log', () => {
     expect(JSON.stringify(lines)).not.toMatch(/access-|refresh-|Bearer|pharmacy|rent"/);
   });
 
+  it('names the field that did not fit, because the line from the wire only says 200', async () => {
+    const { client, lines } = createRig((_, count) => (count === 1 ? new Error('x') : ok));
+    const parse = () => {
+      throw Object.assign(new Error('no name'), { issues: [{ path: ['displayName'] }] });
+    };
+    await errorOf(client.send({ ...get(), parse }));
+    const line = { id: 'id-1', method: 'GET', path: '/me', ms: 0, attempt: 2 };
+    expect(lines.slice(1)).toEqual([
+      { ...line, outcome: '200' },
+      { ...line, outcome: 'does not fit: displayName' },
+    ]);
+  });
+
+  it('has one line for a failure, which is the one from the wire', async () => {
+    const { client, lines } = createRig(() => ({ status: 404 }));
+    await errorOf(client.send(get()));
+    expect(lines.map(({ outcome }) => outcome)).toEqual(['404']);
+  });
+
   it('says when the caller gave up', async () => {
     const caller = new AbortController();
     const { client, lines } = createRig(() => 'hang');

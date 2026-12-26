@@ -13,7 +13,7 @@ it.each<[ApiFailure, AppFailure]>([
   [{ kind: 'rateLimited', retryAfterMs: null }, 'rateLimited'],
   [{ kind: 'notFound' }, 'notFound'],
   [{ kind: 'forbidden', code: null }, 'rejected'],
-  [{ kind: 'decoding' }, 'unknown'],
+  [{ kind: 'decoding', field: 'displayName' }, 'unknown'],
   [{ kind: 'storage' }, 'unknown'],
 ])('%j is %s for the person', (failure, shown) => {
   expect(toAppError(new ApiError(failure))).toMatchObject({ failure: shown });
