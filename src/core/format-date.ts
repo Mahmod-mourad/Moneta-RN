@@ -42,3 +42,7 @@ export const formatTime = (date: Date, language: Language): string =>
 /** "December 18, 2026", for a day that a person picks or reads by itself. */
 export const formatFullDay = (date: Date, language: Language): string =>
   formatter(language, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+
+/** "Dec 18, 2026", for a line that has more than the day. */
+export const formatShortDay = (date: Date, language: Language): string =>
+  formatter(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);

@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AmountLabel, AppText, GroupedRow, PressableRow, spacing } from '@/design-system';
-import { formatFullDay } from '@/core/format-date';
+import { formatShortDay } from '@/core/format-date';
 import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
@@ -28,7 +28,7 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
   const { id, bookedAt, merchant, description, amount } = transaction;
   const language = useLanguage();
   const category = useCategoryText()(transaction.category);
-  const day = withDay ? formatFullDay(bookedAt, language) : undefined;
+  const day = withDay ? formatShortDay(bookedAt, language) : undefined;
   const details = [category, accountName, day].filter((detail) => detail !== undefined);
   const spoken = useSpokenTransaction()(transaction, details);
   return (

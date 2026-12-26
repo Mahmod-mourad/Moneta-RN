@@ -1,4 +1,4 @@
-import { formatDay, formatFullDay, formatTime } from './format-date';
+import { formatDay, formatFullDay, formatShortDay, formatTime } from './format-date';
 
 const NOW = new Date(2026, 11, 26, 1, 30);
 const near = { today: 'Today', yesterday: 'Yesterday' };
@@ -20,6 +20,8 @@ it('writes Arabic with Latin digits', () => {
   const date = new Date(2026, 11, 18, 14, 5);
   expect(formatDay(date, NOW, 'ar', near)).toBe('الجمعة، 18 ديسمبر');
   expect(formatFullDay(date, 'ar')).toBe('18 ديسمبر 2026');
+  expect(formatShortDay(date, 'ar')).toBe('18 ديسمبر 2026');
+  expect(formatShortDay(date, 'en')).toBe('Dec 18, 2026');
   expect(formatTime(date, 'ar')).toMatch(/^2:05/);
   expect(formatTime(date, 'en')).toMatch(/^2:05\sPM$/);
 });
