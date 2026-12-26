@@ -21,7 +21,8 @@ interface Parts {
 
 function stateOf({ isFiltered, search, feed, list, older }: Parts): ListState {
   const { items } = list;
-  const isRead = feed.isRead && items !== null;
+  // A search needs neither the accounts nor the windows of the feed.
+  const isRead = items !== null && (search.isActive || feed.isRead);
   const rows = { isRead, hasRows: isRead && items.length > 0 };
   const isUnreadable = list.error !== null;
   if (search.isActive) {

@@ -1,5 +1,5 @@
 /** A search, on real SQLite, with a bank that finds and pages. */
-import { onlineManager } from '@tanstack/react-query';
+import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { listenToAnnouncements } from '@/design-system/test-announcements';
@@ -17,6 +17,7 @@ import {
   type,
 } from '../test-screens';
 import { FilterScreen } from './FilterScreen';
+import { transactionsKeys } from './transactions-keys';
 import { TransactionsScreen } from './TransactionsScreen';
 
 const ROWS = {
@@ -136,6 +137,21 @@ it('shows the last text, although the bank answers an older one later', async ()
   expect(screen.queryByTestId('transaction-a-001')).toBeNull();
 });
 
+// A search needs neither the accounts nor the windows of the feed from this phone.
+it.each([READS.windows, READS.accounts])(
+  'shows what the bank found although %s could not be read',
+  async (statement) => {
+    const { file, queries } = await start();
+    await row('a-001');
+    file.failOn = statement;
+    await act(async () => {
+      await queries.resetQueries();
+    });
+    await look('Cafe');
+    expect(await row('a-002')).toBeOnTheScreen();
+  },
+);
+
 describe('the same text asked again', () => {
   const newer = { a: [{ at: 3, merchant: 'Cafe' }, ...ROWS.a] };
 
@@ -181,6 +197,32 @@ describe('the same text asked again', () => {
     });
     expect(await row('a-003')).toBeOnTheScreen();
     expect(screen.queryByTestId('old-data')).toBeNull();
+  });
+
+  // The bank found rows that this phone's copy of the feed does not have. Losing the connection
+  // must not take them off the screen.
+  it.each([
+    ['pulled down', async () => pullDown('transaction-list')],
+    [
+      'asked for again after another tab',
+      async (queries: QueryClient) =>
+        act(async () => {
+          await queries.resetQueries({ queryKey: transactionsKeys.search('Cafe') });
+        }),
+    ],
+  ])('keeps what the bank found when it cannot be asked again, %s', async (_how, again) => {
+    const older = { a: [6, 5, 4, 3].map((at) => ({ at })).concat({ at: 2 }) };
+    const rows = { a: older.a.map((row) => ({ ...row, merchant: row.at > 3 ? 'Shop' : 'Cafe' })) };
+    const failsFor: Start['failsFor'] = ({ cursor }) => cursor !== undefined;
+    const { bank, queries } = await start({ rows, error: OFFLINE, failsFor });
+    await row('a-006');
+    await look('Cafe');
+    expect(await row('a-002')).toBeOnTheScreen();
+    Object.assign(bank, { failsFor: () => true });
+    await again(queries);
+    expect(await screen.findByTestId('old-data')).toHaveTextContent(/Last update/);
+    expect(await row('a-002')).toBeOnTheScreen();
+    expect(screen.queryByText(/only the transactions on this phone/)).toBeNull();
   });
 
   it('shows what the bank finds, when the connection comes back', async () => {

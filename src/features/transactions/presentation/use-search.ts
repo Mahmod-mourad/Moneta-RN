@@ -34,11 +34,14 @@ export type ShownSearch = SearchOutcome & {
 };
 
 /** The last answer stays on screen until the next one, so that the list does not blink. */
-function useLastAnswer(isActive: boolean, answer: ShownSearch | null): ShownSearch | null {
+function useLastAnswer() {
   const [last, setLast] = useState<ShownSearch | null>(null);
-  const next = isActive ? (answer ?? last) : null;
-  if (next !== last) setLast(next);
-  return next;
+  const keep = (isActive: boolean, answer: ShownSearch | null) => {
+    const next = isActive ? (answer ?? last) : null;
+    if (next !== last) setLast(next);
+    return next;
+  };
+  return { last, keep };
 }
 
 /**
@@ -49,10 +52,13 @@ export function useSearch(typed: string) {
   const service = useTransactions();
   const text = searchText(typed);
   const settled = useSettled(text);
+  const { last, keep } = useLastAnswer();
   const query = useQuery({
     queryKey: transactionsKeys.search(settled),
     queryFn: async ({ signal }): Promise<ShownSearch> => {
-      const outcome = await service.search(settled, signal);
+      // What the bank found stays on screen when it cannot be asked again.
+      const hasAnswer = last?.in === 'found' && last.text === settled;
+      const outcome = await service.search(settled, signal, hasAnswer);
       return { ...outcome, text: settled, answeredAt: Date.now() };
     },
     enabled: settled !== '',
@@ -62,8 +68,9 @@ export function useSearch(typed: string) {
     staleTime: ({ state }) => (state.data?.in === 'saved' ? 0 : Infinity),
   });
   const failure = queryFailure(query.error);
-  const hasFailed = failure !== null && query.data === undefined;
-  const shown = useLastAnswer(text !== '', query.data ?? null);
+  const shown = keep(text !== '', query.data ?? null);
+  // The query is thrown away with a hidden tab, the answer on screen is not.
+  const hasFailed = failure !== null && query.data === undefined && shown?.text !== settled;
   return {
     isActive: text !== '',
     /** Still typing, or the bank has not answered. */

@@ -52,7 +52,11 @@ export interface TransactionsService {
     onProgress: () => void,
     signal?: AbortSignal,
   ) => Promise<void>;
-  search: (text: string, signal?: AbortSignal) => Promise<SearchOutcome>;
+  /**
+   * `hasAnswer` when the bank has answered this text before: the caller keeps that answer, so a
+   * failure is passed on instead of being made up for with less.
+   */
+  search: (text: string, signal?: AbortSignal, hasAnswer?: boolean) => Promise<SearchOutcome>;
 }
 
 /** After this many pages the list is drawn again, and then after twice as many each time. */
@@ -96,13 +100,15 @@ export function createTransactionsService(
     },
     loadOlder: repository.loadOlder,
     completeHistory: historyLoader(repository),
-    search: async (text, signal) => {
+    search: async (text, signal, hasAnswer = false) => {
       try {
-        const known = (await accounts.saved()) ?? (await accounts.refresh(signal));
+        // The bank knows the accounts too, when this phone cannot read them.
+        const saved = await accounts.saved().catch(() => null);
+        const known = saved ?? (await accounts.refresh(signal));
         return { in: 'found', ...(await repository.search(text, idsOf(known), signal)) };
       } catch (error) {
         // Without the bank, what is on this phone is better than nothing, and the screen says so.
-        if (CANNOT_ASK.has(failureIn(error))) return { in: 'saved' };
+        if (!hasAnswer && CANNOT_ASK.has(failureIn(error))) return { in: 'saved' };
         throw error;
       }
     },
