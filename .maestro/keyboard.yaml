@@ -14,5 +14,5 @@ appId: com.moneta.rn
     id: 'field-with-error'
 - inputText: 'Hello'
 - assertVisible: 'Hello'
-- assertVisible: 'This value is not valid.'
+- assertVisible: 'This value is not valid.|هذه القيمة غير صحيحة.'
 - takeScreenshot: 'keyboard-open'

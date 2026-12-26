@@ -9,11 +9,11 @@ appId: com.moneta.rn
 - assertVisible: 'اللغة'
 - takeScreenshot: 'settings-arabic'
 - tapOn: 'الرئيسية'
-- assertVisible: 'لا توجد حسابات'
+- assertVisible: 'الإجمالي'
 - takeScreenshot: 'home-arabic'
 # launch.yaml stops the app before it opens it.
 - runFlow: launch.yaml
-- assertVisible: 'لا توجد حسابات'
+- assertVisible: 'الإجمالي'
 - tapOn: 'الإعدادات'
 - assertVisible: 'اللغة'
 - takeScreenshot: 'settings-arabic-relaunched'
