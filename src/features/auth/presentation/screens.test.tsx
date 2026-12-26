@@ -259,6 +259,7 @@ describe('the account in Settings', () => {
     const { bank } = await open();
     await fireEvent.press(screen.getByRole('button', { name: 'Log out' }));
     expect(bank.asked).not.toContain('endSession');
+    expect(alert.mock.lastCall?.[3]).toEqual({ cancelable: true });
     bank.errors.endSession = new AppError('unknown');
     await answerDialog(alert, 'Log out');
     expect(screen.getByRole('alert')).toHaveTextContent(/still signed in/);

@@ -18,10 +18,16 @@ export function LogOutButton() {
     if ((await session.logOut()) === 'failed') setFailures((count) => count + 1);
   };
   const ask = () => {
-    Alert.alert(t('auth.logOut.question'), t('auth.logOut.note'), [
-      { text: t('auth.logOut.cancel'), style: 'cancel' },
-      { text: t('auth.logOut.action'), style: 'destructive', onPress: () => void logOut() },
-    ]);
+    Alert.alert(
+      t('auth.logOut.question'),
+      t('auth.logOut.note'),
+      [
+        { text: t('auth.logOut.cancel'), style: 'cancel' },
+        { text: t('auth.logOut.action'), style: 'destructive', onPress: () => void logOut() },
+      ],
+      // Or the Back button of Android does nothing.
+      { cancelable: true },
+    );
   };
 
   return (
