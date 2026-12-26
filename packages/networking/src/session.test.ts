@@ -84,10 +84,13 @@ describe('starting and ending', () => {
     expect(events).toEqual([]);
   });
 
-  it('is over in memory even when storage keeps the pair', async () => {
+  it('goes on when storage keeps the pair, so that ending it can be tried again', async () => {
     const { session, fake } = createRig();
     fake.failing.add('clear');
     expect(await failureFrom(session.end())).toEqual({ kind: 'storage' });
+    expect(await session.isActive()).toBe(true);
+    fake.failing.delete('clear');
+    await session.end();
     expect(await session.isActive()).toBe(false);
   });
 

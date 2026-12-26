@@ -80,11 +80,11 @@ export class Session {
     });
   }
 
-  /** Ends the session on purpose. It is over in memory even when storage fails and this rejects. */
+  /** Ends the session on purpose. When the pair cannot be removed, nothing changes and this rejects. */
   end(): Promise<void> {
     return this.inTurn(async () => {
-      this.replace(null);
       await stored(() => this.storage.clear());
+      this.replace(null);
     });
   }
 

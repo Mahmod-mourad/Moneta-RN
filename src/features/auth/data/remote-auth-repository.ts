@@ -35,12 +35,7 @@ export function createRemoteAuthRepository({ send, session }: ApiClient): AuthRe
       translated(async () => {
         // When it cannot be read, the session still goes from this phone.
         const refreshToken = await session.refreshToken().catch(() => null);
-        try {
-          await session.end();
-        } catch (error) {
-          if (refreshToken !== null) void tell(refreshToken);
-          throw error;
-        }
+        await session.end();
         return async () => {
           if (refreshToken !== null) await send(signOutRequest(refreshToken));
         };

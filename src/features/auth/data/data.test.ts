@@ -233,11 +233,20 @@ describe('the bank', () => {
     expect(sent.at(-1)).toEqual(loggedOut);
   });
 
-  it('tells the server when the phone cannot delete the session', async () => {
-    const { bank, secrets, sent } = start({ '/auth/login': login, '/me': [200, profile] });
+  it('changes nothing when the phone cannot delete the session, and ends it at the next try', async () => {
+    const { bank, secrets, sent } = start({
+      '/auth/login': login,
+      '/me': [200, profile],
+      '/auth/logout': [204, ''],
+    });
     await bank.signIn(credentials);
+    const { remove } = secrets;
     secrets.remove = () => Promise.reject(new Error('locked'));
     await expect(bank.endSession()).rejects.toBeInstanceOf(AppError);
+    expect(await bank.loadProfile()).toEqual(demo);
+    secrets.remove = remove;
+    const tellServer = await bank.endSession();
+    await tellServer();
     expect(sent.at(-1)).toEqual(loggedOut);
   });
 });
