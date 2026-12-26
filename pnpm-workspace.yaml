@@ -11,3 +11,8 @@ overrides:
   'minimatch@>=7.0.0 <11.0.8': 11.0.23
   # GHSA-wp8c-jm64-5g84
   'parse5@>=7.0.0 <8.1.1': 8.1.1
+
+# Our own changes to a package. pnpm stops when one no longer fits, so an update cannot lose it.
+patchedDependencies:
+  # Android: the icons are letters, and were cut off when the text of the phone is large.
+  expo-symbols@58.0.5: patches/expo-symbols@58.0.5.patch
