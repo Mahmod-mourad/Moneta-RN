@@ -36,12 +36,12 @@ it('signs the person out when the bank ends the session', async () => {
   const bank = { hasEnded: false };
   const fetch: Fetch = () => (bank.hasEnded ? answer(401, {}) : answer(200, profile));
   const { ports } = createTestPorts();
-  const { auth } = createAppDependencies({ ...ports, bank: { ...ports.bank, fetch } });
+  const { auth, accounts } = createAppDependencies({ ...ports, bank: { ...ports.bank, fetch } });
   await auth.session.restore();
   expect(auth.session.getState().status).toBe('signedIn');
   bank.hasEnded = true;
-  // Any request would do. This is the only one there is today.
-  await auth.session.restore();
+  // Any request would do.
+  await expect(accounts.refresh()).rejects.toMatchObject({ failure: 'sessionExpired' });
   expect(auth.session.getState()).toEqual({ status: 'signedOut', reason: 'expired' });
 });
 

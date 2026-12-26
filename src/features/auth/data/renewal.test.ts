@@ -7,7 +7,7 @@ import { createApiClient, type SessionEvent } from '@moneta/networking';
 import { demo } from '../service/fake-ports';
 import { renewSession, signInRequest } from './auth-api';
 import { createRemoteAuthRepository } from './remote-auth-repository';
-import { createTokenStorage, type SecretStore } from './secure-storage';
+import { createProfileStorage, createTokenStorage, type SecretStore } from './secure-storage';
 
 const saved = (accessToken: string, refreshToken: string) =>
   JSON.stringify({ v: 1, accessToken, refreshToken });
@@ -46,7 +46,8 @@ function start(refresh: [number, string]) {
       });
     },
   });
-  return { map, sent, events, client, bank: createRemoteAuthRepository(client) };
+  const bank = createRemoteAuthRepository(client, createProfileStorage(secrets));
+  return { map, sent, events, client, bank };
 }
 
 it('buys a new pair with the refresh token, saves it and asks again', async () => {
