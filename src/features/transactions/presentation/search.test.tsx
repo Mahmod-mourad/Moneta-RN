@@ -148,6 +148,8 @@ it.each([READS.windows, READS.accounts])(
       await queries.resetQueries();
     });
     await look('Cafe');
+    // First the list of the feed goes, or its row is found and then taken away.
+    await isGone('a-001');
     expect(await row('a-002')).toBeOnTheScreen();
   },
 );
