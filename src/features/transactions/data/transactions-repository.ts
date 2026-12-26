@@ -26,7 +26,7 @@ export interface TransactionsSources {
 }
 
 /** One more than asked for, which says whether there are more. */
-async function list(db: Reader, { filter, search, limit }: ListRequest) {
+async function list(db: Reader, { filter, search, after, limit }: ListRequest) {
   const isFound = search?.in === 'found';
   if (isFound && !(await isAnswerTo(db, search.text))) return { rows: [], hasMoreSaved: false };
   const selection = isFound
@@ -35,15 +35,16 @@ async function list(db: Reader, { filter, search, limit }: ListRequest) {
         text: search?.text,
         since: horizonOf(windowsOf((await readFeed(db)).windows, filter.accountId)),
       });
-  const rows = await selectRows(db, isFound ? 'found' : 'transactions', selection, limit + 1);
+  const table = isFound ? 'found' : 'transactions';
+  const rows = await selectRows(db, table, selection, { after, limit: limit + 1 });
   return { rows: rows.slice(0, limit), hasMoreSaved: rows.length > limit };
 }
 
 async function find(db: Reader, id: string): Promise<Transaction | null> {
-  const byId = { where: 'id = ?', order: 'id', values: [id] };
+  const byId = { where: 'id = ?', values: [id], order: ['id'], direction: 'ASC' } as const;
   const tables: RowTable[] = ['transactions', 'found'];
   for (const table of tables) {
-    const [row] = await selectRows(db, table, byId, 1);
+    const [row] = await selectRows(db, table, byId, { after: null, limit: 1 });
     if (row) return row;
   }
   return null;

@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { withDays, withoutDays } from '../domain/day-rows';
 import { isByAmount, normalized, type TransactionFilter } from '../domain/transaction-filter';
@@ -7,7 +7,8 @@ import type { SearchOutcome } from '../service/transactions-service';
 import { useTransactions } from './transactions-context';
 import { transactionsKeys } from './transactions-keys';
 
-const FIRST_ROWS = 100;
+/** How many rows are read at once. Each part costs the same, however long the list is. */
+const PART = 200;
 
 export interface ListSource {
   readonly filter: TransactionFilter;
@@ -15,38 +16,29 @@ export interface ListSource {
   readonly search: { readonly text: string; readonly in: SearchOutcome['in'] } | null;
 }
 
-/**
- * The rows to draw, read from this phone. Twice as many are read each time the end comes near, so
- * going through all of them reads each row about twice, however long the list is.
- */
+/** The rows to draw, read from this phone in parts. */
 export function useList({ filter, search }: ListSource) {
   const service = useTransactions();
-  const key = transactionsKeys.list(filter, search);
-  const name = JSON.stringify(key);
-  const [reached, setReached] = useState({ name, limit: FIRST_ROWS });
-  // Another filter or search starts at the top again.
-  const limit = reached.name === name ? reached.limit : FIRST_ROWS;
-  const list = useQuery({
-    queryKey: [...key, limit],
-    queryFn: () => service.list({ filter, search, limit }),
+  const { data, error, hasNextPage, fetchNextPage } = useInfiniteQuery({
+    queryKey: transactionsKeys.list(filter, search),
+    queryFn: ({ pageParam: after }) => service.list({ filter, search, after, limit: PART }),
+    initialPageParam: null as string | null,
+    getNextPageParam: ({ rows, hasMoreSaved }) => (hasMoreSaved ? rows.at(-1)?.id : undefined),
     staleTime: Infinity,
-    // The list stays while more of it is read. Under another filter these rows would be wrong.
-    placeholderData: (before, query) =>
-      JSON.stringify(query?.queryKey.slice(0, -1)) === name ? before : undefined,
   });
-  const rows = list.data?.rows;
   const isInOrderOfTime = !isByAmount(normalized(filter).sort);
-  const items = useMemo(
-    () => (rows === undefined ? null : (isInOrderOfTime ? withDays : withoutDays)(rows)),
-    [rows, isInOrderOfTime],
-  );
+  const items = useMemo(() => {
+    const rows = data?.pages.flatMap((page) => page.rows);
+    return rows === undefined ? null : (isInOrderOfTime ? withDays : withoutDays)(rows);
+  }, [data, isInOrderOfTime]);
   return {
     /** `null` while they are read for the first time. */
     items,
-    error: list.error,
-    hasMoreSaved: list.data?.hasMoreSaved === true,
+    error,
+    hasMoreSaved: hasNextPage,
     showMore: () => {
-      if (!list.isPlaceholderData) setReached({ name, limit: limit * 2 });
+      // While the whole list is read again it must go to the end, or its start would stay old.
+      void fetchNextPage({ cancelRefetch: false });
     },
   };
 }

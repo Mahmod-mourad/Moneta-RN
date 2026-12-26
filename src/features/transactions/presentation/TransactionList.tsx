@@ -1,5 +1,5 @@
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
-import { type ReactElement, useCallback, useMemo } from 'react';
+import { memo, type ReactElement, useCallback, useMemo } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { formatDay } from '@/core/format-date';
@@ -24,7 +24,7 @@ export interface TransactionListProps {
 const keyOf = (item: ListItem): string => (item.type === 'day' ? item.day : item.transaction.id);
 const typeOf = (item: ListItem): string => item.type;
 
-function DayHeading({ date }: { date: Date }) {
+const DayHeading = memo(function DayHeading({ date }: { date: Date }) {
   const language = useLanguage();
   const near = useNearDays();
   return (
@@ -32,7 +32,7 @@ function DayHeading({ date }: { date: Date }) {
       {formatDay(date, new Date(), language, near)}
     </AppText>
   );
-}
+});
 
 function useRenderItem({ items, accounts, onOpen }: TransactionListProps) {
   const names = useMemo(() => new Map(accounts.map(({ id, name }) => [id, name])), [accounts]);
@@ -44,7 +44,9 @@ function useRenderItem({ items, accounts, onOpen }: TransactionListProps) {
         <DayHeading date={item.date} />
       ) : (
         <TransactionRow
-          item={item}
+          transaction={item.transaction}
+          isFirst={item.isFirst}
+          isLast={item.isLast}
           accountName={names.get(item.transaction.accountId)}
           withDay={withDay}
           onOpen={onOpen}

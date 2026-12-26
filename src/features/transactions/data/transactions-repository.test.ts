@@ -8,7 +8,12 @@ import { createTestFeed, START } from './test-bank';
 type Rig = ReturnType<typeof createTestFeed>;
 
 const feedOf = async ({ repository }: Rig) => {
-  const { rows } = await repository.list({ filter: NO_FILTER, search: null, limit: 1000 });
+  const { rows } = await repository.list({
+    filter: NO_FILTER,
+    search: null,
+    after: null,
+    limit: 1000,
+  });
   return rows.map(({ bookedAt }) => (bookedAt.getTime() - START) / 60_000);
 };
 const more = async ({ repository }: Rig) => hasMore((await repository.feed()).windows);
@@ -17,7 +22,7 @@ const loadAll = async (rig: Rig) => {
 };
 const foundIn = async ({ repository }: Rig, text: string) => {
   const search = { text, in: 'found' } as const;
-  return (await repository.list({ filter: NO_FILTER, search, limit: 100 })).rows.map(
+  return (await repository.list({ filter: NO_FILTER, search, after: null, limit: 100 })).rows.map(
     ({ id }) => id,
   );
 };
@@ -83,7 +88,9 @@ describe('the feed', () => {
     await rig.repository.refresh(['a', 'b']);
     const filter = { ...NO_FILTER, accountId: 'b' };
     const ids = async () =>
-      (await rig.repository.list({ filter, search: null, limit: 9 })).rows.map(({ id }) => id);
+      (await rig.repository.list({ filter, search: null, after: null, limit: 9 })).rows.map(
+        ({ id }) => id,
+      );
     // The feed of both ends at 80, because A may have more. B alone is known down to 30.
     expect(await feedOf(rig)).toEqual([100, 90, 80]);
     expect(await ids()).toEqual(['b-050', 'b-040', 'b-030']);

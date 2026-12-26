@@ -5,27 +5,32 @@ import { AmountLabel, AppText, GroupedRow, spacing, useTheme } from '@/design-sy
 import { formatFullDay } from '@/core/format-date';
 import { useLanguage } from '@/i18n/use-language';
 
-import type { TransactionItem } from '../domain/day-rows';
+import type { Transaction } from '../domain/transaction';
 import { useCategoryText } from './category-text';
 
 export interface TransactionRowProps {
-  item: TransactionItem;
+  transaction: Transaction;
+  isFirst: boolean;
+  isLast: boolean;
   accountName: string | undefined;
   /** For a list that has no days above its rows. */
   withDay: boolean;
   onOpen: (id: string) => void;
 }
 
-/** Who got the money and how much. The rest is on the screen behind it. */
+/**
+ * Who got the money and how much. The rest is on the screen behind it. When the list grows, a row
+ * that stays the same is not drawn again.
+ */
 export const TransactionRow = memo(function TransactionRow(props: TransactionRowProps) {
-  const { item, accountName, withDay, onOpen } = props;
-  const { id, bookedAt, merchant, description, amount } = item.transaction;
+  const { transaction, isFirst, isLast, accountName, withDay, onOpen } = props;
+  const { id, bookedAt, merchant, description, amount } = transaction;
   const { colors } = useTheme();
   const language = useLanguage();
-  const category = useCategoryText()(item.transaction.category);
+  const category = useCategoryText()(transaction.category);
   const day = withDay ? formatFullDay(bookedAt, language) : undefined;
   return (
-    <GroupedRow isFirst={item.isFirst} isLast={item.isLast}>
+    <GroupedRow isFirst={isFirst} isLast={isLast}>
       <Pressable
         testID={`transaction-${id}`}
         accessibilityRole="button"

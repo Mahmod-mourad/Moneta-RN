@@ -30,6 +30,7 @@ async function shown(change: Partial<TransactionFilter>, text?: string) {
   const { rows } = await repository.list({
     filter: { ...NO_FILTER, ...change },
     search,
+    after: null,
     limit: 10,
   });
   return rows.map(({ bookedAt }) => NAMES.get((bookedAt.getTime() - START) / 60_000));
@@ -58,16 +59,45 @@ it.each([
   expect(await shown({}, text)).toEqual(expected);
 });
 
-it('says whether there are more rows than the limit', async () => {
-  const { bank, repository } = createTestFeed();
-  bank.set('a', [3, 2, 1]);
-  await repository.refresh(['a']);
-  const list = (limit: number) => repository.list({ filter: NO_FILTER, search: null, limit });
-  expect(await list(2)).toMatchObject({
-    hasMoreSaved: true,
-    rows: [{ id: 'a-003' }, { id: 'a-002' }],
+describe('a part of the list', () => {
+  // Rows of the same minute in two accounts, and rows of the same size in one.
+  const EQUALS: Record<string, readonly TestRow[]> = {
+    a: [
+      { at: 5, amount: '-5.00' },
+      { at: 4, amount: '5.00' },
+      { at: 3, amount: '-9.00' },
+      { at: 1, amount: '-5.00' },
+    ],
+    b: [{ at: 5 }, { at: 3 }, { at: 2 }],
+  };
+
+  it.each<[string, Partial<TransactionFilter>, string[]]>([
+    ['newest', {}, ['b-005', 'a-005', 'a-004', 'b-003', 'a-003', 'b-002', 'a-001']],
+    ['oldest', {}, ['a-001', 'b-002', 'a-003', 'b-003', 'a-004', 'a-005', 'b-005']],
+    ['largest', { accountId: 'a' }, ['a-003', 'a-005', 'a-004', 'a-001']],
+    ['smallest', { accountId: 'a' }, ['a-005', 'a-004', 'a-001', 'a-003']],
+  ])('goes on after the last row, %s first', async (sort, change, expected) => {
+    const { bank, repository } = createTestFeed({ pageSize: 10 });
+    bank.rows = EQUALS;
+    await repository.refresh(['a', 'b']);
+    const filter = { ...NO_FILTER, ...change, sort } as TransactionFilter;
+    let after: string | null = null;
+    for (const [index, id] of expected.entries()) {
+      const part = await repository.list({ filter, search: null, after, limit: 1 });
+      expect(part.rows).toMatchObject([{ id }]);
+      expect(part.hasMoreSaved).toBe(index < expected.length - 1);
+      after = id;
+    }
   });
-  expect((await list(3)).hasMoreSaved).toBe(false);
+
+  it('is taken from what the bank found, when that is on screen', async () => {
+    const { bank, repository } = createTestFeed();
+    bank.set('a', [3, 2, 1]);
+    await repository.search('Shop', ['a']);
+    const search = { text: 'Shop', in: 'found' } as const;
+    const { rows } = await repository.list({ filter: NO_FILTER, search, after: 'a-003', limit: 9 });
+    expect(rows.map(({ id }) => id)).toEqual(['a-002', 'a-001']);
+  });
 });
 
 it('reads the feed and one account through an index, without sorting', async () => {
@@ -83,4 +113,7 @@ it('reads the feed and one account through an index, without sorting', async () 
   expect(await plan('booked_at >= 5')).toMatch(/transactions_newest/);
   expect(await plan("account_id = 'a' AND booked_at >= 5")).toMatch(/transactions_of_account/);
   expect(await plan("account_id = 'a'")).not.toMatch(/TEMP B-TREE/);
+  // The next part starts at its first row, and does not count its way down to it.
+  const next = "(booked_at, id) < (SELECT booked_at, id FROM transactions WHERE id = 'a-1')";
+  expect(await plan(next)).toMatch(/transactions_newest \(booked_at<\?\)/);
 });

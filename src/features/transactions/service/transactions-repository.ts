@@ -6,12 +6,14 @@ export interface ListRequest {
   readonly filter: TransactionFilter;
   /** `null` for the feed. */
   readonly search: { readonly text: string; readonly in: 'found' | 'saved' } | null;
+  /** The id of the last row of the part before this one. `null` for the first part. */
+  readonly after: string | null;
   readonly limit: number;
 }
 
 export interface SavedList {
   readonly rows: readonly Transaction[];
-  /** More rows on this phone than the limit. */
+  /** More rows on this phone behind these. */
   readonly hasMoreSaved: boolean;
 }
 

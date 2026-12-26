@@ -10,18 +10,21 @@ import {
 
 export interface Selection {
   readonly where: string;
-  readonly order: string;
   readonly values: readonly SqlValue[];
+  /** What the order compares. The second counts only where the first is the same, and so on. */
+  readonly order: readonly string[];
+  readonly direction: 'ASC' | 'DESC';
 }
 
 type Condition = readonly [sql: string, ...values: SqlValue[]];
 
 // The time and the id settle rows of the same size, so the order is always the same.
-const ORDER: Record<TransactionSort, string> = {
-  newest: 'booked_at DESC, id DESC',
-  oldest: 'booked_at ASC, id ASC',
-  largest: 'ABS(amount_minor) DESC, booked_at DESC, id DESC',
-  smallest: 'ABS(amount_minor) ASC, booked_at DESC, id DESC',
+const ORDER: Record<TransactionSort, readonly string[]> = {
+  newest: ['booked_at', 'id'],
+  oldest: ['booked_at', 'id'],
+  largest: ['ABS(amount_minor)', 'booked_at', 'id'],
+  // The minus turns only the sizes around. Of the same size the newest still comes first.
+  smallest: ['-ABS(amount_minor)', 'booked_at', 'id'],
 };
 
 function conditionsOf(filter: TransactionFilter): Condition[] {
@@ -61,7 +64,8 @@ export function selectionOf(
   if (since) conditions.push(['booked_at >= ?', since.getTime()]);
   return {
     where: conditions.map(([sql]) => sql).join(' AND ') || 'TRUE',
-    order: ORDER[rules.sort],
     values: conditions.flatMap(([, ...values]) => values),
+    order: ORDER[rules.sort],
+    direction: rules.sort === 'oldest' ? 'ASC' : 'DESC',
   };
 }

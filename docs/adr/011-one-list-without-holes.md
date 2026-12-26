@@ -16,6 +16,7 @@ Putting the pages together is not enough. If the main account is loaded back to 
 - **The newest page either touches the saved rows or replaces them.** When more than one page of new rows came since the last time, the old ones would hide a gap, so the account starts again.
 - **A page that arrives after the list was started again is thrown away.** It fits the old window, not the new one.
 - **Filters and sorting are SQL on the phone.** When the answer could be wrong without older rows, the app loads them first and shows that it is doing so. A filter on one account loads that account only. Amounts are compared only inside one account, because currencies differ.
+- **The screen reads the list in parts of 200 rows.** Each part goes on after the last row of the one before, not after a count, so rows that arrive at the top meanwhile do not shift it. A part costs the same at row 10,000 as at the top. After every change all parts are read again.
 - **A search waits 300 ms, asks the bank, and keeps its answer in a table of its own.** Among the saved rows it would look like the list and hide holes. A newer text cancels the older request, and an answer is shown only for the text that it belongs to.
 - **Without the bank a search looks through the saved rows** and says so.
 - **A row that cannot be shown exactly is skipped, and the screen says that rows are missing.** It still counts for the window. An amount is never guessed.
@@ -24,6 +25,7 @@ Putting the pages together is not enough. If the main account is loaded back to 
 
 - **One list for each account, no list of everything.** No horizon needed. Rejected: "what did I spend last" is the question the screen is for.
 - **Show everything that is saved and mark the gaps.** Rejected: a person cannot do anything with a gap, and sums and sorting would still be wrong.
+- **Read the first rows again, twice as many each time.** Built first. Simple, and always one picture of the data, but at the end of a long list one read turned thousands of rows into objects while the person was scrolling.
 - **Filters on the server.** Right for a real bank. This one has no such parameter, and they would not work without a connection.
 
 ## Consequences
