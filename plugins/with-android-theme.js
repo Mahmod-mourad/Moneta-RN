@@ -49,6 +49,8 @@ const STYLES = [
 ];
 
 const APP_ITEMS = [
+  // The dark blue of the template stays the same at night, and coloured the buttons of the calendar.
+  { $: { name: 'colorPrimary' }, _: '@color/accent' },
   { $: { name: 'colorAccent' }, _: '@color/accent' },
   { $: { name: 'alertDialogTheme' }, _: '@style/AppDialog' },
   { $: { name: 'toolbarStyle' }, _: '@style/AppToolbar' },

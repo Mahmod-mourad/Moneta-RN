@@ -39,6 +39,15 @@ it('makes the buttons of a header as high as the header, so that they line up wi
   expect(toolbar?.item).toEqual([{ $: { name: 'maxButtonHeight' }, _: '?attr/actionBarSize' }]);
 });
 
+it('leaves nothing of the dark blue of the template, which nobody can read at night', async () => {
+  const template = { $: { name: 'colorPrimary' }, _: '@color/colorPrimary' };
+  const [app] = await run([{ ...appTheme(), item: [template] }]);
+  expect(app?.item).not.toContainEqual(template);
+  for (const name of ['colorPrimary', 'colorAccent']) {
+    expect(app?.item).toContainEqual({ $: { name }, _: '@color/accent' });
+  }
+});
+
 it('stops the build when a new version of expo has no such theme any more', async () => {
   await expect(run([{ $: { name: 'Other' }, item: [] }])).rejects.toThrow('AppTheme');
 });
