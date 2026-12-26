@@ -49,7 +49,7 @@ class MonetaDeviceModule : Module() {
     }.runOnQueue(Queues.MAIN)
 
     OnActivityEntersBackground {
-      appContext.currentActivity?.let { cover.left(it) }
+      appContext.currentActivity?.let { cover.left(it, hasDarkButtons?.not()) }
     }
 
     OnActivityEntersForeground {
