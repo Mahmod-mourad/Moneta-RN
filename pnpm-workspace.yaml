@@ -1,6 +1,17 @@
 packages:
   - 'packages/*'
 
+# A bad release is usually found and removed within days, so none is taken before it is three
+# days old. In minutes.
+minimumReleaseAge: 4320
+# An install script that nobody decided about fails the install. The one we have builds a file
+# watcher from source, and the package brings a ready binary.
+strictDepBuilds: true
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+# Only what we name ourselves may come from git or from an address, nothing below it.
+blockExoticSubdeps: true
+
 # Fixed versions for packages that only our tools pull in (Jest, Expo fingerprint, jsdom).
 # Each line names the vulnerable range, so it stops applying once the tools update themselves.
 # Remove a line when `pnpm why` no longer needs it. Checked in module 5.

@@ -119,7 +119,7 @@ importers:
         version: 4.6.7
     devDependencies:
       '@eslint/js':
-        specifier: ^9.39.5
+        specifier: 9.39.5
         version: 9.39.5
       '@react-native/jest-preset':
         specifier: 0.88.2
@@ -140,7 +140,7 @@ importers:
         specifier: 18.9.1
         version: 18.9.1
       eslint:
-        specifier: ^9.39.5
+        specifier: 9.39.5
         version: 9.39.5
       eslint-plugin-react:
         specifier: 7.37.5
@@ -158,7 +158,7 @@ importers:
         specifier: 17.15.1
         version: 17.15.1
       jest:
-        specifier: ^30.5.2
+        specifier: 30.5.2
         version: 30.5.2(@types/node@26.6.12)
       jest-expo:
         specifier: 58.0.18
@@ -167,7 +167,7 @@ importers:
         specifier: 3.10.3
         version: 3.10.3
       test-renderer:
-        specifier: ^1.3.4
+        specifier: 1.3.4
         version: 1.3.4(@types/react@19.3.4)(react@19.3.0)
       typescript:
         specifier: ~6.0.3
@@ -1864,8 +1864,8 @@ packages:
     engines: {node: '>=18.18'}
     hasBin: true
 
-  ajv@6.15.1:
-    resolution: {integrity: sha512-mKs4JNcB+u0Oc33E0AWfBgLCy4SCWKhJHBgpwxem9SwAR4x7AOPWdz/3qhAOQdyNMDMgyE6TttQD7uacwzYj3w==}
+  ajv@6.15.0:
+    resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
   anser@1.4.10:
     resolution: {integrity: sha512-hCv9AqTQ8ycjpSd3upOJd7vFwW1JaoYQ7tpham03GJ1ca8/65rqn0RpaWpItOAd6ylW9wAw6luXYPJIyPFVOww==}
@@ -5562,7 +5562,7 @@ snapshots:
 
   '@eslint/eslintrc@3.3.7':
     dependencies:
-      ajv: 6.15.1
+      ajv: 6.15.0
       debug: 4.4.3
       espree: 10.4.0
       globals: 14.0.0
@@ -6990,7 +6990,7 @@ snapshots:
 
   agent-cli-detector@0.1.8: {}
 
-  ajv@6.15.1:
+  ajv@6.15.0:
     dependencies:
       fast-deep-equal: 3.1.3
       fast-json-stable-stringify: 2.1.0
@@ -7793,7 +7793,7 @@ snapshots:
       '@humanwhocodes/module-importer': 1.0.1
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.11
-      ajv: 6.15.1
+      ajv: 6.15.0
       chalk: 4.1.2
       cross-spawn: 7.1.2
       debug: 4.4.3

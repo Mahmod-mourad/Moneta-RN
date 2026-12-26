@@ -5,14 +5,22 @@ Checked on 2026-12-25 on one Mac (Apple silicon, 16 GB).
 | Tool                | Version                                                            | Where it comes from                                              |
 | ------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | Node                | 26.13 (this project accepts 24.3 or newer 24, and 26 or newer)     | `.nvmrc`, `engines`                                              |
-| pnpm                | 10.32.1                                                            | `packageManager`                                                 |
+| pnpm                | 10.34.10                                                           | `packageManager`                                                 |
 | Expo SDK            | 58.1.5                                                             | lock file                                                        |
 | React Native, React | 0.88.2, 19.3.0                                                     | the versions SDK 58 is made for                                  |
 | TypeScript          | 6.0.3                                                              | typescript-eslint 8 does not accept 6.1 or newer                 |
+| ESLint              | 9.39.5, which is out of support                                    | eslint-plugin-react and -react-native do not accept 10 yet       |
 | Xcode               | 27.3 (SDK 58 needs 26.4 or newer)                                  | installed                                                        |
 | Java                | 17 (Zulu)                                                          | installed, also used by Maestro                                  |
 | Android build       | compileSdk 37, targetSdk 36, build tools 37.0.0, NDK 27.1.12297006 | React Native's version catalog. Gradle downloads what is missing |
 | Maestro             | 2.14.0                                                             | `brew install mobile-dev-inc/tap/maestro`                        |
+
+A package is taken only when it is three days old (`pnpm-workspace.yaml`). The command `pnpm doctor`
+belongs to pnpm itself, so Expo's check is `pnpm expo:doctor`.
+
+react-native-gesture-handler, react-native-reanimated and react-native-worklets are not imported by
+any file. Expo Router's drawer asks for them, and naming them holds them at the versions SDK 58 is
+made for. Their native code is in the app: about 3.5 MB of the arm64 Android build.
 
 The app is built for iOS 16.4 or newer and Android 7 (API 24) or newer. It was run only on the devices below.
 
