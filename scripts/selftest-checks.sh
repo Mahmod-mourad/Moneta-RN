@@ -50,6 +50,10 @@ echo "import { useLanguage } from '@/i18n/use-language'; export const l = useLan
 echo "export const fake = 1;" >"$A/service/fake-store.ts"
 echo "import { fake } from './fake-store'; export const f = fake;" >"$A/service/uses-fake.ts"
 echo "import { I18nManager } from 'react-native'; export const rtl = I18nManager;" >"$A/presentation/platform.ts"
+# Known only after `pnpm typecheck` wrote the types of the routes: a fresh checkout has none.
+echo "import { router } from 'expo-router'; router.navigate('/no-such-screen');" >"$OUT/route.ts"
+# Jest has to find a test wherever the code is.
+for d in "$A/presentation" "$NET" "$NATIVE"; do echo "it.todo('runs');" >"$d/found.test.ts"; done
 # One file for each part of a path, so that a part that is cut out leaves its file silent.
 echo "export const client = 1;" >"$NET/client.ts"
 echo "import { client } from '../../../../packages/networking/probe/client'; export const c = client;" >"$A/presentation/net.ts"
@@ -155,6 +159,8 @@ pnpm exec depcruise --config .dependency-cruiser.cjs "${dirs[@]}" >"$log.arch" 2
 pnpm exec eslint --format json "$A" "$DS" 2>"$log.lint-errors" | node -e "$one_line_each" >"$log.lint" 2>&1 &
 CHANGED_FILES="$A/data/Big.swift $A/data/Big.kt" bash scripts/check-size.sh >"$log.size" 2>&1 &
 node scripts/check-locales.mjs "$OUT/locales" "$OUT/words" >"$log.words" 2>&1 &
+pnpm -s typecheck >"$log.types" 2>&1 &
+pnpm exec jest --listTests >"$log.tests" 2>&1 &
 wait
 cat "$log".* >"$log"
 
@@ -189,7 +195,9 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   "design-system-knows-only-core: $DS/native.ts" "design-system-knows-only-core: $DS/net.ts" \
   "networking-stands-alone: $NET/hook.ts" "networking-stands-alone: $NET/n.ts" \
   "no-test-helpers-in-the-app: $A/service/uses-test.ts" \
-  "no-test-helpers-in-the-app: $A/service/uses-fake.ts"; do
+  "no-test-helpers-in-the-app: $A/service/uses-fake.ts" \
+  "Argument of type '\"/no-such-screen\"'" "$A/presentation/found.test.ts" "$NET/found.test.ts" \
+  "$NATIVE/found.test.ts" "/app.config.test.ts" "/plugins/with-https-only.test.ts"; do
   expect "$rule"
 done
 for line in 1 2 3 8 9 10 11 12; do expect_at money.ts "$line" "Money is never a number"; done

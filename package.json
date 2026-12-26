@@ -12,7 +12,7 @@
     "start": "expo start --dev-client",
     "ios": "expo run:ios",
     "android": "ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" expo run:android",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "expo customize tsconfig.json && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format:check": "prettier --check .",
     "arch": "depcruise --config .dependency-cruiser.cjs src modules packages",
