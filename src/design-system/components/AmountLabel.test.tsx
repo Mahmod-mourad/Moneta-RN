@@ -36,3 +36,21 @@ it('draws the currency smaller than the number', async () => {
   expect(screen.getByText('€')).toHaveStyle({ fontSize: typography.amountCurrency.fontSize });
   expect(typography.amountCurrency.fontSize).toBeLessThan(typography.amount.fontSize);
 });
+
+it.each([
+  ['movement', 500n, '+€5.00', { tone: 'success', size: 'total' }],
+  ['movementInList', 500n, '+€5.00', { tone: 'success', size: 'rowAmount' }],
+  ['movementInList', -500n, '-€5.00', { tone: 'textPrimary', size: 'rowAmount' }],
+  ['movementInList', 0n, '€0.00', { tone: 'textPrimary', size: 'rowAmount' }],
+  ['total', -500n, '-€5.00', { tone: 'danger', size: 'total' }],
+] as const)(
+  'marks what came in, not what went out: %s %s',
+  async (kind, minor, text, { tone, size }) => {
+    phone.current = 'light';
+    await render(<AmountLabel kind={kind} money={Money.of(minor, 'EUR')} language="en" />);
+    expect(screen.getByText(text)).toHaveStyle({
+      color: themeColors('ios', 'light')[tone],
+      fontSize: typography[size].fontSize,
+    });
+  },
+);

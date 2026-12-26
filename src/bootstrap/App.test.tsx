@@ -6,7 +6,8 @@ import { Text, TextInput } from 'react-native';
 import { setSwitchDirection } from '@modules/moneta-device';
 
 import { App } from './App';
-import { createAppDependencies } from './create-app-dependencies';
+import { type AppDependencies, createAppDependencies } from './create-app-dependencies';
+import { createTestSecrets, SAVED_PERSON } from './test-person';
 import { createTestPorts } from './test-ports';
 
 function Home() {
@@ -15,8 +16,7 @@ function Home() {
 }
 const Empty = () => null;
 
-async function start(options?: Parameters<typeof createTestPorts>[0] & { url?: string }) {
-  const dependencies = createAppDependencies(createTestPorts(options).ports);
+async function open(dependencies: AppDependencies, url?: string) {
   await renderRouter(
     {
       _layout: () => <App dependencies={dependencies} />,
@@ -25,8 +25,13 @@ async function start(options?: Parameters<typeof createTestPorts>[0] & { url?: s
       'transfer/index': Empty,
       'settings/index': Empty,
     },
-    options?.url === undefined ? {} : { initialUrl: options.url },
+    url === undefined ? {} : { initialUrl: url },
   );
+}
+
+async function start(options?: Parameters<typeof createTestPorts>[0] & { url?: string }) {
+  const dependencies = createAppDependencies(createTestPorts(options).ports);
+  await open(dependencies, options?.url);
   return dependencies;
 }
 
@@ -86,5 +91,22 @@ describe('a person', () => {
     expect(screen.queryByTestId('draft')).toBeNull();
     expect(screen.getByText('Your session ended. Sign in again to continue.')).toBeOnTheScreen();
     expect(queries.getQueryData(['accounts'])).toBeUndefined();
+  });
+
+  it('gets in without a connection when this phone knows them, and the lock still asks', async () => {
+    const { ports } = createTestPorts();
+    const authenticate = jest.fn(() => Promise.resolve({ success: false, error: 'user_cancel' }));
+    const offline = {
+      ...ports,
+      secrets: createTestSecrets({ ...SAVED_PERSON, 'app-lock': 'on' }),
+      owner: { ...ports.owner, authenticate: authenticate as never },
+      bank: { ...ports.bank, fetch: () => Promise.reject(new TypeError('Network request failed')) },
+    };
+    await open(createAppDependencies(offline));
+    expect(await screen.findByTestId('screen-lock')).toBeOnTheScreen();
+    expect(screen.queryByTestId('draft')).toBeNull();
+    authenticate.mockResolvedValue({ success: true } as never);
+    await fireEvent.press(screen.getByTestId('unlock'));
+    expect(await screen.findByTestId('draft')).toBeOnTheScreen();
   });
 });

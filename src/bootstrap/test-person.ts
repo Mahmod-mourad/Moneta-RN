@@ -29,6 +29,17 @@ export const SAVED_SESSION = {
   'session.tokens': JSON.stringify({ v: 1, accessToken: 'access', refreshToken: 'refresh' }),
 };
 
+/** What the phone remembers after somebody signed in once. */
+export const SAVED_PERSON = {
+  ...SAVED_SESSION,
+  'session.profile': JSON.stringify({
+    v: 1,
+    id: 'u1',
+    email: 'demo@moneta.test',
+    displayName: 'Demo',
+  }),
+};
+
 export function createTestSecrets(values: Record<string, string>): AppPorts['secrets'] {
   const map = new Map(Object.entries(values));
   return {
