@@ -1,79 +1,85 @@
 import { useTranslation } from 'react-i18next';
 
-import type { AppFailure } from '@/core/app-error';
 import { EmptyView, ErrorView, LoadingView } from '@/design-system';
-import { FAILURE_TEXT } from '@/i18n/failure-text';
+import { useFailureWords } from '@/i18n/use-failure-words';
 
-import { activeRules } from '../domain/transaction-filter';
+import { ListNotices } from './ListNotices';
 import type { TransactionsViewModel } from './use-transactions-view-model';
 
-interface FailedProps {
-  title: string;
-  failure: AppFailure;
-  onRetry: () => void;
+interface NoRowsProps {
+  model: TransactionsViewModel;
 }
 
-function Failed({ title, failure, onRetry }: FailedProps) {
+function Failed({ model, title }: NoRowsProps & { title?: string }) {
+  const words = useFailureWords();
+  const { failure, again } = model.source;
+  // Without a known reason the answer of the bank is gone from this phone, and asking helps too.
+  const { title: heading, ...rest } = words.instead(failure ?? 'unknown', title);
+  return <ErrorView title={heading} {...rest} onRetry={() => void again()} />;
+}
+
+/** Nothing to list, with everything that could be the reason. */
+function Empty({ model, title, message }: NoRowsProps & { title: string; message: string }) {
   const { t } = useTranslation();
+  const clear = { title: t('transactions.filter.clear'), onPress: model.clearFilter };
   return (
-    <ErrorView
+    <EmptyView
       title={title}
-      message={t(FAILURE_TEXT[failure])}
-      retryLabel={t('failure.retry')}
-      onRetry={onRetry}
+      message={message}
+      notices={<ListNotices model={model} />}
+      refresh={model.pull}
+      {...(model.isFiltered && { action: clear })}
     />
   );
 }
 
-function NoResults({ model }: { model: TransactionsViewModel }) {
+function NothingFound({ model }: NoRowsProps) {
   const { t } = useTranslation();
-  const { search } = model;
-  if (search.failure !== null) {
-    const title = t('transactions.search.failed');
-    return <Failed title={title} failure={search.failure} onRetry={search.retry} />;
-  }
-  if (search.isBusy || search.shown === null) {
-    return <LoadingView message={t('transactions.search.busy')} />;
-  }
+  const text = model.search.shown?.text ?? '';
   return (
-    <EmptyView
+    <Empty
+      model={model}
       title={t('transactions.search.noneTitle')}
-      message={t('transactions.search.noneMessage', { text: search.shown.text })}
+      message={t(
+        model.isFiltered ? 'transactions.search.noneWithFilter' : 'transactions.search.noneMessage',
+        { text },
+      )}
     />
   );
 }
 
-function NoFeed({ model }: { model: TransactionsViewModel }) {
+/** In place of the list. */
+export function NoRows({ model }: NoRowsProps) {
   const { t } = useTranslation();
-  const { feed, failure, list } = model;
-  const wasNeverLoaded = feed.status?.updatedAt === null;
-  if (wasNeverLoaded && failure !== null && !feed.isRefreshing) {
-    const retry = () => void feed.refresh();
-    return <Failed title={t('failure.title')} failure={failure} onRetry={retry} />;
+  switch (model.state) {
+    case 'loading':
+      return <LoadingView message={t('transactions.loading')} />;
+    case 'searching':
+      return <LoadingView message={t('transactions.search.busy')} />;
+    case 'failed':
+      return <Failed model={model} />;
+    case 'searchFailed':
+      return <Failed model={model} title={t('transactions.search.failed')} />;
+    case 'nothingFound':
+      return <NothingFound model={model} />;
+    case 'noMatch':
+      return (
+        <Empty
+          model={model}
+          title={t('transactions.filter.noneTitle')}
+          message={t('transactions.filter.noneMessage')}
+        />
+      );
+    case 'noTransactions':
+      return (
+        <Empty
+          model={model}
+          title={t('transactions.emptyTitle')}
+          message={t('transactions.emptyMessage')}
+        />
+      );
+    case 'reading':
+    case 'rows':
+      return null;
   }
-  if (list.items === null || wasNeverLoaded) {
-    return <LoadingView message={t('transactions.loading')} />;
-  }
-  return (
-    <EmptyView title={t('transactions.emptyTitle')} message={t('transactions.emptyMessage')} />
-  );
-}
-
-function NoMatch({ onClear }: { onClear: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <EmptyView
-      title={t('transactions.filter.noneTitle')}
-      message={t('transactions.filter.noneMessage')}
-      action={{ title: t('transactions.filter.clear'), onPress: onClear }}
-    />
-  );
-}
-
-/** In place of the list: loading, failed, nothing found, or nothing at all. */
-export function NoRows({ model }: { model: TransactionsViewModel }) {
-  if (model.search.isActive) return <NoResults model={model} />;
-  const isLoaded = model.list.items !== null && model.feed.status?.updatedAt !== null;
-  if (isLoaded && activeRules(model.filter) > 0) return <NoMatch onClear={model.clearFilter} />;
-  return <NoFeed model={model} />;
 }

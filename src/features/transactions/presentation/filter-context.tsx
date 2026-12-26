@@ -12,7 +12,7 @@ const FilterContext = createContext<FilterState | null>(null);
 
 /**
  * The filter that the list and the filter screen share. It lives as long as the tab, so it is
- * gone when the person logs out.
+ * gone when the person logs out, and after each lock.
  */
 export function FilterProvider({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState(NO_FILTER);

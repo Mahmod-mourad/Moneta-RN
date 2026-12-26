@@ -10,16 +10,21 @@ export const START = Date.UTC(2026, 0, 1);
 const MINUTE = 60_000;
 
 export interface TestRow {
-  /** Minutes after `START`. Also makes the id: "a-100". */
+  /** Minutes after `START`. */
   readonly at: number;
+  /** For rows of the same moment. Without it the time makes the id: "a-100". */
+  readonly id?: string;
   readonly amount?: string;
   readonly currency?: string;
   readonly category?: string;
   readonly merchant?: string;
 }
 
+const idOf = (accountId: string, { at, id }: TestRow) =>
+  id ?? `${accountId}-${String(at).padStart(3, '0')}`;
+
 const body = (accountId: string, row: TestRow) => ({
-  id: `${accountId}-${String(row.at).padStart(3, '0')}`,
+  id: idOf(accountId, row),
   bookedAt: new Date(START + row.at * MINUTE).toISOString(),
   description: 'Card payment',
   merchant: row.merchant ?? 'Shop',
@@ -27,6 +32,15 @@ const body = (accountId: string, row: TestRow) => ({
   amount: row.amount ?? '-1.00',
   currency: row.currency ?? 'EUR',
 });
+
+/** The rows behind the last one of a page, which the cursor names by its time and its id. */
+function olderThan(accountId: string, rows: readonly TestRow[], cursor?: string) {
+  if (cursor === undefined) return rows;
+  const [at, id] = cursor.split(' ');
+  const last = rows.findIndex((row) => idOf(accountId, row) === id);
+  // The bank may have taken that row back meanwhile.
+  return last < 0 ? rows.filter((row) => row.at < Number(at)) : rows.slice(last + 1);
+}
 
 type Query = Partial<Record<'account' | 'limit' | 'cursor' | 'q', string | undefined>>;
 
@@ -74,12 +88,12 @@ class TestBank {
     const matching = (this.rows[accountId] ?? []).filter(
       ({ merchant = 'Shop' }) => query.q === undefined || merchant.includes(query.q),
     );
-    const older = matching.filter(({ at }) => at < Number(query.cursor ?? Infinity));
+    const older = olderThan(accountId, matching, query.cursor);
     const items = older.slice(0, this.pageSize);
     const last = older.length > items.length ? items.at(-1) : undefined;
     return {
       items: items.map((row) => body(accountId, row)),
-      nextCursor: this.stuckAt ?? (last ? String(last.at) : null),
+      nextCursor: this.stuckAt ?? (last ? `${String(last.at)} ${idOf(accountId, last)}` : null),
     };
   }
 }

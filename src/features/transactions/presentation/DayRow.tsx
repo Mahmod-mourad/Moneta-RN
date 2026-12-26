@@ -61,7 +61,8 @@ function DayButton(props: DayRowProps) {
   }
   const title =
     day === null ? t('transactions.filter.anyDay') : formatFullDay(startOfDay(day), language);
-  return <Button kind="secondary" title={title} onPress={start} />;
+  const spokenAs = t('transactions.filter.dayChosen', { end: label, day: title });
+  return <Button kind="secondary" title={title} spokenAs={spokenAs} onPress={start} />;
 }
 
 /** One end of a range of days. */

@@ -1,8 +1,9 @@
 /** What the composition root connects, seen from the outside. */
 import type { ApiClientOptions } from '@moneta/networking';
 
+import { createQueryClient } from '@/api/create-query-client';
+
 import { createAppDependencies } from './create-app-dependencies';
-import { createQueryClient } from './create-query-client';
 import { testOwner } from './test-person';
 import { createTestPorts } from './test-ports';
 
@@ -56,7 +57,7 @@ it('removes the saved data at log out', async () => {
   await auth.session.logOut();
   await settle();
   expect(ports.personFile.exists()).toBe(false);
-  await expect(accounts.list()).rejects.toThrow('closed');
+  await expect(accounts.overview()).rejects.toThrow('closed');
 });
 
 it('removes it at the next start when the app was killed in the middle of a log out', async () => {

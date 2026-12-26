@@ -41,7 +41,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
       account_id TEXT PRIMARY KEY,
       next_cursor TEXT,
       oldest_booked_at INTEGER,
-      has_skipped INTEGER NOT NULL,
+      oldest_skipped_at INTEGER,
       refreshed_at INTEGER NOT NULL
     ) STRICT`,
     // What the bank found for one search. Among the saved rows they would look like the feed.
@@ -57,8 +57,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
     ) STRICT`,
     `CREATE TABLE search_answer (
       only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
-      text TEXT NOT NULL,
-      is_cut INTEGER NOT NULL
+      text TEXT NOT NULL
     ) STRICT`,
   ],
 ];

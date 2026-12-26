@@ -35,7 +35,7 @@ afterEach(() => {
 
 it('opens the dialog of Android inside the other end of the range, and takes its day', async () => {
   const onChange = await start('android', { latest: '2026-03-09' });
-  await fireEvent.press(screen.getByRole('button', { name: 'Any day' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'From: Any day' }));
   const options = jest.mocked(DateTimePickerAndroid.open).mock.lastCall?.[0];
   expect(options).toMatchObject({
     value: startOfDay('2026-03-09'),
@@ -48,7 +48,7 @@ it('opens the dialog of Android inside the other end of the range, and takes its
 
 it('starts with a day on iOS, and then the calendar of iOS changes it', async () => {
   const onChange = await start('ios', { earliest: '2026-03-09' });
-  await fireEvent.press(screen.getByRole('button', { name: 'Any day' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'From: Any day' }));
   expect(onChange).toHaveBeenCalledWith('2026-03-09');
   expect(DateTimePicker).not.toHaveBeenCalled();
 
@@ -65,6 +65,8 @@ it('starts with a day on iOS, and then the calendar of iOS changes it', async ()
 
 it('can be left out again', async () => {
   const onChange = await start('android', { day: '2026-03-10' });
+  // Two of these stand under each other, so the name says which end of the range it is.
+  expect(screen.getByRole('button', { name: /^From: .*March 10, 2026$/ })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: /remove/i }));
   expect(onChange).toHaveBeenCalledWith(null);
 });

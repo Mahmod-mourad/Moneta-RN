@@ -1,5 +1,5 @@
 /** Turns a filter into the parts of a statement. Values never become part of the text. */
-import type { SqlValue } from '@/database';
+import { places, type SqlValue } from '@/database';
 
 import { startOfDay } from '../domain/local-day';
 import {
@@ -34,7 +34,7 @@ function conditionsOf(filter: TransactionFilter): Condition[] {
   if (from !== null) conditions.push(['booked_at >= ?', startOfDay(from).getTime()]);
   if (through !== null) conditions.push(['booked_at < ?', startOfDay(through, 1).getTime()]);
   if (categories.length > 0) {
-    conditions.push([`category IN (${categories.map(() => '?').join(', ')})`, ...categories]);
+    conditions.push([`category IN (${places(categories)})`, ...categories]);
   }
   if (minimum !== null) conditions.push(sizeCondition('>=', minimum));
   if (maximum !== null) conditions.push(sizeCondition('<=', maximum));
@@ -56,12 +56,12 @@ function textCondition(text: string): Condition {
 
 export function selectionOf(
   filter: TransactionFilter,
-  { text, since }: { text?: string | undefined; since?: Date | null } = {},
+  { text, newerThan }: { text?: string | undefined; newerThan?: Date | null } = {},
 ): Selection {
   const rules = normalized(filter);
   const conditions = conditionsOf(rules);
   if (text !== undefined) conditions.push(textCondition(text));
-  if (since) conditions.push(['booked_at >= ?', since.getTime()]);
+  if (newerThan) conditions.push(['booked_at > ?', newerThan.getTime()]);
   return {
     where: conditions.map(([sql]) => sql).join(' AND ') || 'TRUE',
     values: conditions.flatMap(([, ...values]) => values),

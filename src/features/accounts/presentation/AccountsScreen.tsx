@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { AppFailure } from '@/core/app-error';
 import {
   AmountLabel,
   AppText,
@@ -14,13 +13,13 @@ import {
   spacing,
   ValueRow,
 } from '@/design-system';
-import { FAILURE_TEXT } from '@/i18n/failure-text';
+import { useFailureWords } from '@/i18n/use-failure-words';
 import { useLanguage } from '@/i18n/use-language';
 import { useWhen } from '@/i18n/use-when';
 
 import type { Account, AccountKind } from '../domain/account';
 import type { AccountsOverview } from '../service/accounts-service';
-import { useOverview } from './use-overview';
+import { type OverviewModel, useOverview } from './use-overview';
 
 const KIND_TEXT = {
   current: 'home.kind.current',
@@ -56,14 +55,34 @@ function AccountRow({ account }: { account: Account }) {
   );
 }
 
-function Overview({ overview, isOld }: { overview: AccountsOverview; isOld: boolean }) {
+interface ModelProps {
+  model: OverviewModel;
+}
+
+/** The last try failed, so what is under this is old. */
+function OldData({ model, updatedAt }: ModelProps & { updatedAt: Date }) {
+  const { t } = useTranslation();
+  const words = useFailureWords();
+  const { failure, isRefreshing, retry } = model;
+  if (failure === null) return null;
+  return (
+    <Notice
+      testID="old-data"
+      message={words.above(failure, updatedAt)}
+      action={{ title: t('failure.retry'), onPress: retry, loading: isRefreshing }}
+    />
+  );
+}
+
+function Overview({ model, overview }: ModelProps & { overview: AccountsOverview }) {
   const { t } = useTranslation();
   const when = useWhen()(overview.updatedAt);
+  const isNew = model.failure === null;
   return (
     <>
-      {isOld ? <Notice testID="old-data" message={t('failure.old', { when })} /> : null}
+      <OldData model={model} updatedAt={overview.updatedAt} />
       <Total total={overview.total} />
-      <Group title={t('home.accounts')} {...(!isOld && { footer: t('home.updated', { when }) })}>
+      <Group title={t('home.accounts')} {...(isNew && { footer: t('home.updated', { when }) })}>
         {overview.accounts.map((account) => (
           <AccountRow key={account.id} account={account} />
         ))}
@@ -72,38 +91,49 @@ function Overview({ overview, isOld }: { overview: AccountsOverview; isOld: bool
   );
 }
 
-/** Nothing to show: still loading, failed, or a person without accounts. */
-function Nothing(props: { failure: AppFailure | null; isBusy: boolean; retry: () => void }) {
-  const { failure, isBusy, retry } = props;
+function NoAccounts({ model, updatedAt }: ModelProps & { updatedAt: Date }) {
   const { t } = useTranslation();
-  if (isBusy) return <LoadingView message={t('home.loading')} />;
-  if (failure === null) {
-    return <EmptyView title={t('home.emptyTitle')} message={t('home.emptyMessage')} />;
-  }
   return (
-    <ErrorView
-      title={t('failure.title')}
-      message={t(FAILURE_TEXT[failure])}
-      retryLabel={t('failure.retry')}
-      onRetry={retry}
+    <EmptyView
+      title={t('home.emptyTitle')}
+      message={t('home.emptyMessage')}
+      notices={<OldData model={model} updatedAt={updatedAt} />}
+      refresh={model.pull}
     />
   );
 }
 
+/** Nothing is saved, or it could not be read. */
+function NothingSaved({ model }: ModelProps) {
+  const { t } = useTranslation();
+  const words = useFailureWords();
+  const { overview, failure, isRefreshing, retry } = model;
+  // The phone is still being read. That is over in a moment.
+  if (overview === undefined && failure === null) return null;
+  if (isRefreshing) return <LoadingView message={t('home.loading')} />;
+  return <ErrorView {...words.instead(failure ?? 'unknown')} onRetry={retry} />;
+}
+
 /** The first tab: what the person has. */
 export function AccountsScreen() {
-  const { overview, failure, isBusy, retry, pull } = useOverview();
-  const isEmpty = overview === null || (overview.accounts.length === 0 && overview.isComplete);
-  if (isEmpty) {
+  const model = useOverview();
+  const { overview } = model;
+  // One that cannot be read is an account too.
+  const hasAccounts = overview && (overview.accounts.length > 0 || !overview.isComplete);
+  if (hasAccounts) {
     return (
-      <ScreenContainer testID="screen-home" scrolls={false}>
-        <Nothing failure={failure} isBusy={isBusy} retry={retry} />
+      <ScreenContainer testID="screen-home" refresh={model.pull}>
+        <Overview model={model} overview={overview} />
       </ScreenContainer>
     );
   }
   return (
-    <ScreenContainer testID="screen-home" refresh={pull}>
-      <Overview overview={overview} isOld={failure !== null} />
+    <ScreenContainer testID="screen-home" scrolls={false}>
+      {overview ? (
+        <NoAccounts model={model} updatedAt={overview.updatedAt} />
+      ) : (
+        <NothingSaved model={model} />
+      )}
     </ScreenContainer>
   );
 }

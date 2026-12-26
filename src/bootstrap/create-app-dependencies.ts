@@ -3,6 +3,7 @@ import { type ApiClientOptions, createApiClient, type Send } from '@moneta/netwo
 import type { QueryClient } from '@tanstack/react-query';
 import type { i18n } from 'i18next';
 
+import { createQueryClient } from '@/api/create-query-client';
 import type { Direction } from '@/core/language';
 import { type DatabaseFile, PersonDatabase } from '@/database';
 import { type Accounts, accountsKeys, createAccounts } from '@/features/accounts';
@@ -15,10 +16,9 @@ import {
   renewSession,
 } from '@/features/auth';
 import { createSettings, type Settings, type SettingsPorts } from '@/features/settings';
-import { createTransactions, type Transactions } from '@/features/transactions';
+import { type AccountSource, createTransactions, type Transactions } from '@/features/transactions';
 import { createI18n } from '@/i18n/create-i18n';
 
-import { createQueryClient } from './create-query-client';
 import { followLanguage } from './follow-language';
 
 /** What the platform has to give. Tests give fakes. */
@@ -79,27 +79,40 @@ function startAuth(ports: AppPorts, queries: QueryClient, people: PersonDatabase
   return { auth, send: client.send };
 }
 
+/** What Transactions has to know about the accounts, which belong to another feature. */
+function accountSource(accounts: Accounts, queries: QueryClient): AccountSource {
+  const saved = async () => {
+    const overview = await accounts.overview();
+    return (
+      overview && {
+        accounts: overview.accounts.map(({ id, name, balance }) => ({
+          id,
+          name,
+          currency: balance.currency,
+        })),
+        isComplete: overview.isComplete,
+      }
+    );
+  };
+  return {
+    saved,
+    refresh: async (signal) => {
+      await accounts.refresh(signal);
+      void queries.invalidateQueries({ queryKey: accountsKeys.saved });
+      const known = await saved();
+      if (known === null) throw new Error('The accounts were asked for and not saved');
+      return known;
+    },
+  };
+}
+
 /** The features that show what the bank knows about the person. */
 function startBanking(send: Send, queries: QueryClient, people: PersonDatabase) {
   const sources = { send, database: people.current, now: () => new Date() };
   const accounts = createAccounts(sources);
-  const list = async () =>
-    (await accounts.list()).map(({ id, name, balance }) => ({
-      id,
-      name,
-      currency: balance.currency,
-    }));
-  const refresh = async (signal?: AbortSignal) => {
-    await accounts.refresh(signal);
-    void queries.invalidateQueries({ queryKey: accountsKeys.saved });
-    return list();
-  };
   const transactions = createTransactions({
     ...sources,
-    accounts: {
-      refresh,
-      list: async (signal) => ((await accounts.overview()) === null ? refresh(signal) : list()),
-    },
+    accounts: accountSource(accounts, queries),
   });
   return { accounts, transactions };
 }

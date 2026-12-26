@@ -2,12 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { queryFailure } from '@/api/query-failure';
 import { usePull } from '@/api/use-pull';
+import { useRefresh } from '@/api/use-refresh';
 
 import { useAccounts } from './accounts-context';
 import { accountsKeys } from './accounts-keys';
-
-/** Coming back to the screen sooner than this does not ask the bank again. */
-const FRESH_FOR = 30_000;
 
 /** Shows what is saved at once. The bank's answer is saved first, and then read from there. */
 export function useOverview() {
@@ -18,20 +16,18 @@ export function useOverview() {
     queryFn: service.overview,
     staleTime: Infinity,
   });
-  const refresh = useQuery({
-    queryKey: accountsKeys.refresh,
-    queryFn: async ({ signal }) => {
-      await service.refresh(signal);
-      await queries.invalidateQueries({ queryKey: accountsKeys.saved });
-      return true;
-    },
-    staleTime: FRESH_FOR,
+  const { failure, isRefreshing, refresh } = useRefresh(accountsKeys.refresh, async (signal) => {
+    await service.refresh(signal);
+    await queries.invalidateQueries({ queryKey: accountsKeys.saved });
   });
   return {
-    overview: saved.data ?? null,
-    failure: queryFailure(refresh.error) ?? queryFailure(saved.error),
-    isBusy: saved.isPending || refresh.isFetching,
-    retry: () => void refresh.refetch(),
-    pull: usePull(refresh.refetch),
+    /** `undefined` while this phone is read, `null` when the bank was never asked. */
+    overview: saved.data,
+    failure: failure ?? queryFailure(saved.error),
+    isRefreshing,
+    retry: () => void refresh(),
+    pull: usePull(refresh),
   };
 }
+
+export type OverviewModel = ReturnType<typeof useOverview>;

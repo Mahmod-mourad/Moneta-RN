@@ -1,7 +1,7 @@
 /** Ported from CachedTransactionsRepositoryTests.swift in the iOS app. */
 import { ApiError } from '@moneta/networking';
 
-import { hasMore } from '../domain/feed';
+import { horizonOf, statusOf } from '../domain/feed';
 import { NO_FILTER } from '../domain/transaction-filter';
 import { createTestFeed, START } from './test-bank';
 
@@ -16,7 +16,11 @@ const feedOf = async ({ repository }: Rig) => {
   });
   return rows.map(({ bookedAt }) => (bookedAt.getTime() - START) / 60_000);
 };
-const more = async ({ repository }: Rig) => hasMore((await repository.feed()).windows);
+const idsOf = async ({ repository }: Rig) => {
+  const request = { filter: NO_FILTER, search: null, after: null, limit: 1000 };
+  return (await repository.list(request)).rows.map(({ id }) => id);
+};
+const more = async ({ repository }: Rig) => horizonOf(await repository.windows()) !== null;
 const loadAll = async (rig: Rig) => {
   while (await more(rig)) await rig.repository.loadOlder();
 };
@@ -67,7 +71,7 @@ describe('the feed', () => {
     await rig.repository.refresh(['a']);
     rig.bank.release();
     await older;
-    expect(await feedOf(rig)).toEqual([20, 19, 18]);
+    expect(await feedOf(rig)).toEqual([20, 19]);
     await loadAll(rig);
     expect(await feedOf(rig)).toEqual(now);
   });
@@ -91,9 +95,9 @@ describe('the feed', () => {
       (await rig.repository.list({ filter, search: null, after: null, limit: 9 })).rows.map(
         ({ id }) => id,
       );
-    // The feed of both ends at 80, because A may have more. B alone is known down to 30.
-    expect(await feedOf(rig)).toEqual([100, 90, 80]);
-    expect(await ids()).toEqual(['b-050', 'b-040', 'b-030']);
+    // The feed of both ends above 80, because A may have more. B alone is known down to 30.
+    expect(await feedOf(rig)).toEqual([100, 90]);
+    expect(await ids()).toEqual(['b-050', 'b-040']);
     await rig.repository.backfill('b');
     expect(await ids()).toEqual(['b-050', 'b-040', 'b-030', 'b-020']);
     expect(rig.bank.requests.at(-1)?.account).toBe('b');
@@ -137,16 +141,43 @@ describe('the feed', () => {
     await rig.repository.refresh(['a']);
     await expect(rig.repository.backfill('a')).rejects.toBeInstanceOf(Error);
     expect(rig.bank.requests).toHaveLength(2);
-    expect(await feedOf(rig)).toEqual([3, 2, 1]);
+    expect(await feedOf(rig)).toEqual([3, 2]);
   });
 
-  it('says how old it is by the account that was asked longest ago', async () => {
+  it('stops when the bank goes in a circle', async () => {
     const rig = createTestFeed();
-    expect((await rig.repository.feed()).updatedAt).toBeNull();
+    rig.bank.set('a', [9, 8, 7, 6, 9, 8, 7]);
+    await rig.repository.refresh(['a']);
+    await expect(rig.repository.loadOlder()).rejects.toThrow('not older');
+    expect(await feedOf(rig)).toEqual([9, 8]);
+  });
+
+  it('knows when the bank last sent it', async () => {
+    const rig = createTestFeed();
+    const updatedAt = async () => statusOf(await rig.repository.windows(), null).updatedAt;
+    expect(await updatedAt()).toBeNull();
     await rig.repository.refresh(['a']);
     rig.clock.now += 5000;
     await rig.repository.refresh(['a']);
-    expect((await rig.repository.feed()).updatedAt?.getTime()).toBe(START + 5000);
+    expect((await updatedAt())?.getTime()).toBe(START + 5000);
+  });
+
+  it('never puts a row between others, although a bank books many at the same moment', async () => {
+    const rig = createTestFeed();
+    // Such as everything of a day at midnight, in an order that is not the one of the phone.
+    rig.bank.rows['a'] = [
+      ...['m', 'z'].map((id) => ({ at: 3, id })),
+      ...['b', 'd', 'a', 'e', 'c'].map((id) => ({ at: 2, id })),
+      ...['y', 'x', 'w'].map((id) => ({ at: 1, id })),
+    ];
+    await rig.repository.refresh(['a']);
+    const seen = [await idsOf(rig)];
+    while (await more(rig)) {
+      await rig.repository.loadOlder();
+      seen.push(await idsOf(rig));
+    }
+    expect(seen.at(-1)?.join('')).toBe('zmedcbayxw');
+    for (const step of seen) expect(step).toEqual(seen.at(-1)?.slice(0, step.length));
   });
 
   it('is empty for the next person', async () => {
@@ -174,7 +205,12 @@ describe('a row that cannot be shown exactly', () => {
     rig.bank.rows['a'] = [{ at: 100 }, { at: 90, amount, currency }, { at: 80 }];
     await rig.repository.refresh(['a']);
     expect(await feedOf(rig)).toEqual([100, 80]);
-    expect((await rig.repository.feed()).windows[0]?.hasSkipped).toBe(true);
+    expect(statusOf(await rig.repository.windows(), 'a').hasSkipped).toBe(true);
+    // Until the bank has corrected it.
+    rig.bank.set('a', [100, 90, 80]);
+    await rig.repository.refresh(['a']);
+    expect(await feedOf(rig)).toEqual([100, 90, 80]);
+    expect(statusOf(await rig.repository.windows(), 'a').hasSkipped).toBe(false);
   });
 
   it('does not end the history, and hides no hole in another account', async () => {
@@ -195,9 +231,19 @@ describe('a search', () => {
     const rig = createTestFeed();
     rig.bank.set('a', [100, 90, 80, 70]);
     rig.bank.set('b', [85, 10]);
-    expect(await rig.repository.search('Shop', ['a', 'b'])).toBe(true);
+    expect(await rig.repository.search('Shop', ['a', 'b'])).toEqual({
+      isCut: true,
+      hasSkipped: false,
+    });
     expect(await foundIn(rig, 'Shop')).toEqual(['a-100', 'a-090', 'b-085', 'a-080']);
     expect(await rig.repository.find('b-085')).not.toBeNull();
+  });
+
+  it('says when it found a row that cannot be shown', async () => {
+    const rig = createTestFeed();
+    rig.bank.rows['a'] = [{ at: 1, currency: 'GBP' }];
+    expect(await rig.repository.search('Shop', ['a'])).toEqual({ isCut: false, hasSkipped: true });
+    expect(await foundIn(rig, 'Shop')).toEqual([]);
   });
 
   it('leaves the feed alone, so that no gap is hidden', async () => {

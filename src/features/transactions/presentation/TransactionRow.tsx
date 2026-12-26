@@ -7,6 +7,7 @@ import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
 import { useCategoryText } from './category-text';
+import { useSpokenTransaction } from './spoken-transaction';
 
 export interface TransactionRowProps {
   transaction: Transaction;
@@ -28,11 +29,14 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
   const language = useLanguage();
   const category = useCategoryText()(transaction.category);
   const day = withDay ? formatFullDay(bookedAt, language) : undefined;
+  const details = [category, accountName, day].filter((detail) => detail !== undefined);
+  const spoken = useSpokenTransaction()(transaction, details);
   return (
     <GroupedRow isFirst={isFirst} isLast={isLast}>
       <PressableRow
         testID={`transaction-${id}`}
         accessibilityRole="button"
+        accessibilityLabel={spoken}
         onPress={() => {
           onOpen(id);
         }}
@@ -41,21 +45,21 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
         <View style={styles.names}>
           <AppText>{merchant || description}</AppText>
           <AppText variant="caption" tone="textSecondary">
-            {[category, accountName, day].filter(Boolean).join(' · ')}
+            {details.join(' · ')}
           </AppText>
         </View>
-        <AmountLabel kind="movementInList" money={amount} language={language} />
+        <View style={styles.amount}>
+          <AmountLabel kind="movementInList" money={amount} language={language} />
+        </View>
       </PressableRow>
     </GroupedRow>
   );
 });
 
 const styles = StyleSheet.create({
-  row: {
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 0,
-    paddingVertical: spacing.sm + spacing.xs,
-  },
-  names: { flexShrink: 1 },
+  row: { flexWrap: 'wrap', rowGap: 0, paddingVertical: spacing.sm + spacing.xs },
+  // Long words wrap beside the amount. Only an amount that needs more than half of the row, at a
+  // large text size, goes under them. In both places it stays in its column.
+  names: { flexGrow: 1, flexShrink: 1, flexBasis: '50%' },
+  amount: { marginStart: 'auto' },
 });

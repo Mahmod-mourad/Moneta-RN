@@ -35,13 +35,14 @@ function pageFrom(accountId: string, body: unknown, cursor?: string): Transactio
   const { items, nextCursor } = pageDto.parse(body);
   // The same page again, and again: the history would never be complete.
   if (nextCursor !== null && nextCursor === cursor) throw new Error('The cursor does not move.');
-  const rows = items.map((item) => rowFrom(accountId, item)).filter((row) => row !== null);
+  const read = items.map((item) => rowFrom(accountId, item));
+  const skipped = items.filter((_item, index) => read[index] === null);
   return {
-    rows,
+    rows: read.filter((row) => row !== null),
     nextCursor,
     // Also when that row was skipped: the next page starts after it.
     oldestBookedAt: items.at(-1)?.bookedAt ?? null,
-    hasSkipped: rows.length < items.length,
+    oldestSkippedAt: skipped.at(-1)?.bookedAt ?? null,
   };
 }
 

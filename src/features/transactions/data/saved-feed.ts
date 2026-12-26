@@ -1,37 +1,41 @@
 /** The statements that take a page into the saved feed. Each runs inside one transaction. */
-import type { Reader, Writer } from '@/database';
+import { places, type Reader, type Writer } from '@/database';
 
-import { appending, type FeedWindow, refreshing, type TransactionPage } from '../domain/feed';
-import type { SavedFeed } from '../service/transactions-repository';
-import { places, saveRows } from './rows';
+import {
+  appending,
+  type FeedWindow,
+  refreshing,
+  type SavedWindow,
+  type TransactionPage,
+} from '../domain/feed';
+import { saveRows } from './rows';
 
 interface WindowRow {
   account_id: string;
   next_cursor: string | null;
   oldest_booked_at: number | null;
-  has_skipped: number;
+  oldest_skipped_at: number | null;
   refreshed_at: number;
 }
 
-const windowOf = (row: WindowRow): FeedWindow => ({
+const dateOf = (time: number | null): Date | null => (time === null ? null : new Date(time));
+const timeOf = (date: Date | null): number | null => date?.getTime() ?? null;
+
+const windowOf = (row: WindowRow): SavedWindow => ({
   accountId: row.account_id,
   nextCursor: row.next_cursor,
-  oldestBookedAt: row.oldest_booked_at === null ? null : new Date(row.oldest_booked_at),
-  hasSkipped: row.has_skipped === 1,
+  oldestBookedAt: dateOf(row.oldest_booked_at),
+  oldestSkippedAt: dateOf(row.oldest_skipped_at),
+  refreshedAt: new Date(row.refreshed_at),
 });
 
-export async function readFeed(db: Reader): Promise<SavedFeed> {
+export async function readWindows(db: Reader): Promise<SavedWindow[]> {
   const rows = await db.all<WindowRow>('SELECT * FROM feed_windows ORDER BY account_id');
-  const times = rows.map(({ refreshed_at }) => refreshed_at);
-  return {
-    windows: rows.map(windowOf),
-    updatedAt: times.length === 0 ? null : new Date(Math.min(...times)),
-  };
+  return rows.map(windowOf);
 }
 
 async function windowFor(db: Reader, accountId: string): Promise<FeedWindow | null> {
-  const { windows } = await readFeed(db);
-  return windows.find((window) => window.accountId === accountId) ?? null;
+  return (await readWindows(db)).find((window) => window.accountId === accountId) ?? null;
 }
 
 async function hasAnyOf(db: Reader, ids: readonly string[]): Promise<boolean> {
@@ -39,7 +43,10 @@ async function hasAnyOf(db: Reader, ids: readonly string[]): Promise<boolean> {
   return rows.length > 0;
 }
 
-/** Accounts that are not in the list were closed. */
+/**
+ * Every other account was closed, or cannot be read any more. The screen says that the
+ * transactions of such an account are not listed, so none of them may be left over.
+ */
 export async function keepOnly(db: Writer, accountIds: readonly string[]): Promise<void> {
   for (const table of ['transactions', 'found', 'feed_windows']) {
     await db.run(
@@ -58,7 +65,7 @@ export async function takeNewest(
   const ids = page.rows.map(({ id }) => id);
   const before = await windowFor(db, accountId);
   const change = refreshing(accountId, before, page, await hasAnyOf(db, ids));
-  const { nextCursor, oldestBookedAt, hasSkipped } = change.window;
+  const { nextCursor, oldestBookedAt, oldestSkippedAt } = change.window;
   await db.run(
     `DELETE FROM transactions
      WHERE account_id = ? AND booked_at > ? AND id NOT IN (${places(ids)})`,
@@ -68,8 +75,8 @@ export async function takeNewest(
   await db.run('INSERT OR REPLACE INTO feed_windows VALUES (?, ?, ?, ?, ?)', [
     accountId,
     nextCursor,
-    oldestBookedAt?.getTime() ?? null,
-    hasSkipped ? 1 : 0,
+    timeOf(oldestBookedAt),
+    timeOf(oldestSkippedAt),
     now.getTime(),
   ]);
 }
@@ -83,11 +90,11 @@ export async function takeOlder(
   const window = await windowFor(db, asked.accountId);
   // The feed was started again meanwhile. This page would leave a hole above it.
   if (window?.nextCursor !== asked.nextCursor) return;
-  const { nextCursor, oldestBookedAt, hasSkipped } = appending(window, page);
+  const { nextCursor, oldestBookedAt, oldestSkippedAt } = appending(window, page);
   await saveRows(db, 'transactions', page.rows);
   await db.run(
-    `UPDATE feed_windows SET next_cursor = ?, oldest_booked_at = ?, has_skipped = ?
+    `UPDATE feed_windows SET next_cursor = ?, oldest_booked_at = ?, oldest_skipped_at = ?
      WHERE account_id = ?`,
-    [nextCursor, oldestBookedAt?.getTime() ?? null, hasSkipped ? 1 : 0, asked.accountId],
+    [nextCursor, timeOf(oldestBookedAt), timeOf(oldestSkippedAt), asked.accountId],
   );
 }

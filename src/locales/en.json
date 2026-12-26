@@ -60,7 +60,7 @@
     "unknown": "Something went wrong. Try again.",
     "title": "Could not load",
     "retry": "Try again",
-    "old": "The bank could not be reached. Last update: {{when}}."
+    "old": "{{reason}} Last update: {{when}}."
   },
   "gallery": {
     "items_one": "{{count}} item",
@@ -69,7 +69,7 @@
   "home": {
     "loading": "Loading your accounts",
     "emptyTitle": "No accounts",
-    "emptyMessage": "This person has no accounts at the bank.",
+    "emptyMessage": "You have no accounts at this bank.",
     "total": "Total",
     "rateNote": "In euros, at fixed demo rates. These are not market rates.",
     "noTotal": "There is no total, because one of your accounts could not be read.",
@@ -108,16 +108,23 @@
     "emptyTitle": "No transactions",
     "emptyMessage": "Payments and transfers will be listed here.",
     "skipped": "Some transactions could not be read, so they are not listed.",
+    "unreadableAccount": "One of your accounts could not be read, so its transactions are not listed.",
     "history": "Loading older transactions, so that nothing is missing here.",
     "historyFailed": "Older transactions could not be loaded, so some may be missing here.",
     "older": "Load older transactions",
     "olderFailed": "Older transactions could not be loaded.",
+    "spoken": {
+      "paid": "paid {{amount}}",
+      "received": "received {{amount}}",
+      "comma": ", "
+    },
     "search": {
       "placeholder": "Search transactions",
       "busy": "Searching",
       "noneTitle": "Nothing found",
       "noneMessage": "No transaction matches “{{text}}”.",
-      "savedOnly": "The bank could not be reached, so only the transactions on this phone were searched.",
+      "noneWithFilter": "No transaction matches both “{{text}}” and your filter.",
+      "savedOnly": "The bank did not answer, so only the transactions on this phone were searched.",
       "cut": "There are more matches than fit here. Type more to narrow them down.",
       "failed": "The search did not work"
     },
@@ -127,13 +134,14 @@
       "openActive_other": "Filter, {{count}} rules set",
       "title": "Filter",
       "done": "Done",
-      "clear": "Clear",
+      "clear": "Clear filter",
       "account": "Account",
       "allAccounts": "All accounts",
       "dates": "Dates",
       "from": "From",
       "through": "To",
       "anyDay": "Any day",
+      "dayChosen": "{{end}}: {{day}}",
       "removeDay": "Remove the day: {{end}}",
       "categories": "Categories",
       "amount": "Amount",

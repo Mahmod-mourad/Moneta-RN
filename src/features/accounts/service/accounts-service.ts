@@ -1,7 +1,7 @@
 import { totalInBase } from '@/core/demo-rates';
 import type { Money } from '@/core/money';
 
-import type { Account, AccountsAnswer } from '../domain/account';
+import type { AccountsAnswer } from '../domain/account';
 import type { AccountsRepository } from './accounts-repository';
 
 export interface AccountsOverview extends AccountsAnswer {
@@ -13,8 +13,6 @@ export interface AccountsService {
   /** From this phone. `null` when the bank was never asked. */
   overview: () => Promise<AccountsOverview | null>;
   refresh: (signal?: AbortSignal) => Promise<void>;
-  /** For the other features: the accounts on this phone. */
-  list: () => Promise<readonly Account[]>;
 }
 
 export function createAccountsService(repository: AccountsRepository): AccountsService {
@@ -26,6 +24,5 @@ export function createAccountsService(repository: AccountsRepository): AccountsS
       return { ...saved, total: saved.isComplete ? totalInBase(balances) : null };
     },
     refresh: repository.refresh,
-    list: async () => (await repository.saved())?.accounts ?? [],
   };
 }

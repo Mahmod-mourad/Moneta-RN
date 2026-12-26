@@ -3,7 +3,13 @@ import { memo, type ReactElement, useCallback, useMemo } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { formatDay } from '@/core/format-date';
-import { AppText, spacing, useSideInsets, useVerticalScroll } from '@/design-system';
+import {
+  AppText,
+  type PullToRefresh,
+  spacing,
+  useSideInsets,
+  useVerticalScroll,
+} from '@/design-system';
 import { useLanguage } from '@/i18n/use-language';
 import { useNearDays } from '@/i18n/use-when';
 
@@ -16,7 +22,7 @@ export interface TransactionListProps {
   accounts: readonly FeedAccount[];
   header: ReactElement;
   footer: ReactElement;
-  pull: { refreshing: boolean; onRefresh: () => void };
+  pull: PullToRefresh;
   onOpen: (id: string) => void;
   onNearEnd: () => void;
 }

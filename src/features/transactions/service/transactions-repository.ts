@@ -1,4 +1,4 @@
-import type { FeedWindow } from '../domain/feed';
+import type { SavedWindow } from '../domain/feed';
 import type { Transaction } from '../domain/transaction';
 import type { TransactionFilter } from '../domain/transaction-filter';
 
@@ -17,16 +17,22 @@ export interface SavedList {
   readonly hasMoreSaved: boolean;
 }
 
-export interface SavedFeed {
-  readonly windows: readonly FeedWindow[];
-  /** When the bank last answered. `null` when it was never asked. */
-  readonly updatedAt: Date | null;
+/** What to know about the rows that a bank found. */
+export interface FoundRows {
+  /** The bank has more matches than it sent. */
+  readonly isCut: boolean;
+  /** Some matches cannot be shown exactly, so they are left out. */
+  readonly hasSkipped: boolean;
 }
 
-/** Every method rejects with an `AppError`, or with an `AbortError` when it is cancelled. */
+/**
+ * Every method rejects with an `AppError` when the bank is the problem, with an `AbortError` when
+ * the work was given up, and with the error of the database when the phone is.
+ */
 export interface TransactionsRepository {
   list: (request: ListRequest) => Promise<SavedList>;
-  feed: () => Promise<SavedFeed>;
+  /** How far back the saved rows of each account reach. */
+  windows: () => Promise<readonly SavedWindow[]>;
   find: (id: string) => Promise<Transaction | null>;
   /** Asks for the newest page of each account, and forgets every other account. */
   refresh: (accountIds: readonly string[], signal?: AbortSignal) => Promise<void>;
@@ -34,6 +40,6 @@ export interface TransactionsRepository {
   loadOlder: (signal?: AbortSignal) => Promise<void>;
   /** Asks for a large page of the account, or of each one, that has more. */
   backfill: (accountId: string | null, signal?: AbortSignal) => Promise<void>;
-  /** Saves what the bank finds, for `list`. True when it has more than it sent. */
-  search: (text: string, accountIds: readonly string[], signal?: AbortSignal) => Promise<boolean>;
+  /** Saves what the bank finds, for `list`. */
+  search: (text: string, accountIds: readonly string[], signal?: AbortSignal) => Promise<FoundRows>;
 }

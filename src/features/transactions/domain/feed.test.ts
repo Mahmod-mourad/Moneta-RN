@@ -3,10 +3,11 @@ import { Money } from '@/core/money';
 
 import {
   appending,
+  areLoaded,
   type FeedWindow,
-  hasMore,
   horizonOf,
   refreshing,
+  statusOf,
   type TransactionPage,
   windowsToPage,
 } from './feed';
@@ -21,17 +22,18 @@ const row = (minute: number) => ({
   category: '',
   amount: Money.of(1n, 'EUR'),
 });
-const page = (times: number[], nextCursor: string | null = 'n'): TransactionPage => ({
-  rows: times.map(row),
-  nextCursor,
-  oldestBookedAt: times.length === 0 ? null : at(times.at(-1) ?? 0),
-  hasSkipped: false,
-});
+const page = (times: number[], nextCursor: string | null = 'n', skipped?: number) =>
+  ({
+    rows: times.map(row),
+    nextCursor,
+    oldestBookedAt: times.length === 0 ? null : at(times.at(-1) ?? 0),
+    oldestSkippedAt: skipped === undefined ? null : at(skipped),
+  }) satisfies TransactionPage;
 const window = (change: Partial<FeedWindow> = {}): FeedWindow => ({
   accountId: 'a',
   nextCursor: 'old',
   oldestBookedAt: at(1),
-  hasSkipped: false,
+  oldestSkippedAt: null,
   ...change,
 });
 
@@ -69,11 +71,30 @@ it('an older page moves the window back, and an empty one keeps its end', () => 
   expect(appending(window(), page([], null))).toEqual(window({ nextCursor: null }));
 });
 
-it('remembers a skipped row until the window starts again', () => {
-  const marked = window({ hasSkipped: true });
-  expect(appending(marked, page([0])).hasSkipped).toBe(true);
-  expect(refreshing('a', marked, page([9]), true).window.hasSkipped).toBe(true);
-  expect(refreshing('a', marked, page([9]), false).window.hasSkipped).toBe(false);
+it('refuses an older page that ends higher up, but not one that ends at the same moment', () => {
+  expect(() => appending(window(), page([2]))).toThrow('not older');
+  expect(appending(window(), page([1], 'x'))).toEqual(window({ nextCursor: 'x' }));
+});
+
+describe('a row that cannot be shown', () => {
+  const marked = window({ oldestSkippedAt: at(5) });
+  const after = (newest: TransactionPage, isTouching = true) =>
+    refreshing('a', marked, newest, isTouching).window.oldestSkippedAt;
+
+  it('is remembered until the bank sends that part again without it', () => {
+    expect(after(page([9, 8]))).toEqual(at(5));
+    // More rows of the same moment can be on the next page.
+    expect(after(page([9, 5]))).toEqual(at(5));
+    expect(after(page([9, 4]))).toBeNull();
+    expect(after(page([9]), false)).toBeNull();
+  });
+
+  it('is the oldest one of all pages', () => {
+    expect(after(page([9, 8], 'n', 9))).toEqual(at(5));
+    expect(after(page([9, 4], 'n', 9))).toEqual(at(9));
+    expect(appending(marked, page([0])).oldestSkippedAt).toEqual(at(5));
+    expect(appending(marked, page([0], 'n', 0)).oldestSkippedAt).toEqual(at(0));
+  });
 });
 
 describe('the horizon', () => {
@@ -87,7 +108,7 @@ describe('the horizon', () => {
   it('is not held back by a complete account', () => {
     const done = { ...b, nextCursor: null };
     expect(horizonOf([window(), done])).toEqual(at(1));
-    expect([horizonOf([done]), windowsToPage([done]), hasMore([done])]).toEqual([null, [], false]);
+    expect([horizonOf([done]), windowsToPage([done])]).toEqual([null, []]);
   });
 
   it('shows nothing while an account said only that there is more', () => {
@@ -95,4 +116,39 @@ describe('the horizon', () => {
     expect(horizonOf([b, silent])?.getTime()).toBeGreaterThan(Date.UTC(9999, 0));
     expect(windowsToPage([b, silent])).toEqual([silent]);
   });
+});
+
+describe('the status', () => {
+  const saved = (change: Partial<FeedWindow>, minute: number) => ({
+    ...window(change),
+    refreshedAt: at(minute),
+  });
+  const windows = [
+    saved({ oldestSkippedAt: at(3) }, 20),
+    saved({ accountId: 'b', oldestBookedAt: at(5), nextCursor: null }, 10),
+  ];
+
+  it('of all accounts is as old as the one that was asked longest ago', () => {
+    expect(statusOf(windows, null)).toEqual({
+      updatedAt: at(10),
+      hasSkipped: true,
+      horizon: at(1),
+    });
+  });
+
+  it('of one account is about that one alone', () => {
+    expect(statusOf(windows, 'b')).toEqual({ updatedAt: at(10), hasSkipped: false, horizon: null });
+  });
+
+  it('knows an account of which nothing was ever loaded', () => {
+    expect(statusOf(windows, 'new').updatedAt).toBeNull();
+  });
+});
+
+it('knows whether the bank sent every account that a list is about', () => {
+  const windows = [window(), window({ accountId: 'b' })];
+  expect(areLoaded(windows, ['a', 'b'])).toBe(true);
+  expect(areLoaded(windows, ['a', 'c'])).toBe(false);
+  // A person without accounts has nothing to wait for.
+  expect(areLoaded([], [])).toBe(true);
 });

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText, Notice, spacing, useTheme } from '@/design-system';
-import { useWhen } from '@/i18n/use-when';
+import { useFailureWords } from '@/i18n/use-failure-words';
 
 import type { ShownSearch } from './use-search';
 import type { TransactionsViewModel } from './use-transactions-view-model';
@@ -19,10 +19,28 @@ function Busy({ message }: { message: string }) {
   );
 }
 
-function SearchNotices({ shown }: { shown: ShownSearch }) {
+function SearchNotice({ shown }: { shown: ShownSearch }) {
   const { t } = useTranslation();
   if (shown.in === 'saved') return <Notice message={t('transactions.search.savedOnly')} />;
   return shown.isCut ? <Notice message={t('transactions.search.cut')} /> : null;
+}
+
+function OldData({ source }: Pick<TransactionsViewModel, 'source'>) {
+  const { t } = useTranslation();
+  const words = useFailureWords();
+  const { failure, updatedAt, isAsking, again } = source;
+  if (failure === null || updatedAt === null) return null;
+  return (
+    <Notice
+      testID="old-data"
+      message={words.above(failure, updatedAt)}
+      action={{
+        title: t('failure.retry'),
+        onPress: () => void again(),
+        loading: isAsking,
+      }}
+    />
+  );
 }
 
 function HistoryNotice({ history }: Pick<TransactionsViewModel['feed'], 'history'>) {
@@ -37,22 +55,23 @@ function HistoryNotice({ history }: Pick<TransactionsViewModel['feed'], 'history
   );
 }
 
-/** What to know about the rows under it: that they are old, not all of them, or on their way. */
+/**
+ * What to know about the rows under it, or about why there are none: that they are old, not all of
+ * them, or on their way.
+ */
 export function ListNotices({ model }: { model: TransactionsViewModel }) {
   const { t } = useTranslation();
-  const when = useWhen();
-  const { failure, search, feed } = model;
-  if (search.isBusy) return <Busy message={t('transactions.search.busy')} />;
-  if (search.shown !== null) return <SearchNotices shown={search.shown} />;
-  const updatedAt = feed.status?.updatedAt;
-  const isOld = failure !== null && updatedAt;
+  const { feed } = model;
+  const { isBusy, shown } = model.search;
+  if (isBusy) return <Busy message={t('transactions.search.busy')} />;
+  const hasSkipped = shown?.in === 'found' ? shown.hasSkipped : feed.hasSkipped;
   return (
     <>
-      {isOld ? (
-        <Notice testID="old-data" message={t('failure.old', { when: when(updatedAt) })} />
-      ) : null}
-      {feed.status?.hasSkipped === true ? <Notice message={t('transactions.skipped')} /> : null}
-      <HistoryNotice history={feed.history} />
+      <OldData source={model.source} />
+      {shown === null ? null : <SearchNotice shown={shown} />}
+      {feed.isAccountMissing ? <Notice message={t('transactions.unreadableAccount')} /> : null}
+      {hasSkipped ? <Notice message={t('transactions.skipped')} /> : null}
+      {shown === null ? <HistoryNotice history={feed.history} /> : null}
     </>
   );
 }

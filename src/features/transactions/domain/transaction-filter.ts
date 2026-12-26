@@ -52,11 +52,12 @@ export function activeRules(filter: TransactionFilter): number {
   ].filter(Boolean).length;
 }
 
-/** Whether rows from before the horizon could belong in the answer. */
+/** Whether rows that are not here yet could belong in the answer. */
 export function needsHistory(filter: TransactionFilter, horizon: Date | null): boolean {
   if (horizon === null || activeRules(filter) === 0) return false;
   const { sort, from } = normalized(filter);
-  // Newest first, and only days that are here already.
-  const isInside = sort === 'newest' && from !== null && startOfDay(from) >= horizon;
+  // Newest first, and only days that are here already. A bank may book everything of a day at its
+  // first moment, so a page can end in the middle of that moment.
+  const isInside = sort === 'newest' && from !== null && startOfDay(from) > horizon;
   return !isInside;
 }

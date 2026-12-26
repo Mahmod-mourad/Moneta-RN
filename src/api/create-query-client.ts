@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 
+/** How the app reads and asks, everywhere. */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {

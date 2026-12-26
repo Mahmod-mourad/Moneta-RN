@@ -63,7 +63,7 @@ export async function saveRows(
   rows: readonly Transaction[],
 ): Promise<void> {
   if (rows.length === 0) return;
-  const places = rows.map(() => `(?, ?, ?, ?, ?, ?, ${AMOUNT}, ?)`).join(', ');
+  const tuples = rows.map(() => `(?, ?, ?, ?, ?, ?, ${AMOUNT}, ?)`).join(', ');
   const values = rows.flatMap((row): SqlValue[] => [
     row.id,
     row.accountId,
@@ -74,8 +74,5 @@ export async function saveRows(
     String(row.amount.minorUnits),
     row.amount.currency,
   ]);
-  await db.run(`INSERT OR REPLACE INTO ${table} (${COLUMNS}) VALUES ${places}`, values);
+  await db.run(`INSERT OR REPLACE INTO ${table} (${COLUMNS}) VALUES ${tuples}`, values);
 }
-
-/** `?, ?, ?` for a list of values. */
-export const places = (values: readonly unknown[]): string => values.map(() => '?').join(', ');

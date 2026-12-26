@@ -11,17 +11,29 @@ const MAIN = { id: 'acc_main', name: 'Main', type: 'current', currency: 'EUR', b
 const TRAVEL = { id: 'acc_usd', name: 'Travel', type: 'travel', currency: 'USD', balance: '-3.00' };
 
 function start(items: unknown = [MAIN, TRAVEL]) {
-  const bank = { items, error: null as Error | null, before: Promise.resolve() };
+  const bank = { items, error: null as Error | null, before: Promise.resolve<unknown>(null) };
   const send: Send = async (request) => {
-    await bank.before;
-    if (bank.error) throw bank.error;
-    return request.parse({ items: bank.items });
+    // What the bank knows now. The answer may take long.
+    const { items: answer, error, before } = bank;
+    await before;
+    if (error) throw error;
+    return request.parse({ items: answer });
   };
   const people = new PersonDatabase(createTestFile());
   people.signedIn('layla');
   const now = () => new Date('2026-12-26T10:00:00Z');
   const repository = createAccountsRepository({ send, database: people.current, now });
-  return { bank, people, repository, service: createAccountsService(repository) };
+  const service = createAccountsService(repository);
+  const saved = async () => (await service.overview())?.accounts ?? [];
+  /** The next answer waits until this is called. */
+  const hold = () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    bank.before = promise;
+    return () => {
+      resolve(undefined);
+    };
+  };
+  return { bank, people, service, saved, hold };
 }
 
 it('has nothing before the bank was asked, which is not the same as no accounts', async () => {
@@ -53,25 +65,37 @@ it('saves what the bank answered, in its order, with the time', async () => {
 });
 
 it('keeps the saved accounts when the bank cannot be reached', async () => {
-  const { bank, service } = start();
+  const { bank, service, saved } = start();
   await service.refresh();
   bank.error = new ApiError({ kind: 'offline' });
   await expect(service.refresh()).rejects.toMatchObject({ failure: 'offline' });
-  expect(await service.list()).toHaveLength(2);
+  expect(await saved()).toHaveLength(2);
+});
+
+it('keeps the later answer when the one before it comes last', async () => {
+  const { bank, service, saved, hold } = start([{ ...MAIN, balance: '10.00' }]);
+  const answer = hold();
+  const slow = service.refresh();
+  bank.before = Promise.resolve(null);
+  bank.items = [{ ...MAIN, balance: '4.50' }];
+  await service.refresh();
+  answer();
+  await slow;
+  expect((await saved()).map(({ balance }) => balance.toDecimalString())).toEqual(['4.50']);
 });
 
 it('forgets an account that was closed', async () => {
-  const { bank, service } = start();
+  const { bank, service, saved } = start();
   await service.refresh();
   bank.items = [TRAVEL];
   await service.refresh();
-  expect((await service.list()).map(({ id }) => id)).toEqual(['acc_usd']);
+  expect((await saved()).map(({ id }) => id)).toEqual(['acc_usd']);
 });
 
 it('keeps every cent of a balance that a number cannot hold', async () => {
-  const { service } = start([{ ...MAIN, balance: '90071992547409.93' }]);
+  const { service, saved } = start([{ ...MAIN, balance: '90071992547409.93' }]);
   await service.refresh();
-  expect((await service.list())[0]?.balance.toDecimalString()).toBe('90071992547409.93');
+  expect((await saved())[0]?.balance.toDecimalString()).toBe('90071992547409.93');
 });
 
 it.each([
@@ -87,17 +111,14 @@ it.each([
 });
 
 it('shows an account of a kind it does not know', async () => {
-  const { service } = start([{ ...MAIN, type: 'crypto' }]);
+  const { service, saved } = start([{ ...MAIN, type: 'crypto' }]);
   await service.refresh();
-  expect((await service.list())[0]?.kind).toBe('other');
+  expect((await saved())[0]?.kind).toBe('other');
 });
 
 it('does not save the answer for one person in the file of the next', async () => {
-  const { bank, people, service } = start();
-  let answer = (): void => undefined;
-  bank.before = new Promise((resolve) => {
-    answer = resolve;
-  });
+  const { people, service, hold } = start();
+  const answer = hold();
   const late = service.refresh();
   people.signedOut();
   people.signedIn('sam');

@@ -14,7 +14,7 @@ import type { Transaction } from '../domain/transaction';
 import type { ListRequest, TransactionsRepository } from '../service/transactions-repository';
 import { isAnswerTo, takeFound } from './found-rows';
 import { type RowTable, selectRows } from './rows';
-import { keepOnly, readFeed, takeNewest, takeOlder } from './saved-feed';
+import { keepOnly, readWindows, takeNewest, takeOlder } from './saved-feed';
 import { selectionOf } from './selection';
 import { LARGEST_PAGE, PAGE_SIZE, pageRequest } from './transactions-api';
 
@@ -33,7 +33,7 @@ async function list(db: Reader, { filter, search, after, limit }: ListRequest) {
     ? selectionOf(filter)
     : selectionOf(filter, {
         text: search?.text,
-        since: horizonOf(windowsOf((await readFeed(db)).windows, filter.accountId)),
+        newerThan: horizonOf(windowsOf(await readWindows(db), filter.accountId)),
       });
   const table = isFound ? 'found' : 'transactions';
   const rows = await selectRows(db, table, selection, { after, limit: limit + 1 });
@@ -58,7 +58,7 @@ async function takeOlderPages(
   signal?: AbortSignal,
 ): Promise<void> {
   const saved = sources.database();
-  const windows = choose((await saved.read(readFeed)).windows);
+  const windows = choose(await saved.read(readWindows));
   const pages = await Promise.all(
     windows.map(async (window) => {
       const cursor = window.nextCursor ?? undefined;
@@ -88,7 +88,7 @@ export function createTransactionsRepository(sources: TransactionsSources): Tran
   const { send, database, now } = sources;
   return {
     list: (request) => translated(() => database().read((db) => list(db, request))),
-    feed: () => translated(() => database().read(readFeed)),
+    windows: () => translated(() => database().read(readWindows)),
     find: (id) => translated(() => database().read((db) => find(db, id))),
     refresh: (accountIds, signal) =>
       translated(async () => {

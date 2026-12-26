@@ -36,8 +36,9 @@ it('older rows are needed only when the answer could be wrong without them', () 
   expect(needs({})).toBe(false);
   expect(needs({ categories: ['Rent'] })).toBe(true);
   expect(needs({ sort: 'oldest' })).toBe(true);
-  expect(needs({ from: '2026-01-10' })).toBe(false);
-  expect(needs({ from: '2026-01-10', sort: 'oldest' })).toBe(true);
-  expect(needs({ from: '2026-01-09' })).toBe(true);
+  expect(needs({ from: '2026-01-11' })).toBe(false);
+  expect(needs({ from: '2026-01-11', sort: 'oldest' })).toBe(true);
+  // The last page can have ended between two rows that were booked at this same midnight.
+  expect(needs({ from: '2026-01-10' })).toBe(true);
   expect(needsHistory({ ...NO_FILTER, sort: 'oldest' }, null)).toBe(false);
 });
