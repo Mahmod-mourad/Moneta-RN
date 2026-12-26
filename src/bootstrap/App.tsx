@@ -10,6 +10,7 @@ import { setSwitchDirection } from '@modules/moneta-device';
 import { AppProviders } from './AppProviders';
 import { AppTabs } from './AppTabs';
 import type { AppDependencies } from './create-app-dependencies';
+import { KeepPlace, useHomeAfterSignOut } from './KeepPlace';
 import { NavigationTheme } from './NavigationTheme';
 import { SystemBars } from './SystemBars';
 
@@ -18,8 +19,9 @@ import { SystemBars } from './SystemBars';
  * once: the views, through the style of the outermost one; the headers, through the router; the
  * tab bar; and the switches of iOS. See ADR 003.
  */
-function Shell() {
+function Shell({ session }: Pick<AppDependencies['auth'], 'session'>) {
   const direction = directionOf(useLanguage());
+  useHomeAfterSignOut(session);
   useEffect(() => {
     void setSwitchDirection(direction === 'rtl');
   }, [direction]);
@@ -30,6 +32,7 @@ function Shell() {
         <DirectionProvider direction={direction}>
           <SessionGate>
             <AppTabs direction={direction} />
+            <KeepPlace session={session} />
           </SessionGate>
         </DirectionProvider>
       </NavigationTheme>
@@ -40,7 +43,7 @@ function Shell() {
 export function App({ dependencies }: { dependencies: AppDependencies }) {
   return (
     <AppProviders dependencies={dependencies}>
-      <Shell />
+      <Shell session={dependencies.auth.session} />
     </AppProviders>
   );
 }

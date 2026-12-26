@@ -1,1 +1,1 @@
-export { TransferStack as default } from '@/bootstrap/tab-stacks';
+export { TransferStack as default, startsAtIndex as unstable_settings } from '@/bootstrap/tab-stacks';

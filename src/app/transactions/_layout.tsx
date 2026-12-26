@@ -1,1 +1,1 @@
-export { TransactionsStack as default } from '@/bootstrap/tab-stacks';
+export { TransactionsStack as default, startsAtIndex as unstable_settings } from '@/bootstrap/tab-stacks';

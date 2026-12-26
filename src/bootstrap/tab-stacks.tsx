@@ -19,6 +19,9 @@ function TabStack({ titleKey }: { titleKey: TitleKey }) {
   return <Stack screenOptions={{ title: t(titleKey), contentStyle, ...header }} />;
 }
 
+/** For a link into a tab: its first screen lies below, so Back leads there and not out of the tab. */
+export const startsAtIndex = { anchor: 'index' };
+
 export const HomeStack = () => <TabStack titleKey="tabs.home" />;
 export const TransactionsStack = () => <TabStack titleKey="tabs.transactions" />;
 export const TransferStack = () => <TabStack titleKey="tabs.transfer" />;

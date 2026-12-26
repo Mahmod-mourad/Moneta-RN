@@ -23,6 +23,7 @@ Three things go wrong easily:
 - **Every doubt locks.** A setting that cannot be read counts as on. A prompt that fails keeps the lock closed. One case is different: when Android has lost the key, the library gives back nothing at all, and that counts as off. The tokens have the same key and are lost with it, so the app opens on the sign-in screen.
 - **Face or finger first, then the passcode of the phone.** Log out is always possible from the lock screen.
 - **Turning it on asks for the owner once**, so nobody turns on a lock they cannot open. Turning it off asks too. The Swift app does not, because that person is already inside the app. But a phone that was handed over for a minute would then stay open for good, and the owner would not know.
+- **The place stays, what was typed does not.** The router starts from Home once the tabs are gone, so it is told the place again at that moment and not after unlocking. Home does not flash on the way back, and a link opened meanwhile wins. After a log out the next person starts on Home.
 - **The app switcher** is covered by native code, on while somebody is signed in. On iOS a window of our own appears when the app stops being active, on Android a view when it is paused. On Android 13 and newer the recents picture is switched off, and before that `FLAG_SECURE` is set. JavaScript hears about the change after the system took the picture.
 
 ## Alternatives considered
