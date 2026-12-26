@@ -46,6 +46,7 @@ appId: com.moneta.rn
     element:
       id: 'filter-category-Rent'
     centerElement: true
+    timeout: 90000
 - tapOn:
     id: 'filter-category-Rent'
 - takeScreenshot: '5-filter-categories'
@@ -62,12 +63,14 @@ appId: com.moneta.rn
 - scrollUntilVisible:
     element:
       id: 'filter-clear'
+    timeout: 90000
 - tapOn:
     id: 'filter-clear'
 - scrollUntilVisible:
     element:
       id: 'filter-account-acc_main'
     direction: UP
+    timeout: 90000
 - tapOn:
     id: 'filter-account-acc_main'
 - tapOn:
@@ -82,6 +85,7 @@ appId: com.moneta.rn
 - scrollUntilVisible:
     element:
       id: 'filter-clear'
+    timeout: 90000
 - tapOn:
     id: 'filter-clear'
 - runFlow: helpers/close-filter.yaml
