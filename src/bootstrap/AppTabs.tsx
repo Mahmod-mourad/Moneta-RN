@@ -41,6 +41,9 @@ export function AppTabs({ direction }: { direction: Direction }) {
   return (
     <NativeTabs
       tintColor={colors[scheme].accent}
+      // A hidden tab does no work: it asks the bank for nothing until it is opened, and comes back
+      // as it was left.
+      activityEnabled
       // Material hides the names of the other tabs when there are four or more.
       labelVisibilityMode="labeled"
       // The iOS tab bar follows the phone's direction unless it is told another one. The prop may

@@ -57,7 +57,7 @@ export const testOwner: AppPorts['owner'] = {
   authenticate: () => Promise.resolve({ success: true }),
 };
 
-export const testBank: AppPorts['bank'] = {
+export const testBank = {
   baseUrl: 'https://bank.test',
   newId: () => 'id',
   fetch: (url: string) => {
@@ -68,4 +68,4 @@ export const testBank: AppPorts['bank'] = {
       text: () => Promise.resolve(JSON.stringify(body ?? {})),
     });
   },
-};
+} satisfies AppPorts['bank'];
