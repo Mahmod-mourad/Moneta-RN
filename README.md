@@ -2,7 +2,7 @@
 
 A demo banking app for iOS and Android, built with Expo and React Native. **All data is mock data. There is no real bank and no real money.**
 
-**Status:** the foundation and sign-in are done. A person signs in to a mock bank, the session renews itself, and an app lock asks for the face, the finger or the passcode of the phone. Settings has the language, the appearance and the lock. English and Arabic switch inside the app without a restart, and the layout turns with them. The other three tabs are still empty. It has been run on an iOS simulator and an Android emulator, not on a real phone. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
+**Status:** the foundation and sign-in are done. A person signs in to a mock bank, the session renews itself, and an app lock, off until the person turns it on, asks for the face, the finger or the passcode of the phone. Settings has the language, the appearance and the lock. English and Arabic switch inside the app without a restart, and the layout turns with them. The other three tabs are still empty. It has been run on an iOS simulator and an Android emulator, not on a real phone. The finished Swift version is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
 **iOS**
 
@@ -30,7 +30,7 @@ PORT=3111 npm start
 adb reverse tcp:3111 tcp:3111   # Android only
 ```
 
-The demo person is `demo@moneta.test` with the password `moneta-demo-pass`. `EXPO_PUBLIC_BANK_URL` points the app at another address. A release build accepts only `https://`.
+The demo person is `demo@moneta.test` with the password `moneta-demo-pass`. `EXPO_PUBLIC_BANK_URL` points the app at another address. In a release build the app starts only with an `https://` address. No release build has been made yet.
 
 ## Checks
 
