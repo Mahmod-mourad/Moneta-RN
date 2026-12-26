@@ -6,13 +6,14 @@ import { AppText } from './AppText';
 import { PressableRow } from './PressableRow';
 
 const onPress = jest.fn();
+const styles = StyleSheet.create({ given: { flexWrap: 'wrap' } });
 /** `held` is React Native's own way to draw a control as if a finger was on it. */
 const show = (held = false) =>
   render(
     <PressableRow
       accessibilityRole="button"
       onPress={onPress}
-      style={{ flexWrap: 'wrap' }}
+      style={styles.given}
       testOnly_pressed={held}
     >
       <AppText>Rent</AppText>

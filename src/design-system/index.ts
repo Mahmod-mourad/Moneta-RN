@@ -11,7 +11,7 @@ export { IconButton } from './components/IconButton';
 export { LoadingView } from './components/LoadingView';
 export { Notice } from './components/Notice';
 export { PressableRow } from './components/PressableRow';
-export { ScreenContainer } from './components/ScreenContainer';
+export { type PullToRefresh, ScreenContainer } from './components/ScreenContainer';
 export { StateLayout } from './components/StateLayout';
 export { SwitchRow } from './components/SwitchRow';
 export { TextField } from './components/TextField';

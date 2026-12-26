@@ -8,25 +8,28 @@ import { Button } from './Button';
 
 export interface NoticeProps {
   message: string;
-  action?: { title: string; onPress: () => void };
+  action?: {
+    title: string;
+    onPress: () => void;
+    /** It was pressed, and what it does is not done yet. */
+    loading?: boolean;
+  };
   testID?: string;
 }
 
 /**
- * Something to know about the content under it, such as that it is old. The content stays: this
- * is not for a screen that has nothing to show.
+ * Something to know about the content under it, such as that it is old, or that it is not all.
  */
 export function Notice({ message, action, testID }: NoticeProps) {
   const { colors } = useTheme();
-  useAnnounce(message);
+  // Silent while it is tried again, so that the same words are heard once more when that fails.
+  useAnnounce(action?.loading === true ? undefined : message);
   return (
     <View testID={testID} style={[styles.notice, { backgroundColor: colors.surface }]}>
       <AppText variant="caption" tone="textSecondary">
         {message}
       </AppText>
-      {action === undefined ? null : (
-        <Button kind="secondary" title={action.title} onPress={action.onPress} />
-      )}
+      {action === undefined ? null : <Button kind="secondary" {...action} />}
     </View>
   );
 }

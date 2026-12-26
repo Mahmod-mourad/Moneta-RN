@@ -11,6 +11,11 @@ it('is a button named by its title and reports a press', async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+it('can have a name of its own for a screen reader', async () => {
+  await render(<Button title="Any day" spokenAs="From: Any day" onPress={jest.fn()} />);
+  expect(screen.getByRole('button', { name: 'From: Any day' })).toHaveTextContent('Any day');
+});
+
 it('is at least one touch target high, with no fixed height to clip large text', async () => {
   await render(<Button title="Send" onPress={jest.fn()} />);
   const button = screen.getByRole('button', { name: 'Send' });

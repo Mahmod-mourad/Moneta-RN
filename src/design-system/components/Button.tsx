@@ -9,6 +9,8 @@ export type ButtonKind = 'primary' | 'secondary' | 'destructive';
 
 export interface ButtonProps {
   title: string;
+  /** For a screen reader, when the title does not say what the button belongs to. */
+  spokenAs?: string;
   onPress: () => void;
   kind?: ButtonKind;
   disabled?: boolean;
@@ -24,7 +26,8 @@ const LOOK: Record<ButtonKind, { fill: ColorRole | null; content: ColorRole }> =
 };
 
 export function Button(props: ButtonProps) {
-  const { title, onPress, kind = 'primary', disabled = false, loading = false, testID } = props;
+  const { title, spokenAs = title, onPress, kind = 'primary', testID } = props;
+  const { disabled = false, loading = false } = props;
   const { colors } = useTheme();
   const { fill, content } = LOOK[kind];
   const blocked = disabled || loading;
@@ -33,7 +36,7 @@ export function Button(props: ButtonProps) {
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={spokenAs}
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}

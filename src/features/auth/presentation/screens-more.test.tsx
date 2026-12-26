@@ -1,9 +1,10 @@
 /** Words, places and announcements of the auth screens. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
-import { AccessibilityInfo, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import { AppError, type AppFailure } from '@/core/app-error';
+import { listenToAnnouncements } from '@/design-system/test-announcements';
 import { createI18n } from '@/i18n/create-i18n';
 
 import { AppLock } from '../service/app-lock';
@@ -18,7 +19,7 @@ function start({ isSaved = false, isLockOn = false, inSettings = false } = {}) {
   const phone = createFakePhone({ isOn: isLockOn });
   const session = createSessionStore(bank.repository);
   const lock = new AppLock(phone.repository, phone.guard, phone.now);
-  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  const said = listenToAnnouncements();
   const show = () =>
     render(
       <I18nextProvider i18n={createI18n('en')}>
@@ -27,7 +28,7 @@ function start({ isSaved = false, isLockOn = false, inSettings = false } = {}) {
         </AuthProvider>
       </I18nextProvider>,
     );
-  return { bank, phone, session, show, said: () => announce.mock.calls.map(([text]) => text) };
+  return { bank, phone, session, show, said };
 }
 
 const signIn = async (password = 'secret') => {

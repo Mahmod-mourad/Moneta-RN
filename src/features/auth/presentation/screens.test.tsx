@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { AccessibilityInfo, Alert, Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 
 import { AppError } from '@/core/app-error';
+import { listenToAnnouncements } from '@/design-system/test-announcements';
 import { createI18n } from '@/i18n/create-i18n';
 
 import { AppLock } from '../service/app-lock';
@@ -68,14 +69,13 @@ describe('signing in', () => {
   });
 
   it('says the same mistake aloud on every try', async () => {
-    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const announced = listenToAnnouncements();
     await start();
     const words = 'Enter an email like name@example.com.';
-    const said = () => announce.mock.calls.filter(([text]) => text === words).length;
     await fill('demo', PASSWORD);
-    expect(said()).toBe(1);
+    expect(announced()).toEqual([words]);
     await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-    expect(said()).toBe(2);
+    expect(announced()).toEqual([words, words]);
   });
 
   it('says what is wrong next to the field, until the person types', async () => {

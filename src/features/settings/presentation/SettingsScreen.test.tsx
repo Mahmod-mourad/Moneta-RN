@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
-import { AccessibilityInfo, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import type { Language } from '@/core/language';
+import { listenToAnnouncements } from '@/design-system/test-announcements';
 import { createI18n } from '@/i18n/create-i18n';
 
 import { createFakeRepository } from '../service/fake-repository';
@@ -63,12 +64,12 @@ it('saves what is pressed and moves the check', async () => {
 });
 
 it('says so each time a choice could not be saved', async () => {
-  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  const announced = listenToAnnouncements();
   const fake = await setUp();
   fake.broken = true;
   await fireEvent.press(radio('English', false));
   await fireEvent.press(radio('English', false));
-  expect(announce.mock.calls).toEqual([[SAVE_FAILED], [SAVE_FAILED]]);
+  expect(announced()).toEqual([SAVE_FAILED, SAVE_FAILED]);
   expect(screen.getByRole('alert')).toHaveTextContent(SAVE_FAILED);
   expect(radio('Phone language', true)).toBeOnTheScreen();
 });

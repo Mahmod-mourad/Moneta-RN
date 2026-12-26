@@ -1,13 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { KeyboardScroller, KeyboardScrollerContext } from '../keyboard-scroller';
+import { listenToAnnouncements } from '../test-announcements';
 import { themeColors } from '../tokens';
 import { TextField } from './TextField';
-
-const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-
-beforeEach(() => announce.mockClear());
 
 it('has a visible label that also names the input, and reports typing', async () => {
   const onChangeText = jest.fn();
@@ -18,8 +15,9 @@ it('has a visible label that also names the input, and reports typing', async ()
 });
 
 it('shows the error as text, gives it as the hint and announces it', async () => {
+  const announced = listenToAnnouncements();
   await render(<TextField label="Email" value="x" onChangeText={jest.fn()} />);
-  expect(announce).not.toHaveBeenCalled();
+  expect(announced()).toEqual([]);
 
   await screen.rerender(
     <TextField label="Email" value="x" onChangeText={jest.fn()} error="Not an address" />,
@@ -27,16 +25,17 @@ it('shows the error as text, gives it as the hint and announces it', async () =>
 
   expect(screen.getByText('Not an address')).toBeOnTheScreen();
   expect(screen.getByLabelText('Email').props['accessibilityHint']).toBe('Not an address');
-  expect(announce).toHaveBeenCalledWith('Not an address');
+  expect(announced()).toEqual(['Not an address']);
 });
 
 it('announces the same error again when the next try is wrong too', async () => {
+  const announced = listenToAnnouncements();
   const wrong = (tries: number) => <TextField label="Email" error="Not an address" tries={tries} />;
   await render(wrong(1));
   await screen.rerender(wrong(1));
-  expect(announce).toHaveBeenCalledTimes(1);
+  expect(announced()).toHaveLength(1);
   await screen.rerender(wrong(2));
-  expect(announce).toHaveBeenCalledTimes(2);
+  expect(announced()).toHaveLength(2);
 });
 
 it('shows no error when there is none', async () => {

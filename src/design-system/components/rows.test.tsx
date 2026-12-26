@@ -1,7 +1,8 @@
 /** Rows, notices and icon buttons, as a person sees or hears them. */
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
+import { listenToAnnouncements } from '../test-announcements';
 import { colors, minTouchTarget, radius } from '../tokens';
 import { AppText } from './AppText';
 import { ChoiceRow } from './ChoiceRow';
@@ -15,14 +16,27 @@ afterEach(() => {
 });
 
 it('says a notice aloud, and offers what can be done', async () => {
-  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  const announced = listenToAnnouncements();
   const onPress = jest.fn();
-  await render(<Notice message="Saved 5 minutes ago" action={{ title: 'Try again', onPress }} />);
-  expect(announce).toHaveBeenCalledWith('Saved 5 minutes ago');
+  await render(<Notice message="Saved today" action={{ title: 'Try again', onPress }} />);
+  expect(announced()).toEqual(['Saved today']);
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(onPress).toHaveBeenCalledTimes(1);
-  await screen.rerender(<Notice message="Saved 5 minutes ago" />);
+  await screen.rerender(<Notice message="Saved today" />);
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('says a notice again when the next try failed too, and shows that one is running', async () => {
+  const announced = listenToAnnouncements();
+  const notice = (loading: boolean) => (
+    <Notice message="Saved today" action={{ title: 'Try again', onPress: jest.fn(), loading }} />
+  );
+  await render(notice(false));
+  await screen.rerender(notice(true));
+  expect(screen.getByRole('button', { name: 'Try again', busy: true })).toBeOnTheScreen();
+  expect(announced()).toHaveLength(1);
+  await screen.rerender(notice(false));
+  expect(announced()).toEqual(['Saved today', 'Saved today']);
 });
 
 it('reads a name and its value as one thing, which can grow with the text', async () => {
