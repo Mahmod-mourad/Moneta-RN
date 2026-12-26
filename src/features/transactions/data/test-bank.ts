@@ -34,6 +34,8 @@ class TestBank {
   rows: Record<string, readonly TestRow[]> = {};
   readonly requests: Query[] = [];
   error: ApiError | null = null;
+  /** Always the mark of the next page, whatever was asked. */
+  stuckAt: string | null = null;
   /** Which requests get the error. */
   failsFor: (query: Query) => boolean = () => true;
   /** The answer to a request that this picks waits for `release`. */
@@ -77,7 +79,7 @@ class TestBank {
     const last = older.length > items.length ? items.at(-1) : undefined;
     return {
       items: items.map((row) => body(accountId, row)),
-      nextCursor: last ? String(last.at) : null,
+      nextCursor: this.stuckAt ?? (last ? String(last.at) : null),
     };
   }
 }

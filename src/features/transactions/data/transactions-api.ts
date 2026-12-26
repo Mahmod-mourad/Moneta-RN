@@ -31,8 +31,10 @@ function rowFrom(accountId: string, dto: z.infer<typeof transactionDto>): Transa
   return { id, accountId, bookedAt, description, merchant, category, amount };
 }
 
-function pageFrom(accountId: string, body: unknown): TransactionPage {
+function pageFrom(accountId: string, body: unknown, cursor?: string): TransactionPage {
   const { items, nextCursor } = pageDto.parse(body);
+  // The same page again, and again: the history would never be complete.
+  if (nextCursor !== null && nextCursor === cursor) throw new Error('The cursor does not move.');
   const rows = items.map((item) => rowFrom(accountId, item)).filter((row) => row !== null);
   return {
     rows,
@@ -60,5 +62,5 @@ export const pageRequest = (
   method: 'GET',
   path: ['accounts', accountId, 'transactions'],
   query: { limit: String(limit), cursor, q: search },
-  parse: (body) => pageFrom(accountId, body),
+  parse: (body) => pageFrom(accountId, body, cursor),
 });

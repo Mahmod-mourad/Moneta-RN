@@ -123,6 +123,16 @@ describe('the feed', () => {
     expect(await feedOf(rig)).toEqual([3, 2, 1]);
   });
 
+  it('stops when the bank gives the same page for ever', async () => {
+    const rig = createTestFeed();
+    rig.bank.set('a', [3, 2, 1]);
+    rig.bank.stuckAt = '1';
+    await rig.repository.refresh(['a']);
+    await expect(rig.repository.backfill('a')).rejects.toBeInstanceOf(Error);
+    expect(rig.bank.requests).toHaveLength(2);
+    expect(await feedOf(rig)).toEqual([3, 2, 1]);
+  });
+
   it('says how old it is by the account that was asked longest ago', async () => {
     const rig = createTestFeed();
     expect((await rig.repository.feed()).updatedAt).toBeNull();
