@@ -48,18 +48,16 @@ it('shows Settings in its tab', async () => {
 });
 
 it('keeps a tab bar with four named tabs', async () => {
-  await renderRouter('src/app');
-  // The list keeps its rows in a property, and an amount in a row is a `bigint`.
-  const tabs = JSON.stringify(screen.toJSON(), (_name, value: unknown) =>
-    typeof value === 'bigint' ? String(value) : value,
-  );
+  // Not Home: a screen that can be pulled down has properties that are not JSON.
+  await renderRouter('src/app', { initialUrl: '/transfer' });
+  const tabs = JSON.stringify(screen.toJSON());
   for (const name of ['Home', 'Transactions', 'Transfer', 'Settings']) {
     expect(tabs).toContain(`"title":"${name}"`);
   }
   await act(() => {
-    router.navigate('/transfer');
+    router.navigate('/settings');
   });
-  expect(screen.getByTestId('screen-transfer')).toBeOnTheScreen();
+  expect(screen.getByTestId('screen-settings')).toBeOnTheScreen();
 });
 
 it('opens the gallery from Settings in development', async () => {
