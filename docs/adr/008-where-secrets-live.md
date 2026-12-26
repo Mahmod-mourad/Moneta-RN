@@ -17,8 +17,9 @@ The two platforms differ in ways that a shared JavaScript API hides:
 - **`expo-secure-store`** behind a port, `SecretStore`. Values are in the Keychain on iOS, and encrypted with a key of the Keystore on Android.
 - **Readable after the first unlock, on this device only** (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`). A backup of iOS holds them only locked with a key of this phone, so another phone cannot read them.
 - **Both tokens are one item**, so a crash between two writes cannot leave a new access token beside an old refresh token. What comes back is checked. An item this version cannot read is removed and the person signs in.
+- **The name, email and id of the person are kept here too.** The app opens from them at once, also without a connection, and asks the bank quietly. They are deleted together with the tokens. The rest of the saved data is in SQLite (ADR 010).
 - **The first start of an installation throws away what it finds.** A marker lives in the ordinary store, which goes away with the app. No marker means a new installation. The old secrets are overwritten before anything can read them, and the marker is written last. When storage fails on the way, this launch does not use saved tokens, because nobody can say whose they are.
-- **`allowBackup` is off on Android.** Everything else in the app comes from the bank again. From Android 12 on, some phones ignore it when they copy straight to a new phone. There the rules that `expo-secure-store` adds leave its file out.
+- **`allowBackup` is off on Android.** Everything else comes from the bank again. From Android 12 on, some phones ignore it when they copy straight to a new phone. There the rules that `expo-secure-store` adds leave its file out.
 - The app lock setting is kept here too, not with the language and the appearance. It belongs to the phone and not to an account, so it stays on after logging out.
 
 ## Alternatives considered
