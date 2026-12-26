@@ -22,7 +22,7 @@ function start({ isSaved = false, isLockOn = false, inSettings = false } = {}) {
   const show = () =>
     render(
       <I18nextProvider i18n={createI18n('en')}>
-        <AuthProvider auth={{ session, lock, guard: phone.guard }}>
+        <AuthProvider auth={{ session, lock }}>
           <SessionGate>{inSettings ? <AccountSection /> : <Text>The app</Text>}</SessionGate>
         </AuthProvider>
       </I18nextProvider>,
@@ -118,16 +118,18 @@ it('explains a setting that cannot be read, and shows it as on', async () => {
 
 it('shows the lock as off, and fixed, on a phone that has no passcode any more', async () => {
   const { phone, show } = start({ isSaved: true, isLockOn: true, inSettings: true });
-  phone.check = 'none';
+  phone.hasScreenLock = false;
   await show();
   const lockSwitch = screen.getByRole('switch', { name: 'Lock the app' });
   expect(lockSwitch).toBeDisabled();
   expect(lockSwitch.props['value']).toBe(false);
 });
 
-it('offers the lock on a phone that cannot say what it checks with', async () => {
+it('offers the lock on a phone that cannot say whether it has a screen lock', async () => {
   const { phone, show } = start({ isSaved: true, inSettings: true });
-  phone.check = 'unknown';
+  phone.guard.hasScreenLock = () => {
+    throw new Error('no activity');
+  };
   await show();
   expect(screen.getByRole('switch', { name: 'Lock the app' })).toBeEnabled();
 });

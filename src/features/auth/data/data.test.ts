@@ -104,25 +104,14 @@ describe('the first start of an installation', () => {
 describe('the owner of the phone', () => {
   const device = (changes: Partial<OwnerDevice> = {}): OwnerDevice => ({
     hasScreenLock: () => true,
-    isEnrolled: () => Promise.resolve(true),
-    hasFace: () => Promise.resolve(true),
-    hasFingerprint: () => Promise.resolve(false),
     authenticate: () => Promise.resolve({ success: true }),
     ...changes,
   });
   const guardOf = (changes: Partial<OwnerDevice>) =>
     createDeviceOwnerGuard(device(changes), () => 'إلغاء');
-  const no = () => Promise.resolve(false);
-  const yes = () => Promise.resolve(true);
 
-  it.each([
-    ['none', { hasScreenLock: () => false }],
-    ['passcode', { isEnrolled: no }],
-    ['face', {}],
-    ['fingerprint', { hasFace: no, hasFingerprint: yes }],
-    ['unknown', { hasFingerprint: yes }],
-  ])('is checked with: %s', async (check, changes) => {
-    expect(await guardOf(changes).check()).toBe(check);
+  it.each([true, false])('can be checked when the phone has a screen lock: %s', (hasLock) => {
+    expect(guardOf({ hasScreenLock: () => hasLock }).hasScreenLock()).toBe(hasLock);
   });
 
   it.each([

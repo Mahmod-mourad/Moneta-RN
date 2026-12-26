@@ -33,7 +33,7 @@ async function start({ isSaved = false, isLockOn = false, prepare, children }: S
   const lock = new AppLock(phone.repository, phone.guard, phone.now);
   await render(
     <I18nextProvider i18n={createI18n('en')}>
-      <AuthProvider auth={{ session, lock, guard: phone.guard }}>
+      <AuthProvider auth={{ session, lock }}>
         <SessionGate>{children ?? <Text>The app</Text>}</SessionGate>
       </AuthProvider>
     </I18nextProvider>,
@@ -211,6 +211,22 @@ describe('the account in Settings', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('asks once when it is tapped twice', async () => {
+    const { phone } = await open();
+    const answering = Promise.withResolvers<undefined>();
+    phone.before = answering.promise;
+    await fireEvent(lockSwitch(), 'valueChange', true);
+    await fireEvent(lockSwitch(), 'valueChange', true);
+    await act(async () => {
+      answering.resolve(undefined);
+      await answering.promise;
+    });
+    expect(phone.reasons).toHaveLength(1);
+    expect(lockSwitch().props['value']).toBe(true);
+    await fireEvent(lockSwitch(), 'valueChange', false);
+    expect(phone.reasons).toHaveLength(2);
+  });
+
   it('turns it off only for the owner', async () => {
     const { phone, lock } = await open();
     await fireEvent(lockSwitch(), 'valueChange', true);
@@ -226,10 +242,10 @@ describe('the account in Settings', () => {
   });
 
   it('cannot turn it on without a passcode, and can as soon as there is one', async () => {
-    const { phone, lock } = await open({ prepare: (_, device) => (device.check = 'none') });
+    const { phone, lock } = await open({ prepare: (_, device) => (device.hasScreenLock = false) });
     expect(lockSwitch()).toBeDisabled();
     expect(screen.getByText(/Set a passcode/)).toBeOnTheScreen();
-    phone.check = 'passcode';
+    phone.hasScreenLock = true;
     await act(async () => {
       lock.left();
       await lock.cameBack();

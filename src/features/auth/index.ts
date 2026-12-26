@@ -34,5 +34,5 @@ export function createAuth(ports: AuthPorts): Auth {
   const session = createSessionStore(createRemoteAuthRepository(ports.client));
   const lock = new AppLock(createLockRepository(ports.secrets), guard, ports.elapsedMs);
   connectPhone(session, lock, ports);
-  return { session, lock, guard };
+  return { session, lock };
 }

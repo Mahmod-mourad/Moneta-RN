@@ -2,13 +2,11 @@ import { createContext, type ReactNode, useContext, useSyncExternalStore } from 
 
 import type { SessionState } from '../domain/session-state';
 import type { AppLock, LockState } from '../service/app-lock';
-import type { OwnerGuard } from '../service/lock-ports';
 import type { SessionStore } from '../service/session-store';
 
 export interface AuthServices {
   readonly session: SessionStore;
   readonly lock: AppLock;
-  readonly guard: OwnerGuard;
 }
 
 const AuthContext = createContext<AuthServices | null>(null);

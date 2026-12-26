@@ -28,6 +28,13 @@ describe('at launch', () => {
     const lock = new AppLock(phone.repository, phone.guard, phone.now);
     expect([lock.isOn(), lock.getState().isLocked]).toEqual([null, true]);
   });
+
+  it('is open on a phone without a screen lock, because nobody could unlock it', () => {
+    const phone = createFakePhone({ isOn: true });
+    phone.hasScreenLock = false;
+    const lock = new AppLock(phone.repository, phone.guard, phone.now);
+    expect(lock.getState().isLocked).toBe(false);
+  });
 });
 
 describe('coming back', () => {
@@ -49,14 +56,18 @@ describe('coming back', () => {
     expect(lock.getState().isLocked).toBe(true);
   });
 
-  it('is locked before the phone has answered whether it can check', async () => {
+  it('is locked at once, before anything is drawn', async () => {
     const { phone, lock } = await open();
-    phone.check = 'none';
     lock.left();
     phone.time = 60_000;
-    const back = lock.cameBack();
+    void lock.cameBack();
     expect(lock.getState().isLocked).toBe(true);
-    await back;
+  });
+
+  it('stays open when the screen lock of the phone was taken away meanwhile', async () => {
+    const { phone, lock, away } = await open();
+    phone.hasScreenLock = false;
+    await away(60_000);
     expect(lock.getState().isLocked).toBe(false);
   });
 

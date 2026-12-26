@@ -9,10 +9,7 @@ import { createPlatformPorts } from './platform-ports';
 
 jest.mock('expo-sqlite/kv-store');
 jest.mock('expo-local-authentication', () => ({
-  AuthenticationType: { FINGERPRINT: 1, FACIAL_RECOGNITION: 2 },
   authenticateAsync: jest.fn(() => Promise.resolve({ success: true })),
-  isEnrolledAsync: jest.fn(() => Promise.resolve(true)),
-  supportedAuthenticationTypesAsync: jest.fn(() => Promise.resolve([2])),
 }));
 
 it('measures the time away with the clock that goes on while the phone sleeps', () => {

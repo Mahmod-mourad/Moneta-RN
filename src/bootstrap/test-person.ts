@@ -26,9 +26,6 @@ export function createTestSecrets(values: Record<string, string>): AppPorts['sec
 /** A phone with a face set up, whose owner is always there. */
 export const testOwner: AppPorts['owner'] = {
   hasScreenLock: () => true,
-  isEnrolled: () => Promise.resolve(true),
-  hasFace: () => Promise.resolve(true),
-  hasFingerprint: () => Promise.resolve(false),
   authenticate: () => Promise.resolve({ success: true }),
 };
 

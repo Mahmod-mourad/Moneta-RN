@@ -21,9 +21,6 @@ it.each<[Failed, OwnerAnswer]>([
 ])('%s counts as %s', async (error, answer) => {
   const device = {
     hasScreenLock: () => true,
-    isEnrolled: () => Promise.resolve(true),
-    hasFace: () => Promise.resolve(true),
-    hasFingerprint: () => Promise.resolve(false),
     authenticate: () => Promise.resolve({ success: false, error } as const),
   };
   const guard = createDeviceOwnerGuard(device, () => 'Cancel');

@@ -66,14 +66,14 @@ describe('the app lock', () => {
   });
 
   it('counts when it is on, and when nobody can tell', () => {
-    expect(isLockEnforced(true, 'face')).toBe(true);
-    expect(isLockEnforced(null, 'passcode')).toBe(true);
-    expect(isLockEnforced(true, 'unknown')).toBe(true);
-    expect(isLockEnforced(false, 'face')).toBe(false);
+    expect(isLockEnforced(true, true)).toBe(true);
+    expect(isLockEnforced(null, true)).toBe(true);
+    expect(isLockEnforced(true, null)).toBe(true);
+    expect(isLockEnforced(false, true)).toBe(false);
   });
 
   it('never counts on a phone without a screen lock, because nobody could open it', () => {
-    expect(isLockEnforced(true, 'none')).toBe(false);
-    expect(isLockEnforced(null, 'none')).toBe(false);
+    expect(isLockEnforced(true, false)).toBe(false);
+    expect(isLockEnforced(null, false)).toBe(false);
   });
 });

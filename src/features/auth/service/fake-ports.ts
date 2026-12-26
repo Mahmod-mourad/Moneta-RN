@@ -1,4 +1,4 @@
-import type { OwnerAnswer, OwnerCheck } from '../domain/app-lock';
+import type { OwnerAnswer } from '../domain/app-lock';
 import type { Profile } from '../domain/session-state';
 import type { AuthRepository } from './auth-repository';
 import type { LockRepository, OwnerGuard } from './lock-ports';
@@ -52,7 +52,7 @@ export function createFakePhone({ isOn = true } = {}) {
   const fake = {
     isOn,
     isBroken: false,
-    check: 'face' as OwnerCheck,
+    hasScreenLock: true,
     answer: 'confirmed' as OwnerAnswer,
     reasons: [] as string[],
     before: Promise.resolve() as Promise<unknown>,
@@ -69,7 +69,7 @@ export function createFakePhone({ isOn = true } = {}) {
     },
   };
   const guard: OwnerGuard = {
-    check: () => Promise.resolve(fake.check),
+    hasScreenLock: () => fake.hasScreenLock,
     ask: async (reason) => {
       fake.reasons.push(reason);
       await fake.before;

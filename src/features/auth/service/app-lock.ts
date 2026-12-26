@@ -10,6 +10,14 @@ export interface LockState {
 
 const OPEN: LockState = { isLocked: false, isAsking: false, problem: null };
 
+function orNull<T>(read: () => T): T | null {
+  try {
+    return read();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Locks the app after it was away. `now` is a clock that a person cannot turn back, and that goes
  * on while the phone sleeps.
@@ -27,7 +35,7 @@ export class AppLock {
     private readonly guard: OwnerGuard,
     private readonly now: () => number,
   ) {
-    this.state = { ...OPEN, isLocked: this.isOn() !== false };
+    this.state = { ...OPEN, isLocked: this.counts() };
   }
 
   getState = (): LockState => this.state;
@@ -53,11 +61,7 @@ export class AppLock {
     this.leftAt = null;
     this.tell();
     if (this.state.isLocked) return this.askNow();
-    if (!mustLockAfter(away) || this.isOn() === false) return;
-    // Locked first and asked after: the answer of the phone takes a moment.
-    this.set({ ...OPEN, isLocked: true });
-    const check = await this.guard.check().catch(() => 'unknown' as const);
-    if (!isLockEnforced(this.isOn(), check)) this.set(OPEN);
+    if (mustLockAfter(away) && this.counts()) this.set({ ...OPEN, isLocked: true });
   };
 
   unlock = async (reason: string): Promise<void> => {
@@ -88,13 +92,10 @@ export class AppLock {
   };
 
   /** `null` when the choice cannot be read. */
-  isOn = (): boolean | null => {
-    try {
-      return this.repository.isOn();
-    } catch {
-      return null;
-    }
-  };
+  isOn = (): boolean | null => orNull(() => this.repository.isOn());
+
+  /** `null` when the phone cannot say it. */
+  hasScreenLock = (): boolean | null => orNull(() => this.guard.hasScreenLock());
 
   /** Asks once before the lock is on, so that nobody turns on a lock they cannot open. */
   turnOn = async (reason: string): Promise<OwnerAnswer | 'notSaved'> => {
@@ -108,6 +109,10 @@ export class AppLock {
     const isAllowed = answer === 'confirmed' || answer === 'noScreenLock';
     return isAllowed && !this.save(false) ? 'notSaved' : answer;
   };
+
+  private counts(): boolean {
+    return isLockEnforced(this.isOn(), this.hasScreenLock());
+  }
 
   private async askNow(): Promise<void> {
     const reason = this.wanted;

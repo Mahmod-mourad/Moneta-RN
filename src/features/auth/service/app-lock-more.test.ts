@@ -14,11 +14,13 @@ async function open() {
   return { phone, lock, away };
 }
 
-it('stays locked when the phone breaks while it is asked what it can check', async () => {
+it('locks when the phone breaks while it is asked for its screen lock', async () => {
   const { phone, lock, away } = await open();
-  phone.guard.check = () => Promise.reject(new Error('no activity'));
+  phone.guard.hasScreenLock = () => {
+    throw new Error('no activity');
+  };
   await away(31_000);
-  expect(lock.getState().isLocked).toBe(true);
+  expect([lock.hasScreenLock(), lock.getState().isLocked]).toEqual([null, true]);
 });
 
 it('does not add up short trips', async () => {
