@@ -18,6 +18,7 @@ function Done({ onDone }: { onDone: () => void }) {
     <Button
       testID="filter-done"
       kind="secondary"
+      isInHeader
       title={t('transactions.filter.done')}
       onPress={onDone}
     />

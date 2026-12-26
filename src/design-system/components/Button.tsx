@@ -1,7 +1,15 @@
 import { ActivityIndicator, Platform, Pressable, StyleSheet } from 'react-native';
 
 import { useTheme } from '../theme';
-import { type ColorRole, minTouchTarget, opacity, radius, spacing, transparent } from '../tokens';
+import {
+  type ColorRole,
+  headerTextScale,
+  minTouchTarget,
+  opacity,
+  radius,
+  spacing,
+  transparent,
+} from '../tokens';
 import { AppText } from './AppText';
 
 /** `secondary` is text only. `destructive` is for something that cannot be undone. */
@@ -16,6 +24,8 @@ export interface ButtonProps {
   disabled?: boolean;
   /** Shows a spinner and ignores taps. */
   loading?: boolean;
+  /** A header has a fixed height, so the words stop growing where they would be cut. */
+  isInHeader?: boolean;
   testID?: string;
 }
 
@@ -27,7 +37,7 @@ const LOOK: Record<ButtonKind, { fill: ColorRole | null; content: ColorRole }> =
 
 export function Button(props: ButtonProps) {
   const { title, spokenAs = title, onPress, kind = 'primary', testID } = props;
-  const { disabled = false, loading = false } = props;
+  const { disabled = false, loading = false, isInHeader = false } = props;
   const { colors } = useTheme();
   const { fill, content } = LOOK[kind];
   const blocked = disabled || loading;
@@ -49,7 +59,12 @@ export function Button(props: ButtonProps) {
       ]}
     >
       {loading ? <ActivityIndicator color={colors[content]} /> : null}
-      <AppText variant="headline" tone={content} style={styles.title}>
+      <AppText
+        variant="headline"
+        tone={content}
+        style={styles.title}
+        {...(isInHeader && { maxFontSizeMultiplier: headerTextScale })}
+      >
         {title}
       </AppText>
     </Pressable>

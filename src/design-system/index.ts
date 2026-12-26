@@ -20,4 +20,5 @@ export { DirectionProvider, useVerticalScroll } from './direction';
 export { useSideInsets } from './components/SafeArea';
 export { useTheme } from './theme';
 export { useAnnounce } from './use-announce';
+export { useLargeText } from './use-large-text';
 export { colors, minTouchTarget, spacing } from './tokens';

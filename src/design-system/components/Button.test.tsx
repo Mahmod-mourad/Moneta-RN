@@ -24,6 +24,11 @@ it('is at least one touch target high, with no fixed height to clip large text',
   expect(screen.getByText('Send').props['numberOfLines']).toBeUndefined();
 });
 
+it('can stop its words from growing, for a place with a fixed height', async () => {
+  await render(<Button title="Done" isInHeader onPress={jest.fn()} />);
+  expect(screen.getByText('Done')).toHaveProp('maxFontSizeMultiplier', 1.353);
+});
+
 it.each([
   ['disabled', { disabled: true }],
   ['loading', { loading: true }],

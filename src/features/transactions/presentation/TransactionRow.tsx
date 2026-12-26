@@ -2,7 +2,14 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { formatShortDay } from '@/core/format-date';
-import { AmountLabel, AppText, GroupedRow, PressableRow, spacing } from '@/design-system';
+import {
+  AmountLabel,
+  AppText,
+  GroupedRow,
+  PressableRow,
+  spacing,
+  useLargeText,
+} from '@/design-system';
 import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
@@ -31,6 +38,7 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
   const dayOrAccount = withDay ? formatShortDay(bookedAt, language) : accountName;
   const details = [category, dayOrAccount].filter((detail) => detail !== undefined);
   const spoken = useSpokenTransaction()(transaction, details);
+  const isStacked = useLargeText();
   return (
     <GroupedRow isFirst={isFirst} isLast={isLast}>
       <PressableRow
@@ -40,15 +48,15 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
         onPress={() => {
           onOpen(id);
         }}
-        style={styles.row}
+        style={[styles.row, isStacked && styles.stacked]}
       >
-        <View style={styles.names}>
+        <View style={isStacked ? null : styles.names}>
           <AppText>{merchant || description}</AppText>
           <AppText variant="caption" tone="textSecondary">
             {details.join(' · ')}
           </AppText>
         </View>
-        <View style={styles.amount}>
+        <View style={isStacked ? null : styles.amount}>
           <AmountLabel kind="movementInList" money={amount} language={language} />
         </View>
       </PressableRow>
@@ -58,8 +66,10 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
 
 const styles = StyleSheet.create({
   row: { flexWrap: 'wrap', rowGap: 0, paddingVertical: spacing.sm + spacing.xs },
-  // Long words wrap beside the amount. Only an amount that needs more than half of the row, at a
-  // large text size, goes under them. In both places it stays in its column.
+  // Long words wrap beside the amount. An amount that needs more than half of the row goes under
+  // them. In both places it stays in its column.
   names: { flexGrow: 1, flexShrink: 1, flexBasis: '50%' },
   amount: { marginStart: 'auto' },
+  // At the largest sizes the wrapping above is not enough: the name was one letter wide on iOS.
+  stacked: { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'flex-start' },
 });

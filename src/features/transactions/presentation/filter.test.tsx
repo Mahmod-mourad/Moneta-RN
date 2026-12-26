@@ -172,5 +172,9 @@ it.each([
   const onDone = jest.fn();
   await show(<FilterScreen onDone={onDone} />, { rows: {} });
   expect(screen.queryAllByTestId('filter-done')).toHaveLength(count);
+  // The header does not grow with the text, so a larger word would be cut.
+  if (count === 1) {
+    expect(screen.getByText('Done')).toHaveProp('maxFontSizeMultiplier', 1.353);
+  }
   platform.restore();
 });

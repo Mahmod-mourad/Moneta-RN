@@ -31,6 +31,16 @@ it.each([
   expect(screen.getByText(text)).toHaveStyle({ color, fontVariant: ['tabular-nums'] });
 });
 
+// At the largest text a total is wider than the screen, and a number in two pieces is not read.
+it('stays on one line and becomes smaller instead of breaking or being cut', async () => {
+  await render(<AmountLabel kind="total" money={Money.of(-35469375n, 'EUR')} language="en" />);
+  const amount = screen.getByText('-€354,693.75');
+  expect(amount).toHaveProp('numberOfLines', 1);
+  expect(amount).toHaveProp('adjustsFontSizeToFit', true);
+  expect(amount).toHaveProp('minimumFontScale', 0.25);
+  expect(amount).toHaveStyle({ flexShrink: 1 });
+});
+
 it('draws the currency smaller than the number', async () => {
   await render(<AmountLabel money={Money.of(500n, 'EUR')} language="en" />);
   expect(screen.getByText('€')).toHaveStyle({ fontSize: typography.amountCurrency.fontSize });

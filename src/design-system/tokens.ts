@@ -133,6 +133,12 @@ export const typography = {
   amountCurrency: { fontSize: 15, fontWeight: '600' },
 } as const;
 
+/**
+ * The largest scale of the text in a header, which does not grow. It is the last size of iOS before
+ * its accessibility sizes.
+ */
+export const headerTextScale = 1.353;
+
 export const dynamicTypeRamp = {
   largeTitle: 'largeTitle',
   title: 'title2',

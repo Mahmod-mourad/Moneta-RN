@@ -29,16 +29,29 @@ function toneOf(money: Money, isMovement: boolean): ColorRole {
   return money.isNegative ? 'danger' : 'textPrimary';
 }
 
+/** A quarter is still larger than the usual size when the text is at its largest. */
+const SMALLEST = 0.25;
+
 /**
  * An amount, written for the app's language, with the currency smaller than the number. The sign
  * carries the meaning, colour only helps.
+ *
+ * It is one line. A number that breaks in two is misread, and one that is cut is wrong, so an
+ * amount that does not fit becomes smaller.
  */
 export function AmountLabel({ money, language, kind = 'balance' }: AmountLabelProps) {
   const isMovement = kind === 'movement' || kind === 'movementInList';
   const variant = VARIANT[kind];
   const currency = variant === 'total' ? styles.currencyOfTotal : styles.currency;
   return (
-    <AppText variant={variant} tone={toneOf(money, isMovement)}>
+    <AppText
+      variant={variant}
+      tone={toneOf(money, isMovement)}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={SMALLEST}
+      style={styles.amount}
+    >
       {formatMoneyParts(money, language, { withPlus: isMovement }).map((part) =>
         part.isCurrency ? (
           <Text key="currency" style={currency}>
@@ -53,6 +66,7 @@ export function AmountLabel({ money, language, kind = 'balance' }: AmountLabelPr
 }
 
 const styles = StyleSheet.create({
+  amount: { flexShrink: 1 },
   currency: typography.amountCurrency,
   currencyOfTotal: typography.title,
 });
