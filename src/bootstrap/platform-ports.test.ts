@@ -49,3 +49,12 @@ it('tells going away from coming back, and neither from the app switcher', () =>
   expect(say('background')).toEqual([1, 0]);
   expect(say('active')).toEqual([1, 1]);
 });
+
+it('hears that the app is away when the person left while it was starting', () => {
+  const { currentState } = AppState;
+  AppState.currentState = 'background';
+  const away = jest.fn();
+  createPlatformPorts().onBackground(away);
+  AppState.currentState = currentState;
+  expect(away).toHaveBeenCalledTimes(1);
+});

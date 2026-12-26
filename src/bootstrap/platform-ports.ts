@@ -35,7 +35,11 @@ export function createPlatformPorts(): AppPorts {
     },
     phoneLanguages: () => getLocales().map((locale) => locale.languageTag),
     onForeground: onAppState('active'),
-    onBackground: onAppState('background'),
+    onBackground: (listener) => {
+      onAppState('background')(listener);
+      // A person can leave while the app still starts, before anybody listens.
+      if (AppState.currentState === 'background') listener();
+    },
     secrets,
     owner: ownerDevice,
     elapsedMs,
