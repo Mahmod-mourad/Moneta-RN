@@ -41,6 +41,13 @@ Most of the first build was downloading over a slow connection, and the Android 
 - **Text direction follows `I18nManager` on iOS** and no longer the device language alone. The app sets it, see [ADR 003](adr/003-language-switch-in-place.md).
 - `create-expo-app` may still produce an SDK 57 project. This repo was set up by hand on 58.
 
+## Packages that are changed here
+
+Both kinds are in `pnpm-workspace.yaml`, each with its reason.
+
+- **`expo-symbols`, one line** (`patches/`). On Android it draws an icon as a letter, in a box of a fixed size. With large text the letter grew, the box did not, and the icon was cut off. pnpm stops the installation when a new version no longer fits the patch.
+- **Newer versions of three packages** that only build and test tools pull in, because of known vulnerabilities.
+
 Sources: [Expo SDK 58 changelog](https://expo.dev/changelog/sdk-58), [Expo version table](https://docs.expo.dev/versions/v58.0.0/), `node_modules/react-native/gradle/libs.versions.toml`.
 
 ## Not verified
