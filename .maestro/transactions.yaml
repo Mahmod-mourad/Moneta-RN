@@ -25,13 +25,14 @@ appId: com.moneta.rn
 - tapOn:
     id: 'transaction-tx_.*'
     index: 0
-- assertVisible: 'Reference'
+# iOS reads the name and the value as one text.
+- assertVisible: 'Reference.*'
 - takeScreenshot: '3-details'
 - back:
     optional: true
 - runFlow:
     when:
-      visible: 'Reference'
+      visible: 'Reference.*'
     commands:
       - tapOn: 'Transactions'
 
