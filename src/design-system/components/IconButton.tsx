@@ -13,22 +13,31 @@ export interface IconButtonProps {
   testID?: string;
 }
 
-/** A button without words, for a header or beside a value. */
+/**
+ * A button without words, for a header or beside a value. On Android it has the colour of the icons
+ * that the system draws in a header, on iOS that of everything that reacts to a tap.
+ */
 export function IconButton({ name, label, onPress, testID }: IconButtonProps) {
   const { colors } = useTheme();
+  const tint = Platform.OS === 'android' ? colors.textPrimary : colors.accent;
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      android_ripple={{ color: colors.border, borderless: true, radius: minTouchTarget / 2 }}
+      android_ripple={{
+        color: tint,
+        alpha: opacity.ripple,
+        borderless: true,
+        radius: minTouchTarget / 2,
+      }}
       style={({ pressed }) => [
         styles.button,
         pressed && Platform.OS === 'ios' && { opacity: opacity.pressed },
       ]}
     >
-      <SymbolView name={name} size={icon.size} tintColor={colors.accent} />
+      <SymbolView name={name} size={icon.size} tintColor={tint} />
     </Pressable>
   );
 }

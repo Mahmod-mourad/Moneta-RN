@@ -2,6 +2,9 @@
  * The Android theme that expo generates is the one from before Material 3: a dialog of the system
  * has square corners and green capitals. This gives system dialogs, and everything else Android
  * colours by itself, the look of the rest of the app.
+ *
+ * In Material 3 a header is 64dp high, but its buttons are still 56dp. Android then puts the back
+ * arrow in the middle of 64dp and the title in the middle of 56dp. `AppToolbar` gives both 64dp.
  */
 const { mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -28,6 +31,10 @@ const DIALOG_BACKGROUND = `<?xml version="1.0" encoding="utf-8"?>
 
 const STYLES = [
   {
+    $: { name: 'AppToolbar', parent: 'Widget.Material3.Toolbar' },
+    item: [{ $: { name: 'maxButtonHeight' }, _: '?attr/actionBarSize' }],
+  },
+  {
     $: { name: 'AppDialog', parent: 'ThemeOverlay.Material3.Dialog.Alert' },
     item: [
       { $: { name: 'colorPrimary' }, _: '@color/accent' },
@@ -39,6 +46,12 @@ const STYLES = [
     $: { name: 'AppDialogButton', parent: 'Widget.Material3.Button.TextButton.Dialog' },
     item: [{ $: { name: 'android:textColor' }, _: '@color/accent' }],
   },
+];
+
+const APP_ITEMS = [
+  { $: { name: 'colorAccent' }, _: '@color/accent' },
+  { $: { name: 'alertDialogTheme' }, _: '@style/AppDialog' },
+  { $: { name: 'toolbarStyle' }, _: '@style/AppToolbar' },
 ];
 
 const setColor = (accent) => (config) => {
@@ -57,11 +70,8 @@ const withStyles = (config) =>
     const app = others.find((style) => style.$.name === 'AppTheme');
     if (app === undefined) throw new Error('with-android-theme: there is no style AppTheme');
     app.$.parent = 'Theme.Material3.DynamicColors.DayNight.NoActionBar';
-    app.item = [
-      ...app.item.filter((item) => !['colorAccent', 'alertDialogTheme'].includes(item.$.name)),
-      { $: { name: 'colorAccent' }, _: '@color/accent' },
-      { $: { name: 'alertDialogTheme' }, _: '@style/AppDialog' },
-    ];
+    const ours = APP_ITEMS.map((item) => item.$.name);
+    app.item = [...app.item.filter((item) => !ours.includes(item.$.name)), ...APP_ITEMS];
     resources.style = [...others, ...STYLES];
     return result;
   });
