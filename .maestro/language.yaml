@@ -9,11 +9,12 @@ appId: com.moneta.rn
 - assertVisible: 'اللغة'
 - takeScreenshot: 'settings-arabic'
 - tapOn: 'الرئيسية'
-- assertVisible: 'الإجمالي'
+# iOS reads the word and the amount as one text.
+- assertVisible: 'الإجمالي.*'
 - takeScreenshot: 'home-arabic'
 # launch.yaml stops the app before it opens it.
 - runFlow: launch.yaml
-- assertVisible: 'الإجمالي'
+- assertVisible: 'الإجمالي.*'
 - tapOn: 'الإعدادات'
 - assertVisible: 'اللغة'
 - takeScreenshot: 'settings-arabic-relaunched'
