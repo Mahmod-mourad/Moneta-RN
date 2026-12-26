@@ -15,20 +15,22 @@ NET=packages/networking/probe
 DS=src/design-system/probe
 WORDS=src/i18n/probe
 NATIVE=modules/probe
-for d in "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE"; do
+API=src/api/probe
+SAVED=src/database/probe
+for d in "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE" "$API" "$SAVED"; do
   [ -e "$d" ] && { echo "$d already exists, not touching it" >&2; exit 2; }
 done
 made_packages=0
 [ -d packages ] || made_packages=1
 log=$(mktemp)
 cleanup() {
-  rm -rf "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE" "$log" "$log".*
+  rm -rf "$A" "$B" "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE" "$API" "$SAVED" "$log" "$log".*
   [ "$made_packages" -eq 1 ] && rmdir packages/networking packages 2>/dev/null
   return 0
 }
 trap cleanup EXIT
 
-mkdir -p "$A"/{domain,service,data,presentation} "$B"/domain "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE"
+mkdir -p "$A"/{domain,service,data,presentation} "$B"/domain "$CORE" "$OUT" "$NET" "$DS" "$WORDS" "$NATIVE" "$API" "$SAVED"
 echo "export const b = 1;" >"$B/domain/b.ts"
 echo "export { b } from './domain/b';" >"$B/index.ts"
 echo "import { View } from 'react-native'; export const v = View;" >"$A/domain/framework.ts"
@@ -64,6 +66,9 @@ echo "import { useState } from 'react'; export const hook = useState;" >"$A/data
 echo "import { router } from 'expo-router'; export const go = router;" >"$A/data/route.ts"
 echo "import { b } from '@/features/probe-b'; export const i = b;" >"$WORDS/feature.ts"
 echo "import { b } from '../../src/features/probe-b'; export const m = b;" >"$NATIVE/feature.ts"
+echo "import { b } from '@/features/probe-b'; export const q = b;" >"$API/feature.ts"
+echo "import { b } from '@/features/probe-b'; export const s = b;" >"$SAVED/feature.ts"
+echo "import { PersonDatabase } from '@/database'; export const file = PersonDatabase;" >"$A/presentation/saved.ts"
 echo "import RootLayout from '@/app/_layout'; export const root = RootLayout;" >"$A/service/route.ts"
 echo "import { isDeviceLockSet } from '@modules/moneta-device'; export const has = isDeviceLockSet;" >"$DS/native.ts"
 echo "import { client } from '../../../packages/networking/probe/client'; export const c = client;" >"$DS/net.ts"
@@ -190,6 +195,8 @@ for rule in no-circular domain-is-pure service-has-no-framework presentation-not
   "presentation-not-to-data: $A/presentation/keys.ts" "data-has-no-ui: $A/data/look.ts" \
   "data-has-no-ui: $A/data/hook.ts" "data-has-no-ui: $A/data/route.ts" \
   "shared-knows-no-feature: $WORDS/feature.ts" "shared-knows-no-feature: $NATIVE/feature.ts" \
+  "shared-knows-no-feature: $API/feature.ts" "shared-knows-no-feature: $SAVED/feature.ts" \
+  "presentation-not-to-data: $A/presentation/saved.ts" \
   "shared-knows-no-feature: $NET/n.ts" "shared-knows-no-feature: $CORE/knows.ts" \
   "shared-knows-no-feature: $DS/feature.ts" "nothing-knows-the-shell: $A/service/route.ts" \
   "design-system-knows-only-core: $DS/native.ts" "design-system-knows-only-core: $DS/net.ts" \
