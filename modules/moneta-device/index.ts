@@ -5,6 +5,7 @@ interface MonetaDeviceModule {
   isDeviceLockSet(): boolean;
   elapsedMs(): number;
   setPrivacyCover(isOn: boolean): Promise<void>;
+  uncover(): Promise<void>;
   /** iOS only. */
   setSwitchDirection(isRightToLeft: boolean): Promise<void>;
   /** Android only. */
@@ -27,9 +28,17 @@ export function elapsedMs(): number {
   return native.elapsedMs();
 }
 
-/** While it is on, the app switcher shows no content of the app. */
+/**
+ * While it is on, the app switcher shows no content of the app, and an app that comes back from the
+ * background stays covered until `uncover`.
+ */
 export function setPrivacyCover(isOn: boolean): Promise<void> {
   return native.setPrivacyCover(isOn);
+}
+
+/** Takes the cover away after the app came back. Does nothing when the app was left again. */
+export function uncover(): Promise<void> {
+  return native.uncover();
 }
 
 /** On Android a switch follows the views around it by itself. */

@@ -25,6 +25,11 @@ public class MonetaDeviceModule: Module {
     }
     .runOnQueue(.main)
 
+    AsyncFunction("uncover") {
+      self.cover.uncover()
+    }
+    .runOnQueue(.main)
+
     AsyncFunction("setSwitchDirection") { (isRightToLeft: Bool) in
       SwitchDirection.set(isRightToLeft ? .forceRightToLeft : .forceLeftToRight)
     }

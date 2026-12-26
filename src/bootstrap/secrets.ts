@@ -11,7 +11,7 @@ import type { SecretStore } from '@/features/auth';
 
 /**
  * Readable after the first unlock, because work in the background may need it while the phone is
- * locked. Never in a backup, and never on another phone.
+ * locked. A backup holds it only locked with a key of this phone, so no other phone can read it.
  */
 const OPTIONS = { keychainAccessible: AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 

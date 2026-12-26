@@ -17,6 +17,7 @@ export const ownerDevice: OwnerDevice = {
   hasFace: () => supports(AuthenticationType.FACIAL_RECOGNITION),
   hasFingerprint: () => supports(AuthenticationType.FINGERPRINT),
   // The passcode of the phone is the way in when the face or the finger is not recognized.
-  authenticate: (promptMessage) =>
-    authenticateAsync({ promptMessage, disableDeviceFallback: false }),
+  // Without a word for the button the library writes "Cancel", in English.
+  authenticate: (promptMessage, cancelLabel) =>
+    authenticateAsync({ promptMessage, cancelLabel, disableDeviceFallback: false }),
 };

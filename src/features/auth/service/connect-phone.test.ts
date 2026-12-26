@@ -12,11 +12,13 @@ function start() {
   const nothing = (): void => undefined;
   const says = { background: nothing, foreground: nothing };
   const covers: boolean[] = [];
+  const lockedWhenUncovered: boolean[] = [];
   const onSignedOut = jest.fn();
   connectPhone(session, lock, {
     onBackground: (listener) => (says.background = listener),
     onForeground: (listener) => (says.foreground = listener),
     coverInAppSwitcher: (isOn) => covers.push(isOn),
+    uncover: () => lockedWhenUncovered.push(lock.getState().isLocked),
     onSignedOut,
   });
   const away = (ms: number) => {
@@ -24,7 +26,7 @@ function start() {
     phone.time += ms;
     says.foreground();
   };
-  return { session, lock, covers, onSignedOut, away };
+  return { session, lock, covers, lockedWhenUncovered, onSignedOut, away };
 }
 
 it('locks a person who comes back late, and not one who comes back soon', async () => {
@@ -35,6 +37,17 @@ it('locks a person who comes back late, and not one who comes back soon', async 
   expect(lock.getState().isLocked).toBe(false);
   away(31_000);
   expect(lock.getState().isLocked).toBe(true);
+});
+
+it('shows the app again only after the lock has decided', async () => {
+  const { session, lock, lockedWhenUncovered, away } = start();
+  await session.restore();
+  await lock.unlock('Unlock');
+  away(5_000);
+  away(31_000);
+  await session.logOut();
+  away(31_000);
+  expect(lockedWhenUncovered).toEqual([false, true, false]);
 });
 
 it('covers the app in the app switcher only while somebody is signed in', async () => {

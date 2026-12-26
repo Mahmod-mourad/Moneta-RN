@@ -211,10 +211,31 @@ describe('the account in Settings', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('cannot turn it on when the phone has no passcode', async () => {
-    await open({ prepare: (_, device) => (device.check = 'none') });
+  it('turns it off only for the owner', async () => {
+    const { phone, lock } = await open();
+    await fireEvent(lockSwitch(), 'valueChange', true);
+    phone.answer = 'failed';
+    await fireEvent(lockSwitch(), 'valueChange', false);
+    expect(lockSwitch().props['value']).toBe(true);
+    expect(screen.getByRole('alert')).toHaveTextContent(/still on/);
+    phone.answer = 'confirmed';
+    await fireEvent(lockSwitch(), 'valueChange', false);
+    expect(phone.reasons.at(-1)).toBe('Turn off the app lock');
+    expect(lock.isOn()).toBe(false);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('cannot turn it on without a passcode, and can as soon as there is one', async () => {
+    const { phone, lock } = await open({ prepare: (_, device) => (device.check = 'none') });
     expect(lockSwitch()).toBeDisabled();
     expect(screen.getByText(/Set a passcode/)).toBeOnTheScreen();
+    phone.check = 'passcode';
+    await act(async () => {
+      lock.left();
+      await lock.cameBack();
+    });
+    expect(lockSwitch()).toBeEnabled();
+    expect(screen.queryByText(/Set a passcode/)).toBeNull();
   });
 
   it('asks before logging out, and says when it did not work', async () => {

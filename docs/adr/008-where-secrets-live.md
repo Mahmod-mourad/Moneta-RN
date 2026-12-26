@@ -15,10 +15,10 @@ The two platforms differ in ways that a shared JavaScript API hides:
 ## Decision
 
 - **`expo-secure-store`** behind a port, `SecretStore`. Values are in the Keychain on iOS, and encrypted with a key of the Keystore on Android.
-- **Readable after the first unlock, on this device only** (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`). "This device only" keeps them out of backups.
+- **Readable after the first unlock, on this device only** (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`). A backup of iOS holds them only locked with a key of this phone, so another phone cannot read them.
 - **Both tokens are one item**, so a crash between two writes cannot leave a new access token beside an old refresh token. What comes back is checked. An item this version cannot read is removed and the person signs in.
-- **The first start of an installation throws away what it finds.** A marker lives in the ordinary store, which goes away with the app. No marker means a new installation. The old secrets are overwritten before anything can read them, and the marker is written last.
-- **`allowBackup` is off on Android.** Everything else in the app comes from the bank again.
+- **The first start of an installation throws away what it finds.** A marker lives in the ordinary store, which goes away with the app. No marker means a new installation. The old secrets are overwritten before anything can read them, and the marker is written last. When storage fails on the way, this launch does not use saved tokens, because nobody can say whose they are.
+- **`allowBackup` is off on Android.** Everything else in the app comes from the bank again. From Android 12 on, some phones ignore it when they copy straight to a new phone. There the rules that `expo-secure-store` adds leave its file out.
 - The app lock setting is kept here too, not with the language and the appearance. It belongs to the phone and not to an account, so it stays on after logging out.
 
 ## Alternatives considered
@@ -44,4 +44,4 @@ The same choices with the Security framework directly (its ADR 006). Here a libr
 
 ## Interview answer (60 seconds)
 
-"Keychain and Keystore are the easy half. The other half is when a secret has to end. iOS keeps it after the app is deleted, so the first start of an installation wipes what it finds. Android copies it to a new phone without the key, so backup is off. And the two tokens are one item, so they can never be from different sessions."
+"Keychain and Keystore are the easy half. The other half is when a secret has to end. iOS keeps it after the app is deleted, so the first start of an installation wipes what it finds. Android would copy it to a new phone without the key, so it is kept out of backups and transfers. And the two tokens are one item, so they can never be from different sessions."

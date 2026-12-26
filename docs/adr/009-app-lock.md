@@ -1,7 +1,7 @@
 # 009: The lock takes the app away instead of covering it
 
 **Date:** 2026-12-25
-**Status:** Accepted. Checked on an iOS simulator with a simulated face and on an Android emulator with a PIN, not on a phone.
+**Status:** Accepted, changed on 2026-12-26 after a security review: the cover on the way back, the prompt that waits, and the question before the lock is turned off. Checked on an iOS simulator with a simulated face and on an Android emulator with a PIN, not on a phone.
 
 ## Context
 
@@ -16,13 +16,14 @@ Three things go wrong easily:
 ## Decision
 
 - **`SessionGate` shows either the app, or the lock screen, never both.** While it is locked the tabs do not exist, so Android's back button, a link or a screen reader finds nothing behind it.
-- **The lock closes first and asks after**, when the app comes back. The other way round the balances are visible while the phone thinks.
+- **The lock closes first and asks after**, when the app comes back. Until it has decided, native code keeps a plain cover over the app. JavaScript takes it away after the next picture is drawn, because it hears about the return later than the person sees it.
+- **A prompt waits until the app is in front.** Android shows none for an app that is away and never answers, and the lock could not be opened again.
 - **Elapsed time comes from our native module:** `elapsedRealtime` on Android, `CLOCK_MONOTONIC_RAW` on iOS. Both go on during sleep and nobody can set them.
 - **"No screen lock" comes from our native module too**, not from an error of the prompt. Only then the lock lets the person in, because such a phone protects nothing and could never be opened again.
-- **Every doubt locks.** A setting that cannot be read counts as on. A prompt that fails keeps the lock closed.
+- **Every doubt locks.** A setting that cannot be read counts as on. A prompt that fails keeps the lock closed. One case is different: when Android has lost the key, the library gives back nothing at all, and that counts as off. The tokens have the same key and are lost with it, so the app opens on the sign-in screen.
 - **Face or finger first, then the passcode of the phone.** Log out is always possible from the lock screen.
-- **Turning it on asks for the owner once**, so nobody turns on a lock they cannot open. Turning it off asks nothing: that person is already inside the app.
-- **The app switcher** is covered by native code, on while somebody is signed in. On iOS a window of our own appears when the app stops being active. On Android 13 and newer the recents picture is switched off, and before that `FLAG_SECURE` is set. JavaScript hears about the change after the system took the picture.
+- **Turning it on asks for the owner once**, so nobody turns on a lock they cannot open. Turning it off asks too. The Swift app does not, because that person is already inside the app. But a phone that was handed over for a minute would then stay open for good, and the owner would not know.
+- **The app switcher** is covered by native code, on while somebody is signed in. On iOS a window of our own appears when the app stops being active, on Android a view when it is paused. On Android 13 and newer the recents picture is switched off, and before that `FLAG_SECURE` is set. JavaScript hears about the change after the system took the picture.
 
 ## Alternatives considered
 
@@ -35,6 +36,7 @@ Three things go wrong easily:
 - What a person was typing is lost when the lock closes. For a transfer that is acceptable after 30 seconds away. The transfer module has to keep a payment whose result is unknown.
 - The cover also shows for a moment when a system prompt or the notification centre opens on iOS.
 - Android 13 and newer hide the stored picture. Somebody who opens the recents screen straight from the app still sees the running app there until they leave it.
+- There is no time limit while the app is open. The European rules for payment accounts (Regulation 2018/389, article 4) allow five minutes without activity. A real bank would need that too.
 - This protects against somebody holding the phone. It does not protect the tokens: see ADR 008.
 
 ## How it was checked

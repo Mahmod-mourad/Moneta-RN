@@ -3,36 +3,49 @@ import { useEffect, useState } from 'react';
 import type { OwnerCheck } from '../domain/app-lock';
 import { useAuth } from './auth-context';
 
-type Problem = 'notConfirmed' | 'notSaved';
+type Problem = 'notTurnedOn' | 'notTurnedOff' | 'notSaved';
+
+/** How the phone can check its owner now. */
+function useOwnerCheck(): OwnerCheck {
+  const { lock, guard } = useAuth();
+  const [check, setCheck] = useState<OwnerCheck>('unknown');
+  useEffect(() => {
+    let isHere = true;
+    const look = () => {
+      guard.check().then(
+        (next) => {
+          if (isHere) setCheck(next);
+        },
+        () => undefined,
+      );
+    };
+    look();
+    // The person may have set a passcode in the phone's settings and come back.
+    const stop = lock.subscribe(look);
+    return () => {
+      isHere = false;
+      stop();
+    };
+  }, [lock, guard]);
+  return check;
+}
 
 /** The switch "lock the app". It moves only after the phone confirmed its owner. */
-export function useAppLockSetting(reason: string) {
-  const { lock, guard } = useAuth();
+export function useAppLockSetting(reasons: { on: string; off: string }) {
+  const { lock } = useAuth();
   const [isOn, setIsOn] = useState(lock.isOn);
-  const [check, setCheck] = useState<OwnerCheck>('unknown');
+  const check = useOwnerCheck();
   const [problem, setProblem] = useState<Problem | null>(null);
   const [tries, setTries] = useState(0);
 
-  useEffect(() => {
-    let isHere = true;
-    guard.check().then(
-      (next) => {
-        if (isHere) setCheck(next);
-      },
-      () => undefined,
-    );
-    return () => {
-      isHere = false;
-    };
-  }, [guard]);
-
   const change = async (next: boolean) => {
     setProblem(null);
-    const answer = next ? await lock.turnOn(reason) : lock.turnOff();
+    const answer = await (next ? lock.turnOn(reasons.on) : lock.turnOff(reasons.off));
     setIsOn(lock.isOn());
     setTries((count) => count + 1);
     if (answer === 'notSaved') setProblem('notSaved');
-    else if (!['confirmed', 'off', 'cancelled'].includes(answer)) setProblem('notConfirmed');
+    else if (lock.isOn() !== next && answer !== 'cancelled')
+      setProblem(next ? 'notTurnedOn' : 'notTurnedOff');
   };
 
   return {

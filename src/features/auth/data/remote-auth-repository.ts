@@ -14,17 +14,20 @@ async function translated<T>(work: () => Promise<T>): Promise<T> {
 }
 
 export function createRemoteAuthRepository({ send, session }: ApiClient): AuthRepository {
+  const tell = (refreshToken: string) => send(signOutRequest(refreshToken)).catch(() => undefined);
   return {
     hasSession: () => translated(() => session.isActive()),
     loadProfile: () => translated(() => send(profileRequest)),
     signIn: (credentials) =>
       translated(async () => {
-        await session.start(await send(signInRequest(credentials)));
+        const pair = await send(signInRequest(credentials));
         try {
+          await session.start(pair);
           return await send(profileRequest);
         } catch (error) {
           // The person needs to hear about this error, not about one while cleaning up.
           await session.end().catch(() => undefined);
+          void tell(pair.refreshToken);
           throw error;
         }
       }),
@@ -32,7 +35,12 @@ export function createRemoteAuthRepository({ send, session }: ApiClient): AuthRe
       translated(async () => {
         // When it cannot be read, the session still goes from this phone.
         const refreshToken = await session.refreshToken().catch(() => null);
-        await session.end();
+        try {
+          await session.end();
+        } catch (error) {
+          if (refreshToken !== null) void tell(refreshToken);
+          throw error;
+        }
         return async () => {
           if (refreshToken !== null) await send(signOutRequest(refreshToken));
         };

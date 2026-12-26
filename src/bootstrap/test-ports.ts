@@ -52,6 +52,7 @@ export function createTestPorts(options: TestPortOptions = {}) {
       coverInAppSwitcher: (isOn: boolean) => {
         log.push(`cover ${String(isOn)}`);
       },
+      uncover: () => undefined,
       bank: testBank,
     } satisfies AppPorts,
   };

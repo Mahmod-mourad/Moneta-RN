@@ -26,6 +26,33 @@ it('changes the words and the direction at once, both ways, without a restart', 
   expect(directions()).toEqual(['direction ltr', 'direction rtl', 'direction ltr']);
 });
 
+describe('a saved session', () => {
+  const restore = async (breakStorage: boolean) => {
+    const { ports } = createTestPorts();
+    if (breakStorage) {
+      const { storage } = ports;
+      ports.storage = {
+        ...storage,
+        get: (key) => {
+          if (key === 'installed') throw new Error('disk');
+          return storage.get(key);
+        },
+      };
+    }
+    const { auth } = createAppDependencies(ports);
+    await auth.session.restore();
+    return auth.session.getState().status;
+  };
+
+  it('is used at the next start', async () => {
+    expect(await restore(false)).toBe('signedIn');
+  });
+
+  it('is not used when nobody can say whether it belongs to this installation', async () => {
+    expect(await restore(true)).toBe('signedOut');
+  });
+});
+
 it('leaves the language alone when something else changes', () => {
   const { settings, directions } = start(ARABIC);
   settings.changeAppearance('dark');

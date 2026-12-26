@@ -21,6 +21,8 @@ export interface AuthPorts extends PhoneEvents {
   client: ApiClient;
   secrets: SecretStore;
   owner: OwnerDevice;
+  /** The word on the button that closes the prompt of the phone. */
+  cancelWord: () => string;
   /** Milliseconds on a clock that nobody can set and that goes on while the phone sleeps. */
   elapsedMs: () => number;
 }
@@ -28,7 +30,7 @@ export interface AuthPorts extends PhoneEvents {
 export type Auth = AuthServices;
 
 export function createAuth(ports: AuthPorts): Auth {
-  const guard = createDeviceOwnerGuard(ports.owner);
+  const guard = createDeviceOwnerGuard(ports.owner, ports.cancelWord);
   const session = createSessionStore(createRemoteAuthRepository(ports.client));
   const lock = new AppLock(createLockRepository(ports.secrets), guard, ports.elapsedMs);
   connectPhone(session, lock, ports);

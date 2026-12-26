@@ -11,13 +11,14 @@ export interface OwnerDevice {
   isEnrolled: () => Promise<boolean>;
   hasFace: () => Promise<boolean>;
   hasFingerprint: () => Promise<boolean>;
-  authenticate: (reason: string) => Promise<LocalAuthenticationResult>;
+  authenticate: (reason: string, cancel: string) => Promise<LocalAuthenticationResult>;
 }
 
 const CANCELLED = ['user_cancel', 'system_cancel', 'app_cancel'];
 const NOT_RECOGNIZED = ['authentication_failed', 'lockout', 'user_fallback', 'timeout'];
 
-export function createDeviceOwnerGuard(device: OwnerDevice): OwnerGuard {
+/** `cancelWord` is asked each time, because the language can change. */
+export function createDeviceOwnerGuard(device: OwnerDevice, cancelWord: () => string): OwnerGuard {
   return {
     check: async (): Promise<OwnerCheck> => {
       if (!device.hasScreenLock()) return 'none';
@@ -30,7 +31,7 @@ export function createDeviceOwnerGuard(device: OwnerDevice): OwnerGuard {
     ask: async (reason): Promise<OwnerAnswer> => {
       // Asked apart, because "not enrolled" in the answer means something else on each platform.
       if (!device.hasScreenLock()) return 'noScreenLock';
-      const answer = await device.authenticate(reason);
+      const answer = await device.authenticate(reason, cancelWord());
       if (answer.success) return 'confirmed';
       if (CANCELLED.includes(answer.error)) return 'cancelled';
       return NOT_RECOGNIZED.includes(answer.error) ? 'failed' : 'unavailable';

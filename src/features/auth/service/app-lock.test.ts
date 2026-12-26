@@ -81,7 +81,53 @@ describe('coming back', () => {
   });
 });
 
+describe('a prompt that is wanted while the app is away', () => {
+  it('waits until the app is back, however long that takes', async () => {
+    const { phone, lock } = start();
+    lock.left();
+    await lock.unlock('Unlock');
+    // Android would show nothing now and never answer, and the lock could not be opened again.
+    expect(phone.reasons).toEqual([]);
+    expect(lock.getState()).toEqual({ isLocked: true, isAsking: false, problem: null });
+    phone.time += 5_000;
+    await lock.cameBack();
+    expect(phone.reasons).toEqual(['Unlock']);
+    expect(lock.getState().isLocked).toBe(false);
+  });
+
+  it('is forgotten when the person was signed out meanwhile', async () => {
+    const { phone, lock } = start();
+    lock.left();
+    await lock.unlock('Unlock');
+    lock.release();
+    lock.left();
+    await lock.cameBack();
+    expect(phone.reasons).toEqual([]);
+  });
+
+  it('is not opened by coming back when nobody asked for one', async () => {
+    const { phone, lock, away } = start();
+    await away(5_000);
+    expect(phone.reasons).toEqual([]);
+    expect(lock.getState().isLocked).toBe(true);
+  });
+});
+
 describe('unlocking', () => {
+  it('is not undone by the time that a slow PIN took', async () => {
+    const { phone, lock } = start();
+    const answering = Promise.withResolvers<undefined>();
+    phone.before = answering.promise;
+    const unlocking = lock.unlock('Unlock');
+    // Android 10 and older: the PIN is another screen, and its answer comes before the return.
+    lock.left();
+    phone.time += 45_000;
+    answering.resolve(undefined);
+    await unlocking;
+    await lock.cameBack();
+    expect(lock.getState().isLocked).toBe(false);
+  });
+
   it.each<[OwnerAnswer, object]>([
     ['confirmed', { isLocked: false, problem: null }],
     ['noScreenLock', { isLocked: false, problem: null }],
@@ -135,9 +181,22 @@ describe('the switch in Settings', () => {
     const { phone, lock } = await open();
     phone.isBroken = true;
     expect(await lock.turnOn('Turn on')).toBe('notSaved');
-    expect(lock.turnOff()).toBe('notSaved');
+    expect(await lock.turnOff('Turn off')).toBe('notSaved');
     phone.isBroken = false;
-    expect(lock.turnOff()).toBe('off');
-    expect(lock.isOn()).toBe(false);
+    expect(lock.isOn()).toBe(true);
+  });
+
+  it.each<[OwnerAnswer, boolean]>([
+    ['confirmed', false],
+    ['noScreenLock', false],
+    ['cancelled', true],
+    ['failed', true],
+    ['unavailable', true],
+  ])('is turned off only by the owner: %s', async (answer, isOnAfter) => {
+    const { phone, lock } = await open();
+    phone.answer = answer;
+    expect(await lock.turnOff('Turn off')).toBe(answer);
+    expect(phone.reasons.at(-1)).toBe('Turn off');
+    expect(lock.isOn()).toBe(isOnAfter);
   });
 });

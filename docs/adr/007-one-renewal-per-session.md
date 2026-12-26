@@ -16,7 +16,8 @@ JavaScript runs one thing at a time, but every `await` lets something else in be
 - **One renewal.** The first 401 starts it and the others wait for the same promise. A request that comes back late with the old token gets the new one without another renewal.
 - **Cancelling a request ends its wait, not the renewal**, because others may need it.
 - **Every session has a number.** A request takes it before its first attempt and keeps it for every repeat. After a sign-out or a new sign-in it fails, so it never goes out in the name of the next person.
-- **Changes are made one after another**, storage included, so memory and Keychain cannot disagree.
+- **Changes are made one after another**, storage included, so two changes never mix. After a write that failed, memory and Keychain can still differ until the next launch.
+- **The server is told whenever a session ends**, also when the sign-in stops half way or the phone cannot delete the tokens. It is told once: a log out without a connection is not repeated later, and the refresh token then ends by its age.
 - **The new pair is saved before it is used.** If saving fails, the session goes on in memory and the app is told.
 - **Only a "no" from the server ends the session.** No connection, a timeout or a 5xx keeps it.
 - **A new token that is refused too ends the session.** There is no second renewal, so no loop.

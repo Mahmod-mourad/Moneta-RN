@@ -70,7 +70,7 @@ describe('the first start of an installation', () => {
 
   it('forgets the person before', async () => {
     const { secrets, marker } = start(false);
-    forgetOldInstallation(secrets, marker);
+    expect(forgetOldInstallation(secrets, marker)).toBe(true);
     expect(await createTokenStorage(secrets).load()).toBeNull();
     expect(createLockRepository(secrets).isOn()).toBe(false);
     expect(marker.write).toHaveBeenCalledTimes(1);
@@ -78,18 +78,26 @@ describe('the first start of an installation', () => {
 
   it('keeps everything at the next starts', async () => {
     const { secrets, marker } = start(true);
-    forgetOldInstallation(secrets, marker);
+    expect(forgetOldInstallation(secrets, marker)).toBe(true);
     expect(await createTokenStorage(secrets).load()).toEqual(pair);
     expect(marker.write).not.toHaveBeenCalled();
   });
 
-  it('tries again next time when storage fails', () => {
+  it('is not sure when storage fails, and tries again next time', () => {
     const { secrets, marker } = start(false);
     secrets.setSync = () => {
       throw new Error('locked');
     };
-    forgetOldInstallation(secrets, marker);
+    expect(forgetOldInstallation(secrets, marker)).toBe(false);
     expect(marker.write).not.toHaveBeenCalled();
+  });
+
+  it('is not sure when the marker cannot be read', () => {
+    const { secrets, marker } = start(true);
+    marker.exists.mockImplementation(() => {
+      throw new Error('disk');
+    });
+    expect(forgetOldInstallation(secrets, marker)).toBe(false);
   });
 });
 
@@ -102,6 +110,8 @@ describe('the owner of the phone', () => {
     authenticate: () => Promise.resolve({ success: true }),
     ...changes,
   });
+  const guardOf = (changes: Partial<OwnerDevice>) =>
+    createDeviceOwnerGuard(device(changes), () => 'إلغاء');
   const no = () => Promise.resolve(false);
   const yes = () => Promise.resolve(true);
 
@@ -112,7 +122,7 @@ describe('the owner of the phone', () => {
     ['fingerprint', { hasFace: no, hasFingerprint: yes }],
     ['unknown', { hasFingerprint: yes }],
   ])('is checked with: %s', async (check, changes) => {
-    expect(await createDeviceOwnerGuard(device(changes)).check()).toBe(check);
+    expect(await guardOf(changes).check()).toBe(check);
   });
 
   it.each([
@@ -126,13 +136,19 @@ describe('the owner of the phone', () => {
     ['unknown: -1, something', 'unavailable'],
   ])('%s means %s', async (error, answer) => {
     const authenticate = () => Promise.resolve({ success: false, error } as const);
-    const guard = createDeviceOwnerGuard(device({ authenticate: authenticate as never }));
+    const guard = guardOf({ authenticate: authenticate as never });
     expect(await guard.ask('Unlock')).toBe(answer);
+  });
+
+  it('is asked in the language of the app, also on the button to close', async () => {
+    const authenticate = jest.fn(device().authenticate);
+    await guardOf({ authenticate }).ask('فتح القفل');
+    expect(authenticate).toHaveBeenCalledWith('فتح القفل', 'إلغاء');
   });
 
   it('is not asked on a phone without a screen lock', async () => {
     const authenticate = jest.fn(device().authenticate);
-    const guard = createDeviceOwnerGuard(device({ hasScreenLock: () => false, authenticate }));
+    const guard = guardOf({ hasScreenLock: () => false, authenticate });
     expect(await guard.ask('Unlock')).toBe('noScreenLock');
     expect(authenticate).not.toHaveBeenCalled();
   });
@@ -163,10 +179,11 @@ describe('the bank', () => {
         });
       },
     });
-    return { map, sent, client, bank: createRemoteAuthRepository(client) };
+    return { map, secrets, sent, client, bank: createRemoteAuthRepository(client) };
   }
   const login: [number, string] = [200, JSON.stringify({ ...pair, expiresIn: 120 })];
   const credentials = { email: demo.email, password: 'secret' };
+  const loggedOut = { path: '/auth/logout', body: '{"refreshToken":"r-1"}' };
 
   it('signs in, saves the session and gives the profile', async () => {
     const { bank, sent } = start({ '/auth/login': login, '/me': [200, profile] });
@@ -188,8 +205,9 @@ describe('the bank', () => {
     [[500, ''], 'serverUnavailable'],
     [[200, '{"id":7}'], 'unknown'],
   ] as const)('leaves no session behind when the profile does not come: %j', async (me, why) => {
-    const { bank, map } = start({ '/auth/login': login, '/me': [...me] });
+    const { bank, map, sent } = start({ '/auth/login': login, '/me': [...me] });
     await expect(bank.signIn(credentials)).rejects.toMatchObject({ failure: why });
+    expect(sent.at(-1)).toEqual(loggedOut);
     expect(map.size).toBe(0);
     expect(await bank.hasSession()).toBe(false);
   });
@@ -205,6 +223,21 @@ describe('the bank', () => {
     expect(await bank.hasSession()).toBe(false);
     expect(sent.at(-1)?.path).toBe('/me');
     await tellServer();
-    expect(sent.at(-1)).toEqual({ path: '/auth/logout', body: '{"refreshToken":"r-1"}' });
+    expect(sent.at(-1)).toEqual(loggedOut);
+  });
+
+  it('tells the server when the phone refuses to save the new session', async () => {
+    const { bank, secrets, sent } = start({ '/auth/login': login });
+    secrets.set = () => Promise.reject(new Error('full'));
+    await expect(bank.signIn(credentials)).rejects.toBeInstanceOf(AppError);
+    expect(sent.at(-1)).toEqual(loggedOut);
+  });
+
+  it('tells the server when the phone cannot delete the session', async () => {
+    const { bank, secrets, sent } = start({ '/auth/login': login, '/me': [200, profile] });
+    await bank.signIn(credentials);
+    secrets.remove = () => Promise.reject(new Error('locked'));
+    await expect(bank.endSession()).rejects.toBeInstanceOf(AppError);
+    expect(sent.at(-1)).toEqual(loggedOut);
   });
 });

@@ -20,7 +20,7 @@ import { followLanguage } from './follow-language';
 
 /** What the platform has to give. Tests give fakes. */
 export interface AppPorts
-  extends SettingsPorts, Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground'> {
+  extends SettingsPorts, Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord'> {
   /** The bank. A test also gives the server that answers. */
   bank: Pick<ApiClientOptions, 'baseUrl' | 'newId' | 'log' | 'fetch'>;
   applyDirection: (direction: Direction) => void;
@@ -38,16 +38,18 @@ export interface AppDependencies {
 /** In the store that goes away with the app, unlike the Keychain of iOS. */
 const INSTALLED = 'installed';
 
-function startAuth(ports: AppPorts, queries: QueryClient): Auth {
-  forgetOldInstallation(ports.secrets, {
+function startAuth(ports: AppPorts, queries: QueryClient, texts: i18n): Auth {
+  const isKnown = forgetOldInstallation(ports.secrets, {
     exists: () => ports.storage.get(INSTALLED) !== null,
     write: () => {
       ports.storage.set(INSTALLED, 'yes');
     },
   });
+  // Not deleted: after a start that only had a hiccup the next one finds the session again.
+  const tokens = createTokenStorage(ports.secrets);
   const client = createApiClient({
     ...ports.bank,
-    storage: createTokenStorage(ports.secrets),
+    storage: isKnown ? tokens : { ...tokens, load: () => Promise.resolve(null) },
     renew: renewSession,
     onSessionEvent: (event) => {
       // After `notSaved` the session goes on. The person may have to sign in at the next launch.
@@ -57,6 +59,7 @@ function startAuth(ports: AppPorts, queries: QueryClient): Auth {
   const auth = createAuth({
     ...ports,
     client,
+    cancelWord: () => texts.t('auth.logOut.cancel'),
     onSignedOut: () => {
       queries.clear();
     },
@@ -66,9 +69,9 @@ function startAuth(ports: AppPorts, queries: QueryClient): Auth {
 
 export function createAppDependencies(ports: AppPorts): AppDependencies {
   const queries = createQueryClient();
-  const auth = startAuth(ports, queries);
   const settings = createSettings(ports);
   const texts = createI18n(settings.language());
+  const auth = startAuth(ports, queries, texts);
   followLanguage({
     language: () => settings.language(),
     onMayHaveChanged: (listener) => {

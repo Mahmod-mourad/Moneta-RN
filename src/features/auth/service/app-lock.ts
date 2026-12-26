@@ -18,6 +18,8 @@ export class AppLock {
   /** Locked from the first frame, so that nothing shows while the saved session is checked. */
   private state: LockState;
   private leftAt: number | null = null;
+  /** A prompt wanted while the app was away. Android shows none then, and never answers. */
+  private wanted: string | null = null;
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -30,6 +32,7 @@ export class AppLock {
 
   getState = (): LockState => this.state;
 
+  /** Also calls back when the app returns, because the phone may have changed meanwhile. */
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {
@@ -48,7 +51,9 @@ export class AppLock {
     if (this.leftAt === null) return;
     const away = this.now() - this.leftAt;
     this.leftAt = null;
-    if (this.state.isLocked || !mustLockAfter(away) || this.isOn() === false) return;
+    this.tell();
+    if (this.state.isLocked) return this.askNow();
+    if (!mustLockAfter(away) || this.isOn() === false) return;
     // Locked first and asked after: the answer of the phone takes a moment.
     this.set({ ...OPEN, isLocked: true });
     const check = await this.guard.check().catch(() => 'unknown' as const);
@@ -57,6 +62,10 @@ export class AppLock {
 
   unlock = async (reason: string): Promise<void> => {
     if (!this.state.isLocked || this.state.isAsking) return;
+    if (this.leftAt !== null) {
+      this.wanted = reason;
+      return;
+    }
     this.set({ isLocked: true, isAsking: true, problem: null });
     const answer = await this.answer(reason);
     // Signed out meanwhile. Read again, because the state may be another one after the wait.
@@ -74,6 +83,7 @@ export class AppLock {
   /** Nobody is signed in, so there is nothing to lock. */
   release = (): void => {
     this.leftAt = null;
+    this.wanted = null;
     this.set(OPEN);
   };
 
@@ -92,11 +102,24 @@ export class AppLock {
     return answer === 'confirmed' && !this.save(true) ? 'notSaved' : answer;
   };
 
-  turnOff = (): 'off' | 'notSaved' => (this.save(false) ? 'off' : 'notSaved');
+  /** Asks too. Otherwise whoever holds the open app could take the lock away for good. */
+  turnOff = async (reason: string): Promise<OwnerAnswer | 'notSaved'> => {
+    const answer = await this.answer(reason);
+    const isAllowed = answer === 'confirmed' || answer === 'noScreenLock';
+    return isAllowed && !this.save(false) ? 'notSaved' : answer;
+  };
+
+  private async askNow(): Promise<void> {
+    const reason = this.wanted;
+    this.wanted = null;
+    if (reason !== null) await this.unlock(reason);
+  }
 
   private async answer(reason: string): Promise<OwnerAnswer> {
     try {
-      return await this.guard.ask(reason);
+      const answer = await this.guard.ask(reason);
+      if (answer === 'confirmed') this.leftAt = null;
+      return answer;
     } catch {
       return 'unavailable';
     }
@@ -113,6 +136,10 @@ export class AppLock {
 
   private set(next: LockState): void {
     this.state = next;
+    this.tell();
+  }
+
+  private tell(): void {
     this.listeners.forEach((listener) => {
       listener();
     });

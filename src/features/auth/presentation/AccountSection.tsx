@@ -8,7 +8,8 @@ import { LogOutButton } from './LogOutButton';
 import { useAppLockSetting } from './use-app-lock-setting';
 
 const PROBLEMS = {
-  notConfirmed: 'auth.account.lockNotConfirmed',
+  notTurnedOn: 'auth.account.lockNotTurnedOn',
+  notTurnedOff: 'auth.account.lockNotTurnedOff',
   notSaved: 'auth.account.notSaved',
 } as const;
 
@@ -33,7 +34,10 @@ function noteKey(setting: ReturnType<typeof useAppLockSetting>) {
 /** Who is signed in, the app lock and the way out. A part of Settings. */
 export function AccountSection() {
   const { t } = useTranslation();
-  const setting = useAppLockSetting(t('auth.account.lockReason'));
+  const setting = useAppLockSetting({
+    on: t('auth.account.lockOnReason'),
+    off: t('auth.account.lockOffReason'),
+  });
   const problem = setting.problem === null ? undefined : t(PROBLEMS[setting.problem]);
   useAnnounce(problem, setting.tries);
   return (

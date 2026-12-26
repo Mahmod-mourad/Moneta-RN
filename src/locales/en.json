@@ -40,8 +40,10 @@
       "lockNote": "Asks for your face, fingerprint or phone passcode after 30 seconds away.",
       "lockNeedsPasscode": "Set a passcode in the phone's settings first.",
       "lockUnknown": "This setting could not be read, so the app stays locked when you leave it.",
-      "lockReason": "Turn on the app lock",
-      "lockNotConfirmed": "The app lock was not turned on, because the phone could not confirm it is you.",
+      "lockOnReason": "Turn on the app lock",
+      "lockOffReason": "Turn off the app lock",
+      "lockNotTurnedOff": "The app lock is still on, because the phone could not confirm it is you.",
+      "lockNotTurnedOn": "The app lock was not turned on, because the phone could not confirm it is you.",
       "notSaved": "The change was not saved. Try again."
     },
     "logOut": {

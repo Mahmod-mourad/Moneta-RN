@@ -10,6 +10,7 @@ jest.mock('@modules/moneta-device', () => ({
   isDeviceLockSet: jest.fn(() => true),
   elapsedMs: jest.fn(() => 0),
   setPrivacyCover: jest.fn(() => Promise.resolve()),
+  uncover: jest.fn(() => Promise.resolve()),
   setSwitchDirection: jest.fn(() => Promise.resolve()),
   setDarkSystemButtons: jest.fn(() => Promise.resolve()),
 }));

@@ -4,7 +4,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { AppState, type AppStateStatus, I18nManager } from 'react-native';
 
 import { applyNativeAppearance } from '@/features/settings';
-import { elapsedMs, setPrivacyCover } from '@modules/moneta-device';
+import { elapsedMs, setPrivacyCover, uncover } from '@modules/moneta-device';
 
 import { bankAddress } from './bank-address';
 import type { AppPorts } from './create-app-dependencies';
@@ -40,6 +40,12 @@ export function createPlatformPorts(): AppPorts {
     owner: ownerDevice,
     elapsedMs,
     coverInAppSwitcher: (isOn) => void setPrivacyCover(isOn),
+    // One frame puts the lock screen on, the next one is drawn after it.
+    uncover: () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => void uncover());
+      });
+    },
     bank: { baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__), newId: randomUUID },
   };
 }

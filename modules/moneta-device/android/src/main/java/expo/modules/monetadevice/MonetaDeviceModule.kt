@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.view.WindowInsetsController
-import android.view.WindowManager
 import androidx.core.view.WindowInsetsControllerCompat
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Queues
@@ -14,7 +13,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 class MonetaDeviceModule : Module() {
-  private var isCovered = false
+  private val cover = PrivacyCover()
   private var hasDarkButtons: Boolean? = null
 
   private val context: Context
@@ -34,9 +33,11 @@ class MonetaDeviceModule : Module() {
     }
 
     AsyncFunction("setPrivacyCover") { isOn: Boolean ->
-      isCovered = isOn
-      appContext.currentActivity?.let { cover(it) }
-      Unit
+      cover.turn(isOn, appContext.currentActivity)
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("uncover") {
+      cover.uncover()
     }.runOnQueue(Queues.MAIN)
 
     // React Native chooses their look once, from the phone's setting, before the app's own
@@ -47,10 +48,13 @@ class MonetaDeviceModule : Module() {
       Unit
     }.runOnQueue(Queues.MAIN)
 
-    // The system may have made a new activity meanwhile, and that one knows nothing of this.
+    OnActivityEntersBackground {
+      appContext.currentActivity?.let { cover.left(it) }
+    }
+
     OnActivityEntersForeground {
       appContext.currentActivity?.let {
-        cover(it)
+        cover.cameBack(it)
         styleButtons(it)
       }
     }
@@ -70,16 +74,6 @@ class MonetaDeviceModule : Module() {
       window.insetsController?.setSystemBarsAppearance(if (isDark) flag else 0, flag)
     } else {
       WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = isDark
-    }
-  }
-
-  /** Before Android 13 only FLAG_SECURE hides the picture, and it also stops screenshots. */
-  private fun cover(activity: Activity) {
-    when {
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-        activity.setRecentsScreenshotEnabled(!isCovered)
-      isCovered -> activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-      else -> activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
   }
 }
