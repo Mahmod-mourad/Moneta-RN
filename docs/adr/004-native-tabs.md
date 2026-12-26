@@ -29,6 +29,7 @@ Native tabs, each with its own native stack. The route files only re-export; the
 - Limits stated in the documentation: at most 5 tabs on Android, no native tabs inside native tabs, and no adding or removing tabs while the app runs.
 - An effect runs again each time its tab is opened, and not only once. A screen that starts something in an effect has to expect that.
 - Less control over the look. On iOS 26 the background settings of the tab bar are ignored.
+- On iOS 26.0 the name of a tab that was never opened sits too low, and a long one is cut (seen on a simulator on 2026-12-26). `react-native-screens` builds the bar in an older way there, and in another one from 26.1 on. Not worked around: it is that one version, and the icons and the spoken names are right.
 
 ## Compared with the iOS app
 

@@ -16,10 +16,14 @@ Checked on 2026-12-25 on one Mac (Apple silicon, 16 GB).
 
 The app is built for iOS 16.4 or newer and Android 7 (API 24) or newer. It was run only on the devices below.
 
-| Device                                              | System              |
-| --------------------------------------------------- | ------------------- |
-| Simulator "Moneta RN", iPhone 18 Pro                | iOS 27.2            |
-| Emulator "moneta", Pixel 6 size, no Google services | Android 14 (API 34) |
+| Device                                              | System                    | What ran on it                                          |
+| --------------------------------------------------- | ------------------------- | ------------------------------------------------------- |
+| Simulator "Moneta RN", iPhone 18 Pro                | iOS 27.2                  | All flows, and the release build                        |
+| Emulator "moneta", Pixel 6 size, no Google services | Android 14 (API 34)       | All flows, and the release build                        |
+| A simulator for one day, iPhone 16                  | iOS 26.0                  | The flow `transactions.yaml`                            |
+| Two emulators for one day, same size                | Android 10 and 7 (29, 24) | By hand: starts, sign-in, list, filter, search and lock |
+
+The old systems are worth a look after a change to native code. On Android 10 the app crashed in 11 of 12 starts, and nothing on Android 14 had shown it.
 
 ## How long a build takes
 
@@ -34,7 +38,7 @@ Most of the first build was downloading over a slow connection, and the Android 
 
 ## What matters in SDK 58
 
-- **R8 is on in Android release builds.** Native modules may need keep rules, so a development build proves little about a release build. No release build was made yet.
+- **R8 is on in Android release builds.** Native modules may need keep rules, so a development build proves little about a release build. Release builds were made for the [measurements](performance.md) and run on both devices, signed with the debug key.
 - **Expo Modules 2.0 is in beta.** The modules here use the stable definition API.
 - **iOS 27 needs the scene life cycle.** The generated project has it. A module that hooks into the app delegate has to follow it.
 - **`react-native` types are strict.** Imports from `react-native/Libraries/*` are type errors.
@@ -43,15 +47,16 @@ Most of the first build was downloading over a slow connection, and the Android 
 
 ## Packages that are changed here
 
-Both kinds are in `pnpm-workspace.yaml`, each with its reason.
+All of them are in `pnpm-workspace.yaml`, each with its reason. pnpm stops the installation when a new version no longer fits a patch.
 
-- **`expo-symbols`, one line** (`patches/`). On Android it draws an icon as a letter, in a box of a fixed size. With large text the letter grew, the box did not, and the icon was cut off. pnpm stops the installation when a new version no longer fits the patch.
+- **`expo-symbols`, one line** (`patches/`). On Android it draws an icon as a letter, in a box of a fixed size. With large text the letter grew, the box did not, and the icon was cut off.
+- **`expo-sqlite`, one line.** On iOS it looked for an extension at every start by opening every framework that is loaded, and held JavaScript up for about 0.8 s on the simulator. Now it looks when somebody asks ([numbers](performance.md#the-start-of-the-app)). This app has no extension.
 - **Newer versions of three packages** that only build and test tools pull in, because of known vulnerabilities.
 
 Sources: [Expo SDK 58 changelog](https://expo.dev/changelog/sdk-58), [Expo version table](https://docs.expo.dev/versions/v58.0.0/), `node_modules/react-native/gradle/libs.versions.toml`.
 
 ## Not verified
 
-- iOS 16.4 to 26 and any Android version other than 14.
+- iOS before 26, and Android 8, 9, 11, 12, 13, 15 and newer.
 - Real phones, and iPads: the project allows them, but the app was never opened on one.
 - What the React Compiler does in this SDK: the option is on, its effect was not measured.

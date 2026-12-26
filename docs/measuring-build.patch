@@ -1,0 +1,606 @@
+diff --git a/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/GapProbe.kt b/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/GapProbe.kt
+new file mode 100644
+index 0000000..0714d72
+--- /dev/null
++++ b/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/GapProbe.kt
+@@ -0,0 +1,160 @@
++package expo.modules.monetadevice
++
++import android.app.Activity
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.graphics.Rect
++import android.util.Log
++import android.view.Choreographer
++import android.view.View
++import android.view.ViewGroup
++import android.widget.ScrollView
++import android.widget.TextView
++import androidx.core.content.ContextCompat
++
++/** MEASURING BUILD ONLY. In every frame: the tallest part of the list on screen without any text. */
++internal class GapProbe(private val activity: Activity) : Choreographer.FrameCallback {
++  private val density = activity.resources.displayMetrics.density
++  private var scroll: ScrollView? = null
++  private var lastY = 0
++  private var lastNanos = 0L
++  private var stillFor = 0L
++  private var isMoving = false
++  private var run = Run()
++  private val rect = Rect()
++  private val tops = IntArray(4096)
++  private val ends = IntArray(4096)
++  private var count = 0
++
++  private class Run(val name: String = "") {
++    var frames = 0
++    var gapFrames = 0
++    var lateFrames = 0
++    var ends = 0
++    var texts = 0
++    var movingNanos = 0L
++    var gapNanos = 0L
++    var gapNow = 0L
++    var gapLongest = 0L
++    var distance = 0L
++    var tallest = 0
++    var wasAtEnd = false
++  }
++
++  /** `adb shell am broadcast -a moneta.fling --es name first` begins a run. The touches come from outside. */
++  fun start() {
++    val receiver = object : BroadcastReceiver() {
++      override fun onReceive(context: Context?, intent: Intent) {
++        scroll = find(activity.window.decorView)
++        run = Run(intent.getStringExtra("name") ?: "")
++      }
++    }
++    val filter = IntentFilter("moneta.fling")
++    ContextCompat.registerReceiver(activity, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
++    Choreographer.getInstance().postFrameCallback(this)
++  }
++
++  private fun find(view: View): ScrollView? {
++    if (!view.isShown) return null
++    if (view is ScrollView && view.height > 600 * density / 2) return view
++    if (view is ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i))?.let { return it }
++    return null
++  }
++
++  override fun doFrame(now: Long) {
++    Choreographer.getInstance().postFrameCallback(this)
++    val view = scroll?.takeIf { it.isAttachedToWindow } ?: return
++    val step = now - lastNanos
++    lastNanos = now
++    val y = view.scrollY
++    val moved = Math.abs(y - lastY)
++    lastY = y
++    if (moved == 0) {
++      stillFor += step
++      if (isMoving && stillFor > 700_000_000L) {
++        isMoving = false
++        report()
++      }
++      if (!isMoving) return
++    } else {
++      stillFor = 0
++      isMoving = true
++    }
++    if (step > 1_000_000_000L) return
++    look(view, step, moved)
++  }
++
++  /** What the frame before this one showed. */
++  private fun look(view: ScrollView, step: Long, moved: Int) = run.apply {
++    val strip = tallestWithoutText(view)
++    val isAtEnd = !view.canScrollVertically(1)
++    frames++
++    movingNanos += step
++    distance += moved
++    texts = maxOf(texts, count)
++    if (step > 25_000_000L) lateFrames++
++    if (isAtEnd && !wasAtEnd) ends++
++    wasAtEnd = isAtEnd
++    // The empty place under the last row is no gap.
++    if (isAtEnd) {
++      gapNow = 0
++      return@apply
++    }
++    tallest = maxOf(tallest, strip)
++    if (strip > 90 * density) {
++      gapFrames++
++      gapNanos += step
++      gapNow += step
++      gapLongest = maxOf(gapLongest, gapNow)
++    } else {
++      gapNow = 0
++    }
++  }
++
++  private fun tallestWithoutText(view: ScrollView): Int {
++    count = 0
++    collect(view, view.getChildAt(0) ?: return view.height)
++    val order = (0 until count).sortedBy { tops[it] }
++    var reached = view.scrollY
++    val end = view.scrollY + view.height
++    var tallest = 0
++    for (i in order) {
++      if (ends[i] <= reached) continue
++      if (tops[i] >= end) break
++      tallest = maxOf(tallest, tops[i] - reached)
++      reached = ends[i]
++    }
++    return maxOf(tallest, end - reached)
++  }
++
++  private fun collect(scroll: ScrollView, view: View) {
++    if (view.visibility != View.VISIBLE) return
++    if (view is TextView || view.javaClass.simpleName.contains("Text")) {
++      if (view.height == 0 || count == tops.size) return
++      rect.set(0, 0, view.width, view.height)
++      scroll.offsetDescendantRectToMyCoords(view, rect)
++      tops[count] = rect.top
++      ends[count] = rect.bottom
++      count++
++      return
++    }
++    if (view is ViewGroup) for (i in 0 until view.childCount) collect(scroll, view.getChildAt(i))
++  }
++
++  private fun ms(nanos: Long) = nanos / 1_000_000
++
++  private fun report() {
++    run.apply {
++      Log.i(
++        "GapProbe",
++        "$name: ${ms(movingNanos)} ms, ${(distance / density).toInt()} dp | " +
++          "gap ${ms(gapNanos)} ms in $gapFrames of $frames frames, longest ${ms(gapLongest)} ms, " +
++          "tallest ${(tallest / density).toInt()} dp | hit the end ${ends}x | " +
++          "late frames $lateFrames | texts $texts",
++      )
++    }
++    run = Run()
++  }
++}
+diff --git a/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/MonetaDeviceModule.kt b/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/MonetaDeviceModule.kt
+index 3d53fe4..088274b 100644
+--- a/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/MonetaDeviceModule.kt
++++ b/modules/moneta-device/android/src/main/java/expo/modules/monetadevice/MonetaDeviceModule.kt
+@@ -14,6 +14,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
+ 
+ class MonetaDeviceModule : Module() {
+   private val cover = PrivacyCover()
++  private var probe: GapProbe? = null
+   private var hasDarkButtons: Boolean? = null
+ 
+   private val context: Context
+@@ -27,6 +28,15 @@ class MonetaDeviceModule : Module() {
+       context.getSystemService(KeyguardManager::class.java).isDeviceSecure
+     }
+ 
++    Function("probe") {
++      Runtime.getRuntime().exec(arrayOf("getprop", "debug.moneta")).inputStream.bufferedReader().readText().trim()
++    }
++
++    Function("probeLog") { line: String ->
++      android.util.Log.i("GapProbe", "@${SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()} $line")
++      Unit
++    }
++
+     // This clock goes on while the phone sleeps. System.nanoTime() does not.
+     Function("elapsedMs") {
+       SystemClock.elapsedRealtime().toDouble()
+@@ -54,6 +64,7 @@ class MonetaDeviceModule : Module() {
+ 
+     OnActivityEntersForeground {
+       onMain {
++        if (probe == null) probe = GapProbe(it).also { made -> made.start() }
+         cover.cameBack(it)
+         styleButtons(it)
+       }
+diff --git a/modules/moneta-device/index.ts b/modules/moneta-device/index.ts
+index aab0e6e..32f96e3 100644
+--- a/modules/moneta-device/index.ts
++++ b/modules/moneta-device/index.ts
+@@ -1,4 +1,5 @@
+ import { requireNativeModule } from 'expo';
++import { router } from 'expo-router';
+ import { Platform } from 'react-native';
+ 
+ interface MonetaDeviceModule {
+@@ -63,3 +64,55 @@ export async function setSwitchDirection(isRightToLeft: boolean): Promise<void>
+ export async function setDarkSystemButtons(isDark: boolean): Promise<void> {
+   if (Platform.OS === 'android') await native.setDarkSystemButtons(isDark);
+ }
++
++/** MEASURING BUILD ONLY. Set from outside, for example `list=flat;near=1;go=4000`. */
++const setting = (native as unknown as { probe: () => string }).probe();
++export const probeOf = (name: string): string | undefined =>
++  setting
++    .split(';')
++    .find((part) => part.startsWith(`${name}=`))
++    ?.slice(name.length + 1);
++
++const log = (line: string) => {
++  (native as unknown as { probeLog: (line: string) => void }).probeLog(line);
++};
++log('JavaScript runs');
++let isHomeSeen = false;
++export function homeIsThere(): void {
++  if (!isHomeSeen) log('balances on screen');
++  isHomeSeen = true;
++}
++let last = performance.now();
++let stalls: number[] = [];
++setInterval(() => {
++  const now = performance.now();
++  if (now - last > 50) stalls.push(Math.round(now - last));
++  last = now;
++}, 16);
++setInterval(() => {
++  if (stalls.length > 0) log(`JS stalls over 50 ms: ${stalls.join(' ')}`);
++  stalls = [];
++}, 2000);
++
++/** `go=4000`: opens the list by itself, so that no test tool is needed. Says how long it took. */
++let wentAt = 0;
++const go = probeOf('go');
++if (go) {
++  setTimeout(() => {
++    wentAt = performance.now();
++    router.navigate('/transactions');
++  }, Number(go));
++}
++export function rowsAreThere(): void {
++  if (wentAt > 0) log(`rows after ${String(Math.round(performance.now() - wentAt))} ms`);
++  wentAt = 0;
++}
++
++export const probeSay = log;
++
++export function timed<T>(name: string, work: () => T): T {
++  const from = performance.now();
++  const made = work();
++  log(`${name}: ${(performance.now() - from).toFixed(1)} ms`);
++  return made;
++}
+diff --git a/modules/moneta-device/ios/GapProbe.swift b/modules/moneta-device/ios/GapProbe.swift
+new file mode 100644
+index 0000000..b3cc852
+--- /dev/null
++++ b/modules/moneta-device/ios/GapProbe.swift
+@@ -0,0 +1,175 @@
++import UIKit
++
++/// MEASURING BUILD ONLY. In every frame: the tallest part of the list on screen without any text.
++///
++/// It moves the list itself, so that each run is the same: like a row of quick flings, each of which
++/// sets the speed again, and in between the speed falls as UIScrollView lets it fall.
++final class GapProbe: NSObject {
++  static let shared = GapProbe()
++
++  private struct Run {
++    var name = ""
++    var frames = 0, gapFrames = 0, blankFrames = 0, lateFrames = 0, ends = 0, texts = 0
++    var moving = 0.0, atEnd = 0.0, gap = 0.0, gapNow = 0.0, gapLongest = 0.0, distance = 0.0
++    var tallest: CGFloat = 0
++    var wasAtEnd = false
++  }
++
++  private var link: CADisplayLink?
++  private weak var scroll: UIScrollView?
++  private var run = Run()
++  private var startedAt = 0.0, lastTick = 0.0, speed = 0.0
++  private var flung = 0
++  private var bands: [(CGFloat, CGFloat)] = []
++
++  private static func number(_ name: String, _ standard: Double) -> Double {
++    let value = UserDefaults.standard.double(forKey: "probe_\(name)")
++    return value == 0 ? standard : value
++  }
++
++  /// Milliseconds since the system made the process.
++  static func sinceStart() -> Int {
++    var info = kinfo_proc()
++    var size = MemoryLayout<kinfo_proc>.stride
++    var name: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
++    sysctl(&name, 4, &info, &size, nil, 0)
++    let start = info.kp_proc.p_starttime
++    return Int((Date().timeIntervalSince1970 - Double(start.tv_sec) - Double(start.tv_usec) / 1_000_000) * 1000)
++  }
++
++  static func write(_ line: String) {
++    let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("probe.txt")
++    if let file = try? FileHandle(forWritingTo: url) {
++      file.seekToEndOfFile()
++      file.write(Data((line + "\n").utf8))
++      try? file.close()
++    } else {
++      try? Data((line + "\n").utf8).write(to: url)
++    }
++  }
++
++  func listen() {
++    let center = CFNotificationCenterGetDarwinNotifyCenter()
++    let begin: CFNotificationCallback = { _, _, _, _, _ in
++      DispatchQueue.main.async { GapProbe.shared.begin() }
++    }
++    CFNotificationCenterAddObserver(
++      center, nil, begin, "moneta.fling" as CFString, nil, .deliverImmediately)
++  }
++
++  private func begin() {
++    let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
++    guard let found = windows.compactMap({ list(in: $0) }).first else { return Self.write("no list") }
++    scroll = found
++    run = Run()
++    run.name = UserDefaults.standard.string(forKey: "probe_name") ?? "?"
++    flung = 0
++    speed = 0
++    Self.write("\(run.name) starts at \(Int(found.contentOffset.y)) of \(Int(found.contentSize.height)) pt, \(Self.megabytes()) MB")
++    link?.invalidate()
++    link = CADisplayLink(target: self, selector: #selector(tick))
++    link?.add(to: .main, forMode: .common)
++    startedAt = 0
++  }
++
++  private func list(in view: UIView) -> UIScrollView? {
++    if view.isHidden || view.alpha == 0 { return nil }
++    if let scroll = view as? UIScrollView, scroll.bounds.height > 300, scroll.contentSize.height > 3000 { return scroll }
++    for child in view.subviews { if let found = list(in: child) { return found } }
++    return nil
++  }
++
++  @objc private func tick(_ link: CADisplayLink) {
++    guard let scroll else { return stop() }
++    let now = link.timestamp
++    if startedAt == 0 { startedAt = now; lastTick = now }
++    let step = now - lastTick
++    lastTick = now
++    if step > 0 { look(at: scroll, step: step) }
++
++    let times = Int(Self.number("times", 16)), every = Self.number("every", 0.4)
++    if flung < times, now - startedAt >= Double(flung) * every {
++      speed = Self.number("speed", 6000)
++      flung += 1
++    }
++    // UIScrollView.DecelerationRate.normal: what is left of the speed after one millisecond.
++    speed *= pow(0.998, step * 1000)
++    let end = scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height
++    let next = min(scroll.contentOffset.y + speed * (link.targetTimestamp - link.timestamp), end)
++    run.distance += next - scroll.contentOffset.y
++    let isAtEnd = next >= end
++    if isAtEnd, !run.wasAtEnd { run.ends += 1 }
++    run.wasAtEnd = isAtEnd
++    scroll.contentOffset.y = next
++    if flung >= times, speed < 30 { report(); stop() }
++  }
++
++  private func stop() {
++    link?.invalidate()
++    link = nil
++  }
++
++  /// What the frame before this one showed.
++  private func look(at scroll: UIScrollView, step: Double) {
++    bands.removeAll(keepingCapacity: true)
++    collect(scroll, in: scroll)
++    bands.sort { $0.0 < $1.0 }
++    // The bar of the header lies over the list, so what is behind it counts as seen.
++    var reached = scroll.contentOffset.y
++    let end = reached + scroll.bounds.height
++    var tallest: CGFloat = 0
++    for (top, bottom) in bands where bottom > reached {
++      if top >= end { break }
++      tallest = max(tallest, top - reached)
++      reached = bottom
++    }
++    tallest = max(tallest, end - reached)
++    run.frames += 1
++    run.moving += step
++    run.texts = max(run.texts, bands.count)
++    if !run.wasAtEnd { run.tallest = max(run.tallest, tallest) }
++    if step > 0.025 { run.lateFrames += 1 }
++    // The empty place under the last row is no gap.
++    if run.wasAtEnd {
++      run.atEnd += step
++      run.gapNow = 0
++    } else if tallest > 90 {
++      run.gapFrames += 1
++      run.gap += step
++      run.gapNow += step
++      run.gapLongest = max(run.gapLongest, run.gapNow)
++    } else {
++      run.gapNow = 0
++    }
++    if !run.wasAtEnd, tallest >= scroll.bounds.height * 0.95 { run.blankFrames += 1 }
++  }
++
++  private func collect(_ view: UIView, in scroll: UIScrollView) {
++    for child in view.subviews where !child.isHidden {
++      if String(describing: type(of: child)).contains("Paragraph") {
++        let frame = child.convert(child.bounds, to: scroll)
++        if frame.height > 0 { bands.append((frame.minY, frame.maxY)) }
++      } else {
++        collect(child, in: scroll)
++      }
++    }
++  }
++
++  /// What iOS counts when it decides which app uses too much.
++  private static func megabytes() -> Int {
++    var info = task_vm_info_data_t()
++    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
++    let result = withUnsafeMutablePointer(to: &info) {
++      $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
++        task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
++      }
++    }
++    return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
++  }
++
++  private func report() {
++    let ms = { (seconds: Double) in Int(seconds * 1000) }
++    Self.write(
++      "\(run.name): \(ms(run.moving)) ms, \(Int(run.distance)) pt | gap \(ms(run.gap)) ms in \(run.gapFrames) of \(run.frames) frames, longest \(ms(run.gapLongest)) ms, tallest \(Int(run.tallest)) pt | all blank \(run.blankFrames) frames | hit the end \(run.ends)x | at the end \(ms(run.atEnd)) ms | late frames \(run.lateFrames) | texts \(run.texts) | \(Self.megabytes()) MB")
++  }
++}
+diff --git a/modules/moneta-device/ios/MonetaDeviceModule.swift b/modules/moneta-device/ios/MonetaDeviceModule.swift
+index b92d7cc..d7ac1ac 100644
+--- a/modules/moneta-device/ios/MonetaDeviceModule.swift
++++ b/modules/moneta-device/ios/MonetaDeviceModule.swift
+@@ -7,6 +7,10 @@ public class MonetaDeviceModule: Module {
+   public func definition() -> ModuleDefinition {
+     Name("MonetaDevice")
+ 
++    OnCreate { DispatchQueue.main.async { GapProbe.shared.listen() } }
++    Function("probe") { () -> String in UserDefaults.standard.string(forKey: "probe") ?? "" }
++    Function("probeLog") { (line: String) in GapProbe.write("@\(GapProbe.sinceStart()) \(line)") }
++
+     // False only when the device says that it has no passcode. Any other problem must not make
+     // the app think that there is nothing to lock. Shows no prompt.
+     Function("isDeviceLockSet") { () -> Bool in
+diff --git a/plugins/with-https-only.js b/plugins/with-https-only.js
+index 60ba11b..dfd1149 100644
+--- a/plugins/with-https-only.js
++++ b/plugins/with-https-only.js
+@@ -8,6 +8,6 @@ const { AndroidConfig, withAndroidManifest } = require('expo/config-plugins');
+ module.exports = (config) =>
+   withAndroidManifest(config, (result) => {
+     const app = AndroidConfig.Manifest.getMainApplicationOrThrow(result.modResults);
+-    app.$['android:usesCleartextTraffic'] = 'false';
++    app.$['android:usesCleartextTraffic'] = 'true';
+     return result;
+   });
+diff --git a/src/bootstrap/platform-ports.ts b/src/bootstrap/platform-ports.ts
+index 19a4e3e..63ae647 100644
+--- a/src/bootstrap/platform-ports.ts
++++ b/src/bootstrap/platform-ports.ts
+@@ -54,7 +54,7 @@ export function createPlatformPorts(): AppPorts {
+       });
+     },
+     bank: {
+-      baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__),
++      baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, true),
+       newId: randomUUID,
+       ...(__DEV__ ? { log: writeToConsole } : {}),
+     },
+diff --git a/src/features/accounts/presentation/AccountsScreen.tsx b/src/features/accounts/presentation/AccountsScreen.tsx
+index 8b1b153..5be5ccb 100644
+--- a/src/features/accounts/presentation/AccountsScreen.tsx
++++ b/src/features/accounts/presentation/AccountsScreen.tsx
+@@ -1,3 +1,4 @@
++import { useEffect } from 'react';
+ import { useTranslation } from 'react-i18next';
+ import { StyleSheet, View } from 'react-native';
+ 
+@@ -13,6 +14,7 @@ import {
+   spacing,
+   ValueRow,
+ } from '@/design-system';
++import { homeIsThere } from '../../../../modules/moneta-device';
+ import { useFailureWords } from '@/i18n/use-failure-words';
+ import { useLanguage } from '@/i18n/use-language';
+ import { useWhen } from '@/i18n/use-when';
+@@ -29,6 +31,9 @@ const KIND_TEXT = {
+ } as const satisfies Record<AccountKind, string>;
+ 
+ function Total({ total }: Pick<AccountsOverview, 'total'>) {
++  useEffect(() => {
++    requestAnimationFrame(homeIsThere);
++  }, []);
+   const { t } = useTranslation();
+   const language = useLanguage();
+   return (
+diff --git a/src/features/transactions/presentation/TransactionList.tsx b/src/features/transactions/presentation/TransactionList.tsx
+index b0d1cdc..c019eb8 100644
+--- a/src/features/transactions/presentation/TransactionList.tsx
++++ b/src/features/transactions/presentation/TransactionList.tsx
+@@ -1,7 +1,8 @@
+ import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
+-import { memo, type ReactElement, useCallback, useMemo } from 'react';
+-import { RefreshControl, StyleSheet, View } from 'react-native';
++import { memo, type ReactElement, useCallback, useEffect, useMemo } from 'react';
++import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+ 
++import { probeOf, rowsAreThere } from '../../../../modules/moneta-device';
+ import { formatDay } from '@/core/format-date';
+ import {
+   AppText,
+@@ -90,7 +91,28 @@ export function TransactionList(props: TransactionListProps) {
+     { paddingStart: start + spacing.md, paddingEnd: end + spacing.md },
+   ]);
+   const renderItem = useRenderItem(props);
++  useEffect(() => {
++    requestAnimationFrame(rowsAreThere);
++  }, []);
+   const drawn = useMemo((): Drawn[] => [NOTICES, ...items], [items]);
++  if (probeOf('list') === 'flat') {
++    return (
++      <FlatList
++        testID="transaction-list"
++        data={drawn}
++        renderItem={renderItem as never}
++        keyExtractor={keyOf}
++        ListFooterComponent={<View style={styles.footer}>{footer}</View>}
++        refreshControl={<RefreshControl {...pull} />}
++        onEndReached={onNearEnd}
++        onEndReachedThreshold={Number(probeOf('near') ?? SCREENS_AHEAD)}
++        contentInsetAdjustmentBehavior="automatic"
++        keyboardDismissMode="on-drag"
++        keyboardShouldPersistTaps="handled"
++        {...scroll}
++      />
++    );
++  }
+   return (
+     <FlashList
+       testID="transaction-list"
+@@ -101,7 +123,7 @@ export function TransactionList(props: TransactionListProps) {
+       ListFooterComponent={<View style={styles.footer}>{footer}</View>}
+       refreshControl={<RefreshControl {...pull} />}
+       onEndReached={onNearEnd}
+-      onEndReachedThreshold={SCREENS_AHEAD}
++      onEndReachedThreshold={Number(probeOf('near') ?? SCREENS_AHEAD)}
+       contentInsetAdjustmentBehavior="automatic"
+       keyboardDismissMode="on-drag"
+       keyboardShouldPersistTaps="handled"
+diff --git a/src/features/transactions/presentation/use-list.ts b/src/features/transactions/presentation/use-list.ts
+index 2f6fd57..ec61075 100644
+--- a/src/features/transactions/presentation/use-list.ts
++++ b/src/features/transactions/presentation/use-list.ts
+@@ -1,6 +1,7 @@
+ import { useInfiniteQuery } from '@tanstack/react-query';
+ import { useMemo } from 'react';
+ 
++import { probeSay, timed } from '../../../../modules/moneta-device';
+ import { withDays, withoutDays } from '../domain/day-rows';
+ import { isByAmount, normalized, type TransactionFilter } from '../domain/transaction-filter';
+ import { useTransactions } from './transactions-context';
+@@ -22,7 +23,12 @@ export function useList({ filter, search }: ListSource) {
+   const queryKey = transactionsKeys.list(filter, search);
+   const { data, error, isPlaceholderData, fetchNextPage } = useInfiniteQuery({
+     queryKey,
+-    queryFn: ({ pageParam: { after } }) => service.list({ filter, search, after, limit: PART }),
++    queryFn: async ({ pageParam: { after } }) => {
++      const from = performance.now();
++      const answer = await service.list({ filter, search, after, limit: PART });
++      probeSay(`part after ${String(after)}: ${String(Math.round(performance.now() - from))} ms`);
++      return answer;
++    },
+     initialPageParam: { after: null as string | null },
+     // There is always a next part, because the bank can still send older rows. After an empty one
+     // it begins at the same place.
+@@ -38,7 +44,9 @@ export function useList({ filter, search }: ListSource) {
+   const isInOrderOfTime = !isByAmount(normalized(filter).sort);
+   const items = useMemo(() => {
+     const parts = data?.pages.map((page) => page.rows);
+-    return parts === undefined ? null : (isInOrderOfTime ? withDays : withoutDays)(parts);
++    if (parts === undefined) return null;
++    const group = isInOrderOfTime ? withDays : withoutDays;
++    return timed(`grouping ${String(parts.length)} parts`, () => group(parts));
+   }, [data, isInOrderOfTime]);
+   return {
+     /** `null` while they are read for the first time. */

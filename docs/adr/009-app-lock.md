@@ -1,7 +1,7 @@
 # 009: The lock takes the app away instead of covering it
 
 **Date:** 2026-12-25
-**Status:** Accepted, changed on 2026-12-26 after a security review: the cover on the way back, the prompt that waits, and the question before the lock is turned off. Checked on an iOS simulator with a simulated face and on an Android emulator with a PIN, not on a phone.
+**Status:** Accepted, changed on 2026-12-26 after a security review: the cover on the way back, the prompt that waits, and the question before the lock is turned off. Checked on an iOS simulator with a simulated face and on Android emulators with a PIN, not on a phone.
 
 ## Context
 
@@ -56,6 +56,8 @@ Three things go wrong easily:
 | No screen lock at all        | cannot be tried in a simulator                      | the app opens, and the switch is off and says why |
 
 The passcode page of iOS is a page of the system. A simulator accepts any code there.
+
+The Android column is Android 14. On Android 10 and Android 7 the PIN is asked for on a page of the system too, and the app is away meanwhile. The lock works the same there: closed after 33 seconds away, the lock screen after "Cancel", open after the PIN. On Android 10 the PIN took 36 seconds, and the app did not ask again. The recents screen shows an empty card.
 
 ## Compared with the iOS app
 

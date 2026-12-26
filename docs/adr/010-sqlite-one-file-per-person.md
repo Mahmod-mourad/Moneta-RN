@@ -37,13 +37,14 @@ The app has to open with the last known balances and transactions, also without 
 
 ## How it was checked
 
-The tests run on real SQLite in Node. These were also done by hand on an Android emulator, with the file of a development build:
+The tests run on real SQLite in Node. These were also done by hand on an Android emulator:
 
-| What was done to the file                                         | What happened                                                                                                               |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Three pages overwritten, among them the one of `transactions`     | Home showed the balances. Transactions said "Could not load". "Try again" loaded everything into a new file, without faults |
-| The file of another person put in its place, without a connection | Nothing of it was shown, and it was gone afterwards                                                                         |
-| Put back after a log out, as if the app had been killed meanwhile | Gone at the next start, before anybody signed in                                                                            |
+| What was done to the file                                         | What happened                                                                                                                                                                                                     |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Three pages overwritten, among them the one of `transactions`     | Home showed the balances. Transactions said "Could not load". "Try again" loaded everything into a new file, without faults                                                                                       |
+| The file of another person put in its place, without a connection | Nothing of it was shown, and it was gone afterwards                                                                                                                                                               |
+| Put back after a log out, as if the app had been killed meanwhile | Gone at the next start, before anybody signed in                                                                                                                                                                  |
+| The phone filled up to the last byte (a release build)            | Home and Transactions opened with what was saved and said how old it is. After making room "Try again" loaded at once. The tab bar had no icons until the next start, because `expo-symbols` writes them to files |
 
 Not tried on iOS, and not on a phone.
 

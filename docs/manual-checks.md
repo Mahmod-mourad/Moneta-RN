@@ -15,9 +15,7 @@ What a simulator, an emulator and automated tests cannot answer. Nothing here ha
 - [ ] Delete the app on an iPhone and install it again: it asks to sign in.
 - [ ] Filmed in slow motion, on both: come back after 30 seconds with the lock on. No frame shows the screen from before.
 - [ ] An iPhone without a passcode: the switch is off and says why. It works after a passcode was set and the app was opened again.
-- [ ] Android 10 or older: take more than 30 seconds for the PIN. The app opens and does not ask again.
 - [ ] Restore a backup on another phone, and copy straight to a new one: it asks to sign in.
-- [ ] A release build on both platforms refuses an `http://` address.
 - [ ] A password manager offers to fill in the sign-in screen.
 
 ## Module 3: accounts and transactions
@@ -29,4 +27,4 @@ What a simulator, an emulator and automated tests cannot answer. Nothing here ha
 - [ ] Type a search quickly, change it, and open a result. After going back the text and the results are still there.
 - [ ] Largest text size: an order by amount and a long name. Nothing is cut off, and the amounts stand in one column.
 - [ ] One month added up by hand and compared with the answers of the mock bank.
-- [ ] A phone without free space: the app opens with what it saved. After making room "Try again" works.
+- [ ] An iPhone without free space: the app opens with what it saved. After making room "Try again" works.
