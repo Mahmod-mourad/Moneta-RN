@@ -36,6 +36,12 @@ export interface TransactionListProps {
 const NOTICES = { type: 'notices' } as const;
 type Drawn = ListItem | typeof NOTICES;
 
+/**
+ * How early older rows are asked for. One screen was too late: a quick scroll came to the end six
+ * times before a bank that takes 300 ms had answered (docs/performance.md).
+ */
+const SCREENS_AHEAD = 3;
+
 const typeOf = (item: Drawn): string => item.type;
 function keyOf(item: Drawn): string {
   if (item.type === 'transaction') return item.transaction.id;
@@ -95,7 +101,7 @@ export function TransactionList(props: TransactionListProps) {
       ListFooterComponent={<View style={styles.footer}>{footer}</View>}
       refreshControl={<RefreshControl {...pull} />}
       onEndReached={onNearEnd}
-      onEndReachedThreshold={1}
+      onEndReachedThreshold={SCREENS_AHEAD}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"

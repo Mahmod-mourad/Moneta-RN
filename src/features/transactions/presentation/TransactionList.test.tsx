@@ -47,8 +47,8 @@ it.each([
   ['by day', withDays],
   ['by amount', withoutDays],
 ])('shows a new first row to somebody who is at the top, %s', async (_order, itemsOf) => {
-  const before = await firstKey(itemsOf([booked(1)]));
-  const after = await firstKey(itemsOf([booked(2), booked(1)]));
+  const before = await firstKey(itemsOf([[booked(1)]]));
+  const after = await firstKey(itemsOf([[booked(2), booked(1)]]));
   expect(before).toEqual(expect.any(String));
   expect(after).toBe(before);
 });

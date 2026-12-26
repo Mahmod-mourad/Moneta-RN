@@ -37,8 +37,8 @@ export function useList({ filter, search }: ListSource) {
   });
   const isInOrderOfTime = !isByAmount(normalized(filter).sort);
   const items = useMemo(() => {
-    const rows = data?.pages.flatMap((page) => page.rows);
-    return rows === undefined ? null : (isInOrderOfTime ? withDays : withoutDays)(rows);
+    const parts = data?.pages.map((page) => page.rows);
+    return parts === undefined ? null : (isInOrderOfTime ? withDays : withoutDays)(parts);
   }, [data, isInOrderOfTime]);
   return {
     /** `null` while they are read for the first time. */
