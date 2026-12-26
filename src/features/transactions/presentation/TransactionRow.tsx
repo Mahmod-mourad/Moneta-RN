@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AmountLabel, AppText, GroupedRow, spacing, useTheme } from '@/design-system';
+import { AmountLabel, AppText, GroupedRow, PressableRow, spacing } from '@/design-system';
 import { formatFullDay } from '@/core/format-date';
 import { useLanguage } from '@/i18n/use-language';
 
@@ -25,23 +25,18 @@ export interface TransactionRowProps {
 export const TransactionRow = memo(function TransactionRow(props: TransactionRowProps) {
   const { transaction, isFirst, isLast, accountName, withDay, onOpen } = props;
   const { id, bookedAt, merchant, description, amount } = transaction;
-  const { colors } = useTheme();
   const language = useLanguage();
   const category = useCategoryText()(transaction.category);
   const day = withDay ? formatFullDay(bookedAt, language) : undefined;
   return (
     <GroupedRow isFirst={isFirst} isLast={isLast}>
-      <Pressable
+      <PressableRow
         testID={`transaction-${id}`}
         accessibilityRole="button"
         onPress={() => {
           onOpen(id);
         }}
-        android_ripple={{ color: colors.border }}
-        style={({ pressed }) => [
-          styles.row,
-          pressed && Platform.OS === 'ios' ? { backgroundColor: colors.border } : null,
-        ]}
+        style={styles.row}
       >
         <View style={styles.names}>
           <AppText>{merchant || description}</AppText>
@@ -50,20 +45,17 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
           </AppText>
         </View>
         <AmountLabel kind="movementInList" money={amount} language={language} />
-      </Pressable>
+      </PressableRow>
     </GroupedRow>
   );
 });
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    columnGap: spacing.md,
+    rowGap: 0,
     paddingVertical: spacing.sm + spacing.xs,
-    paddingHorizontal: spacing.md,
   },
   names: { flexShrink: 1 },
 });

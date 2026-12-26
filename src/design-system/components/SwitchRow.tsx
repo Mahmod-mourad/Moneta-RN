@@ -1,8 +1,9 @@
-import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useTheme } from '../theme';
 import { minTouchTarget, opacity, spacing } from '../tokens';
 import { AppText } from './AppText';
+import { PressableRow } from './PressableRow';
 
 export interface SwitchRowProps {
   label: string;
@@ -35,7 +36,7 @@ function AppleRow({ label, value, onChange, disabled, testID }: SwitchRowProps) 
 function MaterialRow({ label, value, onChange, disabled, testID }: SwitchRowProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableRow
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={label}
@@ -44,8 +45,6 @@ function MaterialRow({ label, value, onChange, disabled, testID }: SwitchRowProp
       onPress={() => {
         onChange(!value);
       }}
-      android_ripple={{ color: colors.textPrimary, alpha: opacity.ripple }}
-      style={styles.row}
     >
       <AppText style={styles.label}>{label}</AppText>
       <Switch
@@ -59,7 +58,7 @@ function MaterialRow({ label, value, onChange, disabled, testID }: SwitchRowProp
         thumbColor={value ? colors.onAccent : colors.textSecondary}
         style={disabled === true && styles.disabled}
       />
-    </Pressable>
+    </PressableRow>
   );
 }
 

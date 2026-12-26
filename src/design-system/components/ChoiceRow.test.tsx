@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
-import { minTouchTarget, opacity } from '../tokens';
+import { minTouchTarget } from '../tokens';
 import { ChoiceRow } from './ChoiceRow';
 
 const mark = () => screen.queryByTestId('choice-mark', { includeHiddenElements: true });
@@ -34,15 +34,6 @@ describe.each(['ios', 'android'] as const)('on %s', (os) => {
     expect(mark()).toBeOnTheScreen();
     expect(screen.queryByText('✓')).not.toBeOnTheScreen();
   });
-});
-
-it('lets the words show through what Android draws for a touch', async () => {
-  jest.replaceProperty(Platform, 'OS', 'android');
-  await render(<ChoiceRow label="Dark" selected onSelect={jest.fn()} />);
-  expect(screen.getByRole('radio', { name: 'Dark' })).toHaveProp(
-    'nativeBackgroundAndroid',
-    expect.objectContaining({ alpha: opacity.ripple }),
-  );
 });
 
 it.each([

@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 
-import { minTouchTarget, radius } from '../tokens';
+import { colors, minTouchTarget, radius } from '../tokens';
 import { AppText } from './AppText';
 import { ChoiceRow } from './ChoiceRow';
 import { GroupedRow } from './GroupedRow';
@@ -40,6 +40,17 @@ it('gives a button without words a name and room for a finger', async () => {
   expect(button).toHaveStyle({ minWidth: minTouchTarget, minHeight: minTouchTarget });
   await fireEvent.press(button);
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ['ios', colors.light.accent],
+  ['android', colors.light.textPrimary],
+] as const)('has the colour of the buttons that %s puts in a header', async (os, tint) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  await render(
+    <IconButton name={{ ios: 'xmark', android: 'close' }} label="Close" onPress={jest.fn()} />,
+  );
+  expect(JSON.stringify(screen.toJSON())).toContain(JSON.stringify(tint));
 });
 
 it.each([
