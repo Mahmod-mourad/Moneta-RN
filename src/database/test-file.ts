@@ -13,33 +13,46 @@ const { DatabaseSync } = jest.requireActual<{
   DatabaseSync: new (path: string) => NodeDatabase;
 }>('node:sqlite');
 
-/**
- * A file that keeps its content when it is closed and opened again. Every statement is written
- * down, and one that contains `failOn` throws.
- */
+/** What a test can look at and change. */
+const newState = () => ({
+  log: [] as string[],
+  /** A statement that contains this throws `error`. */
+  failOn: null as string | null,
+  error: 'the disk is full',
+  isOpen: false,
+  opened: 0,
+});
+
+type Statement = (sql: string) => ReturnType<NodeDatabase['prepare']>;
+
+const connectionOf = (statement: Statement, close: () => void): Connection => ({
+  all: async <Row>(sql: string, values: readonly SqlValue[] = []) => {
+    await Promise.resolve();
+    return statement(sql).all(...values) as Row[];
+  },
+  run: async (sql, values = []) => {
+    await Promise.resolve();
+    statement(sql).run(...values);
+  },
+  close: () => {
+    close();
+    return Promise.resolve();
+  },
+});
+
+/** A file that keeps its content when it is closed and opened again. */
 export function createTestFile() {
   let content: NodeDatabase | null = null;
-  const file = { log: [] as string[], failOn: null as string | null, isOpen: false, opened: 0 };
-  const statement = (sql: string) => {
+  const file = newState();
+  const statement: Statement = (sql) => {
     if (content === null || !file.isOpen) throw new Error('the file is closed');
     file.log.push(sql);
-    if (file.failOn !== null && sql.includes(file.failOn)) throw new Error('the disk is full');
+    if (file.failOn !== null && sql.includes(file.failOn)) throw new Error(file.error);
     return content.prepare(sql);
   };
-  const connection: Connection = {
-    all: async <Row>(sql: string, values: readonly SqlValue[] = []) => {
-      await Promise.resolve();
-      return statement(sql).all(...values) as Row[];
-    },
-    run: async (sql, values = []) => {
-      await Promise.resolve();
-      statement(sql).run(...values);
-    },
-    close: () => {
-      file.isOpen = false;
-      return Promise.resolve();
-    },
-  };
+  const connection = connectionOf(statement, () => {
+    file.isOpen = false;
+  });
   const databaseFile: DatabaseFile = {
     open: () => {
       content ??= new DatabaseSync(':memory:');

@@ -1,13 +1,21 @@
 import { type Connection, type Database, DatabaseClosedError, type DatabaseFile } from './database';
 import { inTransaction, openFor } from './prepare';
 
+/** In SQLite's own words, which are the same on every phone. */
+const isDamage = (error: unknown): error is Error =>
+  error instanceof Error && error.message.includes('database disk image is malformed');
+
 /** The open file of one person. */
 class OpenDatabase implements Database {
-  private isClosed = false;
+  /** Why it was closed. Work that comes later, or still waits, rejects with this. */
+  private end: Error | null = null;
   /** Ends when everything that was asked for so far is done. */
   private queue: Promise<unknown>;
 
-  constructor(private readonly connection: Promise<Connection>) {
+  constructor(
+    private readonly connection: Promise<Connection>,
+    private readonly onDamage: (error: Error) => void,
+  ) {
     this.queue = connection.catch(() => undefined);
   }
 
@@ -23,9 +31,9 @@ class OpenDatabase implements Database {
       }),
     );
 
-  /** Work that waits rejects. Resolves when the file is closed. */
-  close = async (): Promise<void> => {
-    this.isClosed = true;
+  /** Resolves when the work before it is done and the file is closed. */
+  close = async (reason: Error): Promise<void> => {
+    this.end = reason;
     await this.queue;
     await this.connection.then(
       (db) => db.close(),
@@ -38,12 +46,14 @@ class OpenDatabase implements Database {
       this.requireOpen();
       return work(await this.connection);
     });
-    this.queue = result.catch(() => undefined);
+    this.queue = result.catch((error: unknown) => {
+      if (isDamage(error) && this.end === null) this.onDamage(error);
+    });
     return result;
   }
 
   private requireOpen(): void {
-    if (this.isClosed) throw new DatabaseClosedError();
+    if (this.end !== null) throw this.end;
   }
 }
 
@@ -52,6 +62,7 @@ class OpenDatabase implements Database {
  * ADR 010.
  */
 export class PersonDatabase {
+  private personId: string | null = null;
   private open: OpenDatabase | null = null;
   /** Files are opened, closed and removed one after another. */
   private files: Promise<unknown> = Promise.resolve();
@@ -60,27 +71,45 @@ export class PersonDatabase {
 
   /** Asked once at the start of a piece of work, so that all of it is about the same person. */
   current = (): Database => {
-    if (this.open === null) throw new DatabaseClosedError();
+    if (this.personId === null) throw new DatabaseClosedError();
+    this.open ??= this.openFor(this.personId);
     return this.open;
   };
 
   signedIn = (personId: string): void => {
-    if (this.open !== null) return;
-    const connection = this.files.then(() => openFor(this.file, personId));
-    // Whoever uses it hears about a failure.
-    this.files = connection.catch(() => undefined);
-    this.open = new OpenDatabase(connection);
+    if (this.personId === personId) return;
+    if (this.personId !== null) this.signedOut();
+    this.personId = personId;
+    // Before the first screen asks for it.
+    this.current();
   };
 
-  /** Forgets everything about the person. */
+  /**
+   * Forgets everything about the person. To be called at a start without anybody too: the app can
+   * have been killed while somebody logged out.
+   */
   signedOut = (): void => {
-    const { open } = this;
-    if (open === null) return;
-    this.open = null;
-    // When removing fails, the next person to sign in gets a new file anyway.
-    this.files = open
-      .close()
-      .then(this.file.remove)
-      .catch(() => undefined);
+    this.personId = null;
+    this.startAgain(new DatabaseClosedError());
   };
+
+  /** When the file cannot be removed, `openFor` finds that it belongs to somebody else. */
+  private startAgain(reason: Error): void {
+    const before = this.open?.close(reason) ?? this.files;
+    this.open = null;
+    this.files = before.then(this.file.remove).catch(() => undefined);
+  }
+
+  private openFor(personId: string): OpenDatabase {
+    const connection = this.files.then(() => openFor(this.file, personId));
+    const open = new OpenDatabase(connection, (damage) => {
+      // The bank has everything that was in it.
+      this.startAgain(damage);
+    });
+    this.files = connection.catch(() => {
+      // Whoever uses it hears about the failure. The next piece of work tries again.
+      if (this.open === open) this.open = null;
+    });
+    return open;
+  }
 }

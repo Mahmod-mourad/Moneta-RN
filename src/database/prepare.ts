@@ -9,7 +9,9 @@ export async function inTransaction<T>(db: Writer, work: () => Promise<T>): Prom
     await db.run('COMMIT');
     return result;
   } catch (error) {
-    await db.run('ROLLBACK');
+    // SQLite may have taken it back by itself, as it does on a full phone. What went wrong first
+    // is what counts.
+    await db.run('ROLLBACK').catch(() => undefined);
     throw error;
   }
 }
@@ -37,6 +39,8 @@ async function prepare(db: Writer, personId: string, migrations: Migrations): Pr
   const version = await versionOf(db);
   if (version > migrations.length) throw new Error('The file is from a newer version of the app');
   if (version > 0 && !(await isOwnedBy(db, personId))) throw new Error('Somebody else owns it');
+  // Nothing is written, so what is saved can be read on a phone that is full.
+  if (version === migrations.length) return;
   await inTransaction(db, async () => {
     if (version === 0) await createFor(db, personId);
     for (const statement of migrations.slice(version).flat()) await db.run(statement);

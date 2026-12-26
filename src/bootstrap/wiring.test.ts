@@ -45,6 +45,32 @@ it('signs the person out when the bank ends the session', async () => {
   expect(auth.session.getState()).toEqual({ status: 'signedOut', reason: 'expired' });
 });
 
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+it('removes the saved data at log out', async () => {
+  const { ports } = createTestPorts();
+  const { auth, accounts } = createAppDependencies(ports);
+  await auth.session.restore();
+  await accounts.refresh();
+  expect(ports.personFile.exists()).toBe(true);
+  await auth.session.logOut();
+  await settle();
+  expect(ports.personFile.exists()).toBe(false);
+  await expect(accounts.list()).rejects.toThrow('closed');
+});
+
+it('removes it at the next start when the app was killed in the middle of a log out', async () => {
+  const { ports } = createTestPorts();
+  const before = createAppDependencies(ports);
+  await before.auth.session.restore();
+  await before.accounts.refresh();
+  // The tokens go first, and here the app is killed.
+  await ports.secrets.remove('session.tokens');
+  await createAppDependencies(ports).auth.session.restore();
+  await settle();
+  expect(ports.personFile.exists()).toBe(false);
+});
+
 it('asks for the owner of the phone in the language of the app', async () => {
   const authenticate = jest.fn(testOwner.authenticate);
   const { ports } = createTestPorts({ phone: ['ar-EG'] });
