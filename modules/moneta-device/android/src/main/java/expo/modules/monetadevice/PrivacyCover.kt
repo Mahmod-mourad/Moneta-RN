@@ -8,12 +8,14 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.annotation.MainThread
 
 /**
  * Hides the app while it is away. The system is told to keep no picture for the recents screen, and
  * a plain view lies over the app until JavaScript calls [uncover]. By then the lock screen is there
- * if there has to be one. Use it on the main thread.
+ * if there has to be one.
  */
+@MainThread
 internal class PrivacyCover {
   private var isOn = false
   private var isAway = false

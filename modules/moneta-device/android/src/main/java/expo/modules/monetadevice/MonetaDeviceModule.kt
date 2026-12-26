@@ -49,15 +49,25 @@ class MonetaDeviceModule : Module() {
     }.runOnQueue(Queues.MAIN)
 
     OnActivityEntersBackground {
-      appContext.currentActivity?.let { cover.left(it, hasDarkButtons?.not()) }
+      onMain { cover.left(it, hasDarkButtons?.not()) }
     }
 
     OnActivityEntersForeground {
-      appContext.currentActivity?.let {
+      onMain {
         cover.cameBack(it)
         styleButtons(it)
       }
     }
+  }
+
+  /**
+   * Only the main thread may touch a window. An event normally comes from there and is handled at
+   * once, so the cover is there before the system takes its picture. The first one of a start can
+   * come from the thread of JavaScript: Expo holds events back until its modules are ready.
+   */
+  private fun onMain(handle: (Activity) -> Unit) {
+    val activity = appContext.currentActivity ?: return
+    activity.runOnUiThread { handle(activity) }
   }
 
   /**
