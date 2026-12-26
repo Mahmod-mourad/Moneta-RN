@@ -1,5 +1,5 @@
 import { focusManager, onlineManager } from '@tanstack/react-query';
-import { addNetworkStateListener } from 'expo-network';
+import { addNetworkStateListener, getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
 
 import { connectQueriesToPhone } from './connect-queries';
@@ -22,4 +22,33 @@ it('tells the queries when the app is in front and when the phone is connected',
   network?.({});
   expect(onlineManager.isOnline()).toBe(true);
   stop();
+});
+
+describe('a start without a network', () => {
+  const start = () => {
+    const first = Promise.withResolvers<{ isConnected: boolean }>();
+    jest.mocked(getNetworkStateAsync).mockReturnValueOnce(first.promise);
+    onlineManager.setOnline(true);
+    connectQueriesToPhone();
+    const say = jest.mocked(addNetworkStateListener).mock.lastCall?.[0];
+    return {
+      say,
+      answer: (isConnected: boolean) => (first.resolve({ isConnected }), first.promise),
+    };
+  };
+
+  it('is known, so the first network is news', async () => {
+    const { say, answer } = start();
+    await answer(false);
+    expect(onlineManager.isOnline()).toBe(false);
+    say?.({ isConnected: true });
+    expect(onlineManager.isOnline()).toBe(true);
+  });
+
+  it('does not count any more when the network was faster than the answer', async () => {
+    const { say, answer } = start();
+    say?.({ isConnected: true });
+    await answer(false);
+    expect(onlineManager.isOnline()).toBe(true);
+  });
 });
