@@ -1,0 +1,89 @@
+# Accounts, the list, a search, a filter and the details of one row. In English, so that the words
+# can be checked. The picture of each step is the proof of how it looks.
+appId: com.moneta.rn
+---
+- runFlow: launch.yaml
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-en'
+# Android has a Home button of its own with the same name.
+- tapOn:
+    text: 'Home'
+    leftOf: 'Transactions'
+- assertVisible:
+    id: 'total'
+- takeScreenshot: '1-home'
+
+- tapOn: 'Transactions'
+- extendedWaitUntil:
+    visible:
+      id: 'transaction-tx_.*'
+    timeout: 30000
+- takeScreenshot: '2-list'
+
+# One row, opened by its id.
+- tapOn:
+    id: 'transaction-tx_.*'
+    index: 0
+- assertVisible: 'Reference'
+- takeScreenshot: '3-details'
+- back:
+    optional: true
+- runFlow:
+    when:
+      visible: 'Reference'
+    commands:
+      - tapOn: 'Transactions'
+
+# Every rule counts at once. The history that the answer needs is loaded.
+- tapOn:
+    id: 'open-filter'
+- tapOn:
+    id: 'filter-account-acc_main'
+- takeScreenshot: '4-filter'
+- scrollUntilVisible:
+    element:
+      id: 'filter-category-Rent'
+    centerElement: true
+- tapOn:
+    id: 'filter-category-Rent'
+- takeScreenshot: '5-filter-categories'
+- tapOn:
+    id: 'filter-done'
+- extendedWaitUntil:
+    visible: '.*Rent · Main Account.*'
+    timeout: 30000
+- takeScreenshot: '6-filtered'
+- tapOn:
+    id: 'open-filter'
+- scrollUntilVisible:
+    element:
+      id: 'filter-clear'
+- tapOn:
+    id: 'filter-clear'
+- tapOn:
+    id: 'filter-done'
+
+# The search asks the bank.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: 'search_button'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: 'Search transactions'
+- inputText: 'Starbucks'
+- extendedWaitUntil:
+    visible: '.*Starbucks.*Dining.*'
+    timeout: 30000
+- takeScreenshot: '7-search'
+- eraseText: 20
+- inputText: 'zzzz'
+- extendedWaitUntil:
+    visible: 'Nothing found'
+    timeout: 30000
+- takeScreenshot: '8-nothing-found'
