@@ -118,7 +118,8 @@ export class AppLock {
   private async answer(reason: string): Promise<OwnerAnswer> {
     try {
       const answer = await this.guard.ask(reason);
-      if (answer === 'confirmed') this.leftAt = null;
+      // The owner was here just now, so the time away starts again.
+      if (answer === 'confirmed' && this.leftAt !== null) this.leftAt = this.now();
       return answer;
     } catch {
       return 'unavailable';

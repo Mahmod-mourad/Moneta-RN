@@ -128,6 +128,19 @@ describe('unlocking', () => {
     expect(lock.getState().isLocked).toBe(false);
   });
 
+  it('starts the time away again when the person left while the phone still said yes', async () => {
+    const { phone, lock } = start();
+    const answering = Promise.withResolvers<undefined>();
+    phone.before = answering.promise;
+    const unlocking = lock.unlock('Unlock');
+    lock.left();
+    answering.resolve(undefined);
+    await unlocking;
+    phone.time += 60_000;
+    await lock.cameBack();
+    expect(lock.getState().isLocked).toBe(true);
+  });
+
   it.each<[OwnerAnswer, object]>([
     ['confirmed', { isLocked: false, problem: null }],
     ['noScreenLock', { isLocked: false, problem: null }],
