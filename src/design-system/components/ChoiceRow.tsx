@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '../theme';
-import { borderWidth, mark, minTouchTarget, spacing } from '../tokens';
+import { borderWidth, mark, minTouchTarget, opacity, spacing } from '../tokens';
 import { AppText } from './AppText';
 
 export interface ChoiceRowProps {
@@ -58,7 +58,7 @@ export function ChoiceRow({ label, selected, onSelect, testID }: ChoiceRowProps)
       accessibilityState={{ checked: selected }}
       testID={testID}
       onPress={onSelect}
-      android_ripple={{ color: colors.border }}
+      android_ripple={{ color: colors.textPrimary, alpha: opacity.ripple }}
       style={({ pressed }) => [
         styles.row,
         pressed && !android ? { backgroundColor: colors.border } : null,

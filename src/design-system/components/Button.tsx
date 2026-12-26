@@ -37,7 +37,7 @@ export function Button(props: ButtonProps) {
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
-      android_ripple={{ color: colors.border, foreground: true }}
+      android_ripple={{ color: colors[content], alpha: opacity.ripple, foreground: true }}
       style={({ pressed }) => [
         styles.button,
         look,

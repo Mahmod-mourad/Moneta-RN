@@ -103,7 +103,8 @@ export const radius = { sm: 8, md: 12, lg: 20 } as const;
 
 export const borderWidth = { thin: 1, thick: 2 } as const;
 
-export const opacity = { pressed: 0.8, disabled: 0.5 } as const;
+/** `ripple` is what Android draws over a touched or focused control, in the colour of its words. */
+export const opacity = { pressed: 0.8, disabled: 0.5, ripple: 0.12 } as const;
 
 /** What marks the chosen row of a set. */
 export const mark = { size: 20, dot: 10, check: 17 } as const;

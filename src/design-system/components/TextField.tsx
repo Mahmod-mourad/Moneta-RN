@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import {
+  Platform,
   StyleSheet,
   TextInput,
   type TextInputInstance,
@@ -43,6 +44,9 @@ export function TextField({ label, error, tries, ...input }: TextFieldProps) {
         // Without these Android draws the cursor and the selection in its own green.
         cursorColor={colors.accent}
         selectionColor={colors.accent}
+        // Android measures an empty field without the text size of the phone, and the form would
+        // move with the first letter.
+        {...(Platform.OS === 'android' ? { placeholder: ' ' } : {})}
         {...input}
         {...inputProps}
         accessibilityLabel={label}

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
-import { colors, minTouchTarget } from '../tokens';
+import { colors, minTouchTarget, opacity } from '../tokens';
 import { Button } from './Button';
 
 it('is a button named by its title and reports a press', async () => {
@@ -43,6 +44,16 @@ it.each([
 ] as const)('fills a %s button by its role', async (kind, backgroundColor) => {
   await render(<Button title="Send" kind={kind} onPress={jest.fn()} />);
   expect(screen.getByRole('button', { name: 'Send' })).toHaveStyle({ backgroundColor });
+});
+
+it('lets the words show through what Android draws for a touch', async () => {
+  const os = jest.replaceProperty(Platform, 'OS', 'android');
+  await render(<Button title="Send" onPress={jest.fn()} />);
+  expect(screen.getByRole('button', { name: 'Send' })).toHaveProp(
+    'nativeForegroundAndroid',
+    expect.objectContaining({ alpha: opacity.ripple }),
+  );
+  os.restore();
 });
 
 it('can be found by a flow through its test id', async () => {

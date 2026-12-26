@@ -78,3 +78,15 @@ it('tells its screen when typing starts, goes on and ends, and still tells its o
   expect(setField).toHaveBeenLastCalledWith(null);
   expect([onFocus.mock.calls.length, onBlur.mock.calls.length]).toEqual([1, 1]);
 });
+
+it('is as high without text as with it, so that the form does not move', async () => {
+  // Android measures an empty field without the text size of the phone. A space counts as text.
+  const os = jest.replaceProperty(Platform, 'OS', 'android');
+  await render(<TextField label="Password" value="" onChangeText={jest.fn()} />);
+  expect(screen.getByLabelText('Password')).toHaveProp('placeholder', ' ');
+  await screen.rerender(
+    <TextField label="Password" value="" onChangeText={jest.fn()} placeholder="Yours" />,
+  );
+  expect(screen.getByLabelText('Password')).toHaveProp('placeholder', 'Yours');
+  os.restore();
+});

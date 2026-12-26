@@ -1,7 +1,7 @@
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { useTheme } from '../theme';
-import { minTouchTarget, opacity, spacing, type ThemeColors } from '../tokens';
+import { minTouchTarget, opacity, spacing } from '../tokens';
 import { AppText } from './AppText';
 
 export interface SwitchRowProps {
@@ -12,18 +12,10 @@ export interface SwitchRowProps {
   testID?: string;
 }
 
-/** The colours of a Material switch. iOS draws its own. */
-const materialColors = (isOn: boolean, colors: ThemeColors) => ({
-  trackColor: { true: colors.accent, false: colors.border },
-  thumbColor: isOn ? colors.onAccent : colors.textSecondary,
-});
-
-/** A setting that is on or off. The switch is the platform's own. */
-export function SwitchRow({ label, value, onChange, disabled = false, testID }: SwitchRowProps) {
-  const { colors } = useTheme();
+/** Only the switch reacts, and it says the words, so a screen reader does not stop here twice. */
+function AppleRow({ label, value, onChange, disabled, testID }: SwitchRowProps) {
   return (
     <View style={styles.row}>
-      {/* The switch says the label itself, so a screen reader does not stop here twice. */}
       <AppText style={styles.label} accessible={false} importantForAccessibility="no">
         {label}
       </AppText>
@@ -33,11 +25,50 @@ export function SwitchRow({ label, value, onChange, disabled = false, testID }: 
         value={value}
         onValueChange={onChange}
         disabled={disabled}
-        {...(Platform.OS === 'android' ? materialColors(value, colors) : {})}
-        style={disabled && styles.disabled}
+        style={disabled === true && styles.disabled}
       />
     </View>
   );
+}
+
+/** The whole row reacts, so it is the switch for a screen reader and for a keyboard too. */
+function MaterialRow({ label, value, onChange, disabled, testID }: SwitchRowProps) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled: disabled === true }}
+      disabled={disabled}
+      onPress={() => {
+        onChange(!value);
+      }}
+      android_ripple={{ color: colors.textPrimary, alpha: opacity.ripple }}
+      style={styles.row}
+    >
+      <AppText style={styles.label}>{label}</AppText>
+      <Switch
+        testID="native-switch"
+        importantForAccessibility="no"
+        focusable={false}
+        value={value}
+        onValueChange={onChange}
+        disabled={disabled}
+        trackColor={{ true: colors.accent, false: colors.border }}
+        thumbColor={value ? colors.onAccent : colors.textSecondary}
+        style={disabled === true && styles.disabled}
+      />
+    </Pressable>
+  );
+}
+
+/**
+ * A setting that is on or off. The switch is the platform's own, and so is what reacts to a tap:
+ * only the switch on iOS, the whole row on Android.
+ */
+export function SwitchRow(props: SwitchRowProps) {
+  return Platform.OS === 'android' ? <MaterialRow {...props} /> : <AppleRow {...props} />;
 }
 
 const styles = StyleSheet.create({
