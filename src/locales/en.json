@@ -37,7 +37,7 @@
     "account": {
       "title": "Account",
       "lock": "Lock the app",
-      "lockNote": "Asks for your face, fingerprint or phone passcode after 30 seconds away.",
+      "lockNote": "Asks for your face, fingerprint or phone passcode when Moneta starts, and after 30 seconds away from it.",
       "lockNeedsPasscode": "Set a passcode in the phone's settings first.",
       "lockUnknown": "This setting could not be read, so the app stays locked when you leave it.",
       "lockOnReason": "Turn on the app lock",
