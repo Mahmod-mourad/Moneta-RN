@@ -9,6 +9,7 @@ import { elapsedMs, setPrivacyCover, uncover } from '@modules/moneta-device';
 import { bankAddress } from './bank-address';
 import type { AppPorts } from './create-app-dependencies';
 import { ownerDevice } from './owner-device';
+import { personFile } from './person-file';
 import { secrets } from './secrets';
 import { writeToConsole } from './write-to-console';
 
@@ -42,6 +43,7 @@ export function createPlatformPorts(): AppPorts {
       if (AppState.currentState === 'background') listener();
     },
     secrets,
+    personFile,
     owner: ownerDevice,
     elapsedMs,
     coverInAppSwitcher: (isOn) => void setPrivacyCover(isOn),

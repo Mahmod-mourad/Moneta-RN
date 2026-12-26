@@ -9,6 +9,8 @@ export interface ChoiceRowProps {
   label: string;
   selected: boolean;
   onSelect: () => void;
+  /** True when more than one of the set can be chosen. */
+  isOneOfMany?: boolean;
   testID?: string;
 }
 
@@ -32,6 +34,18 @@ function Checkmark({ selected }: { selected: boolean }) {
   );
 }
 
+function Checkbox({ selected }: { selected: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <SymbolView
+      {...(selected && { testID: 'choice-mark' })}
+      name={{ android: selected ? 'check_box' : 'check_box_outline_blank' }}
+      size={mark.box}
+      tintColor={selected ? colors.accent : colors.textSecondary}
+    />
+  );
+}
+
 function RadioButton({ selected }: { selected: boolean }) {
   const { colors } = useTheme();
   const ring = selected ? colors.accent : colors.textSecondary;
@@ -45,15 +59,17 @@ function RadioButton({ selected }: { selected: boolean }) {
 }
 
 /**
- * One option of a set where exactly one is chosen. Each platform has its own habit: a checkmark
- * after the words on iOS, a radio button before them on Android.
+ * One option of a set. Each platform has its own habit: a checkmark after the words on iOS, a
+ * radio button or a checkbox before them on Android.
  */
-export function ChoiceRow({ label, selected, onSelect, testID }: ChoiceRowProps) {
+export function ChoiceRow(props: ChoiceRowProps) {
+  const { label, selected, onSelect, isOneOfMany = false, testID } = props;
+  const Mark = isOneOfMany ? Checkbox : RadioButton;
   const { colors } = useTheme();
   const android = Platform.OS === 'android';
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole={isOneOfMany ? 'checkbox' : 'radio'}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
       testID={testID}
@@ -64,7 +80,7 @@ export function ChoiceRow({ label, selected, onSelect, testID }: ChoiceRowProps)
         pressed && !android ? { backgroundColor: colors.border } : null,
       ]}
     >
-      {android ? <RadioButton selected={selected} /> : null}
+      {android ? <Mark selected={selected} /> : null}
       <AppText style={styles.label}>{label}</AppText>
       {android ? null : <Checkmark selected={selected} />}
     </Pressable>

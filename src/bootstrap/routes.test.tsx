@@ -13,14 +13,32 @@ beforeAll(async () => {
   await renderRouter('src/app', { initialUrl: '/' });
 }, 120_000);
 
-it.each([
-  ['/', 'screen-home', 'No accounts'],
-  ['/transactions', 'screen-transactions', 'No transactions'],
-  ['/transfer', 'screen-transfer', 'Transfers are not available'],
-] as const)('shows an honest empty screen at %s', async (url, testID, title) => {
-  await renderRouter('src/app', { initialUrl: url });
-  expect(screen.getByTestId(testID)).toBeOnTheScreen();
-  expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+it('shows the accounts first, with their total', async () => {
+  await renderRouter('src/app', { initialUrl: '/' });
+  expect(await screen.findByTestId('account-a1')).toHaveTextContent(/Main.*10\.50/);
+  expect(screen.getByTestId('total')).toHaveTextContent(/€10\.50/);
+});
+
+it('opens a transaction from the list, and the filter over it', async () => {
+  await renderRouter('src/app', { initialUrl: '/transactions' });
+  await fireEvent.press(await screen.findByTestId('transaction-t1'));
+  expect(await screen.findByText('Card payment')).toBeOnTheScreen();
+  expect(screen.getByTestId('screen-transaction')).toHaveTextContent(/-€2\.40.*Bakery/);
+  await act(() => {
+    router.navigate('/transactions/filter');
+  });
+  expect(await screen.findByTestId('filter-account-a1')).toBeOnTheScreen();
+});
+
+it('says that a transaction from a link is not on this phone', async () => {
+  await renderRouter('src/app', { initialUrl: '/transactions/nobody-knows' });
+  expect(await screen.findByText('Not on this phone')).toBeOnTheScreen();
+});
+
+it('shows an honest empty screen for what does not exist yet', async () => {
+  await renderRouter('src/app', { initialUrl: '/transfer' });
+  expect(screen.getByTestId('screen-transfer')).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Transfers are not available' })).toBeOnTheScreen();
 });
 
 it('shows Settings in its tab', async () => {
@@ -31,7 +49,10 @@ it('shows Settings in its tab', async () => {
 
 it('keeps a tab bar with four named tabs', async () => {
   await renderRouter('src/app');
-  const tabs = JSON.stringify(screen.toJSON());
+  // The list keeps its rows in a property, and an amount in a row is a `bigint`.
+  const tabs = JSON.stringify(screen.toJSON(), (_name, value: unknown) =>
+    typeof value === 'bigint' ? String(value) : value,
+  );
   for (const name of ['Home', 'Transactions', 'Transfer', 'Settings']) {
     expect(tabs).toContain(`"title":"${name}"`);
   }

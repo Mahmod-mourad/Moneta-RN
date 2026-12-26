@@ -1,12 +1,12 @@
-import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
 
-import { EmptyView, ScreenContainer } from '@/design-system';
+import { TransactionsScreen } from '@/features/transactions';
 
-export function TransactionsRoute() {
-  const { t } = useTranslation();
-  return (
-    <ScreenContainer testID="screen-transactions" scrolls={false}>
-      <EmptyView title={t('transactions.emptyTitle')} message={t('transactions.emptyMessage')} />
-    </ScreenContainer>
-  );
-}
+const open = (id: string) => {
+  router.push({ pathname: '/transactions/[id]', params: { id } });
+};
+const filter = () => {
+  router.push('/transactions/filter');
+};
+
+export const TransactionsRoute = () => <TransactionsScreen onOpen={open} onFilter={filter} />;

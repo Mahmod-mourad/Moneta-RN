@@ -12,15 +12,8 @@
       "emptyEmail": "Enter your email.",
       "invalidEmail": "Enter an email like name@example.com.",
       "emptyPassword": "Enter your password.",
-      "passwordTooLong": "A password has 128 characters at most."
-    },
-    "failure": {
-      "unauthorized": "The email or password is wrong.",
-      "rateLimited": "Too many tries. Wait a minute, then try again.",
-      "offline": "The bank could not be reached. Check your connection, then try again.",
-      "timeout": "The bank took too long to answer. Try again.",
-      "serverUnavailable": "The bank has a problem right now. Try again in a few minutes.",
-      "unknown": "Something went wrong. Try again."
+      "passwordTooLong": "A password has 128 characters at most.",
+      "wrongCredentials": "The email or password is wrong."
     },
     "restore": {
       "loading": "Checking your session",
@@ -54,13 +47,40 @@
       "failed": "You are still signed in, because the session could not be removed from this phone. Try again."
     }
   },
+  "date": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "when": "{{day}}, {{time}}"
+  },
+  "failure": {
+    "rateLimited": "Too many tries. Wait a minute, then try again.",
+    "offline": "The bank could not be reached. Check your connection, then try again.",
+    "timeout": "The bank took too long to answer. Try again.",
+    "serverUnavailable": "The bank has a problem right now. Try again in a few minutes.",
+    "unknown": "Something went wrong. Try again.",
+    "title": "Could not load",
+    "retry": "Try again",
+    "old": "The bank could not be reached. Last update: {{when}}."
+  },
   "gallery": {
     "items_one": "{{count}} item",
     "items_other": "{{count}} items"
   },
   "home": {
+    "loading": "Loading your accounts",
     "emptyTitle": "No accounts",
-    "emptyMessage": "This version has no accounts to show."
+    "emptyMessage": "This person has no accounts at the bank.",
+    "total": "Total",
+    "rateNote": "In euros, at fixed demo rates. These are not market rates.",
+    "noTotal": "There is no total, because one of your accounts could not be read.",
+    "accounts": "Accounts",
+    "updated": "Updated {{when}}",
+    "kind": {
+      "current": "Current account",
+      "savings": "Savings account",
+      "travel": "Travel account",
+      "other": "Account"
+    }
   },
   "settings": {
     "language": {
@@ -84,8 +104,76 @@
     "settings": "Settings"
   },
   "transactions": {
+    "loading": "Loading your transactions",
     "emptyTitle": "No transactions",
-    "emptyMessage": "This version has no transactions to show."
+    "emptyMessage": "Payments and transfers will be listed here.",
+    "skipped": "Some transactions could not be read, so they are not listed.",
+    "history": "Loading older transactions, so that nothing is missing here.",
+    "historyFailed": "Older transactions could not be loaded, so some may be missing here.",
+    "older": "Load older transactions",
+    "olderFailed": "Older transactions could not be loaded.",
+    "search": {
+      "placeholder": "Search transactions",
+      "busy": "Searching",
+      "noneTitle": "Nothing found",
+      "noneMessage": "No transaction matches “{{text}}”.",
+      "savedOnly": "The bank could not be reached, so only the transactions on this phone were searched.",
+      "cut": "There are more matches than fit here. Type more to narrow them down.",
+      "failed": "The search did not work"
+    },
+    "filter": {
+      "open": "Filter",
+      "openActive_one": "Filter, {{count}} rule set",
+      "openActive_other": "Filter, {{count}} rules set",
+      "title": "Filter",
+      "done": "Done",
+      "clear": "Clear",
+      "account": "Account",
+      "allAccounts": "All accounts",
+      "dates": "Dates",
+      "from": "From",
+      "through": "To",
+      "anyDay": "Any day",
+      "removeDay": "Remove the day: {{end}}",
+      "categories": "Categories",
+      "amount": "Amount",
+      "minimum": "From amount",
+      "maximum": "To amount",
+      "amountNote": "Compared without the sign, in {{currency}}.",
+      "amountProblem": "Enter an amount like 12.50.",
+      "amountNeedsAccount": "Choose one account to filter and sort by amount.",
+      "sort": "Order",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "largest": "Largest first",
+      "smallest": "Smallest first",
+      "noneTitle": "No match",
+      "noneMessage": "No transaction matches your filter."
+    },
+    "details": {
+      "title": "Transaction",
+      "date": "Date",
+      "account": "Account",
+      "category": "Category",
+      "description": "Description",
+      "reference": "Reference",
+      "missingTitle": "Not on this phone",
+      "missingMessage": "Open it from the list of transactions."
+    },
+    "category": {
+      "groceries": "Groceries",
+      "dining": "Dining",
+      "transport": "Transport",
+      "shopping": "Shopping",
+      "subscriptions": "Subscriptions",
+      "health": "Health",
+      "entertainment": "Entertainment",
+      "utilities": "Utilities",
+      "travel": "Travel",
+      "income": "Income",
+      "rent": "Rent",
+      "transfer": "Transfer"
+    }
   },
   "transfer": {
     "emptyTitle": "Transfers are not available",

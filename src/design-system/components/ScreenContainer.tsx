@@ -3,6 +3,7 @@ import {
   type HostInstance,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -14,6 +15,11 @@ import { KeyboardScrollerContext, useKeyboardScroller } from '../keyboard-scroll
 import { useTheme } from '../theme';
 import { spacing } from '../tokens';
 import { SafeArea } from './SafeArea';
+
+export interface PullToRefresh {
+  refreshing: boolean;
+  onRefresh: () => void;
+}
 
 export interface ScreenContainerProps {
   children: ReactNode;
@@ -28,6 +34,8 @@ export interface ScreenContainerProps {
    * sides are left to the content.
    */
   edges?: readonly Edge[];
+  /** Pulling the content down asks for new data. */
+  refresh?: PullToRefresh;
   testID?: string;
 }
 
@@ -57,6 +65,7 @@ function AboveKeyboard({ children }: { children: ReactNode }) {
 }
 
 interface ScrollingProps {
+  refresh: PullToRefresh | undefined;
   testID: string;
   edges: readonly Edge[];
   children: ReactNode;
@@ -66,7 +75,7 @@ interface ScrollingProps {
  * Reaches both sides of the screen, so that the header above it does too and the scroll bar is
  * at the edge. Only the content keeps clear of a notch at the side.
  */
-function Scrolling({ testID, edges, children }: ScrollingProps) {
+function Scrolling({ testID, edges, refresh, children }: ScrollingProps) {
   const scroll = useVerticalScroll();
   const { scroller, scrollProps } = useKeyboardScroller();
   return (
@@ -76,6 +85,7 @@ function Scrolling({ testID, edges, children }: ScrollingProps) {
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         automaticallyAdjustKeyboardInsets
+        {...(refresh && { refreshControl: <RefreshControl {...refresh} /> })}
         {...scroll}
         {...scrollProps}
       >
@@ -89,7 +99,7 @@ function Scrolling({ testID, edges, children }: ScrollingProps) {
 
 /** The frame of every screen: background, safe area, keyboard and scrolling. */
 export function ScreenContainer(props: ScreenContainerProps) {
-  const { children, scrolls = true, edges = SIDE_EDGES, testID = 'screen' } = props;
+  const { children, scrolls = true, edges = SIDE_EDGES, refresh, testID = 'screen' } = props;
   const { colors } = useTheme();
   return (
     <SafeArea
@@ -99,7 +109,7 @@ export function ScreenContainer(props: ScreenContainerProps) {
     >
       <AboveKeyboard>
         {scrolls ? (
-          <Scrolling testID={`${testID}-scroll`} edges={edges.filter(isSide)}>
+          <Scrolling testID={`${testID}-scroll`} edges={edges.filter(isSide)} refresh={refresh}>
             {children}
           </Scrolling>
         ) : (

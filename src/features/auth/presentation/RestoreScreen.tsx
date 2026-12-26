@@ -6,7 +6,7 @@ import { ErrorView, LoadingView, ScreenContainer } from '@/design-system';
 
 import { useAuth } from './auth-context';
 import { LogOutButton } from './LogOutButton';
-import { FAILURE_TEXT } from './messages';
+import { SIGN_IN_FAILURE_TEXT } from './messages';
 
 /** While the saved session is checked at launch. */
 export function RestoreScreen() {
@@ -34,7 +34,7 @@ export function RestoreScreen() {
         <>
           <ErrorView
             title={t('auth.restore.failed')}
-            message={t(FAILURE_TEXT[failure])}
+            message={t(SIGN_IN_FAILURE_TEXT[failure])}
             retryLabel={t('auth.restore.retry')}
             onRetry={tryAgain}
           />

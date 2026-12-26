@@ -106,8 +106,11 @@ export const borderWidth = { thin: 1, thick: 2 } as const;
 /** `ripple` is what Android draws over a touched or focused control, in the colour of its words. */
 export const opacity = { pressed: 0.8, disabled: 0.5, ripple: 0.12 } as const;
 
+/** An icon that is a button. */
+export const icon = { size: 24 } as const;
+
 /** What marks the chosen row of a set. */
-export const mark = { size: 20, dot: 10, check: 17 } as const;
+export const mark = { size: 20, dot: 10, check: 17, box: 24 } as const;
 
 /**
  * The platform's font. `dynamicTypeRamp` is the iOS text style whose growth each step follows.
@@ -122,6 +125,10 @@ export const typography = {
   caption: { fontSize: 13, fontWeight: '400' },
   /** Money. Digits of equal width, so that amounts line up in a list. */
   amount: { fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  /** The one amount that a screen is about. */
+  total: { fontSize: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /** An amount in a long list, as heavy as the words beside it. */
+  rowAmount: { fontSize: 17, fontWeight: '500', fontVariant: ['tabular-nums'] },
   /** The currency beside an amount, smaller than the number. */
   amountCurrency: { fontSize: 15, fontWeight: '600' },
 } as const;
@@ -133,6 +140,8 @@ export const dynamicTypeRamp = {
   body: 'body',
   caption: 'footnote',
   amount: 'title3',
+  total: 'largeTitle',
+  rowAmount: 'body',
   amountCurrency: 'subheadline',
 } as const;
 

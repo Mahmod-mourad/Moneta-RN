@@ -39,6 +39,6 @@ export interface Connection extends Writer {
 /** The one file that the app keeps on the phone. */
 export interface DatabaseFile {
   open: () => Promise<Connection>;
-  /** Also when there is none. */
+  /** Rejects when it cannot, and when there is none. */
   remove: () => Promise<void>;
 }

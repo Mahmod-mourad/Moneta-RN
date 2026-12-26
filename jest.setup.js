@@ -14,6 +14,7 @@ jest.mock('@modules/moneta-device', () => ({
   elapsedMs: jest.fn(() => 0),
   setPrivacyCover: jest.fn(() => Promise.resolve()),
   uncover: jest.fn(() => Promise.resolve()),
+  excludeFromBackup: jest.fn(() => Promise.resolve()),
   setSwitchDirection: jest.fn(() => Promise.resolve()),
   setDarkSystemButtons: jest.fn(() => Promise.resolve()),
 }));
@@ -21,3 +22,5 @@ jest.mock('expo-network', () => ({
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
   getNetworkStateAsync: jest.fn(() => Promise.resolve({ isConnected: true })),
 }));
+// The library's own mock: a list of 400 by 900, with rows of 100.
+require('@shopify/flash-list/jestSetup');

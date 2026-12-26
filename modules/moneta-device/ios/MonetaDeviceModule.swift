@@ -30,6 +30,10 @@ public class MonetaDeviceModule: Module {
     }
     .runOnQueue(.main)
 
+    AsyncFunction("excludeFromBackup") { (folder: String) in
+      try Backup.exclude(folder: folder)
+    }
+
     AsyncFunction("setSwitchDirection") { (isRightToLeft: Bool) in
       SwitchDirection.set(isRightToLeft ? .forceRightToLeft : .forceLeftToRight)
     }

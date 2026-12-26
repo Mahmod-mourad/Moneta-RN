@@ -1,9 +1,11 @@
 /** The composition root: the one place that creates objects and connects features. See ADR 002. */
-import { createApiClient, type ApiClientOptions } from '@moneta/networking';
+import { type ApiClientOptions, createApiClient, type Send } from '@moneta/networking';
 import type { QueryClient } from '@tanstack/react-query';
 import type { i18n } from 'i18next';
 
 import type { Direction } from '@/core/language';
+import { type DatabaseFile, PersonDatabase } from '@/database';
+import { type Accounts, accountsKeys, createAccounts } from '@/features/accounts';
 import {
   type Auth,
   type AuthPorts,
@@ -13,6 +15,7 @@ import {
   renewSession,
 } from '@/features/auth';
 import { createSettings, type Settings, type SettingsPorts } from '@/features/settings';
+import { createTransactions, type Transactions } from '@/features/transactions';
 import { createI18n } from '@/i18n/create-i18n';
 
 import { createQueryClient } from './create-query-client';
@@ -23,6 +26,8 @@ export interface AppPorts
   extends SettingsPorts, Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord'> {
   /** The bank. A test also gives the server that answers. */
   bank: Pick<ApiClientOptions, 'baseUrl' | 'newId' | 'log' | 'fetch'>;
+  /** Where the saved data of the person is kept. */
+  personFile: DatabaseFile;
   applyDirection: (direction: Direction) => void;
   /** Calls back each time the app comes back to the front. */
   onForeground: (listener: () => void) => void;
@@ -30,6 +35,8 @@ export interface AppPorts
 
 export interface AppDependencies {
   auth: Auth;
+  accounts: Accounts;
+  transactions: Transactions;
   queries: QueryClient;
   settings: Settings;
   i18n: i18n;
@@ -38,7 +45,7 @@ export interface AppDependencies {
 /** In the store that goes away with the app, unlike the Keychain of iOS. */
 const INSTALLED = 'installed';
 
-function startAuth(ports: AppPorts, queries: QueryClient, texts: i18n): Auth {
+function startAuth(ports: AppPorts, queries: QueryClient, people: PersonDatabase, texts: i18n) {
   const isKnown = forgetOldInstallation(ports.secrets, {
     exists: () => ports.storage.get(INSTALLED) !== null,
     write: () => {
@@ -61,17 +68,48 @@ function startAuth(ports: AppPorts, queries: QueryClient, texts: i18n): Auth {
     client,
     cancelWord: () => texts.t('auth.logOut.cancel'),
     onSignedOut: () => {
+      people.signedOut();
       queries.clear();
     },
   });
-  return auth;
+  auth.session.subscribe(() => {
+    const state = auth.session.getState();
+    if (state.status === 'signedIn') people.signedIn(state.profile.id);
+  });
+  return { auth, send: client.send };
+}
+
+/** The features that show what the bank knows about the person. */
+function startBanking(send: Send, queries: QueryClient, people: PersonDatabase) {
+  const sources = { send, database: people.current, now: () => new Date() };
+  const accounts = createAccounts(sources);
+  const list = async () =>
+    (await accounts.list()).map(({ id, name, balance }) => ({
+      id,
+      name,
+      currency: balance.currency,
+    }));
+  const refresh = async (signal?: AbortSignal) => {
+    await accounts.refresh(signal);
+    void queries.invalidateQueries({ queryKey: accountsKeys.saved });
+    return list();
+  };
+  const transactions = createTransactions({
+    ...sources,
+    accounts: {
+      refresh,
+      list: async (signal) => ((await accounts.overview()) === null ? refresh(signal) : list()),
+    },
+  });
+  return { accounts, transactions };
 }
 
 export function createAppDependencies(ports: AppPorts): AppDependencies {
   const queries = createQueryClient();
+  const people = new PersonDatabase(ports.personFile);
   const settings = createSettings(ports);
   const texts = createI18n(settings.language());
-  const auth = startAuth(ports, queries, texts);
+  const { auth, send } = startAuth(ports, queries, people, texts);
   followLanguage({
     language: () => settings.language(),
     onMayHaveChanged: (listener) => {
@@ -81,5 +119,5 @@ export function createAppDependencies(ports: AppPorts): AppDependencies {
     texts,
     applyDirection: ports.applyDirection,
   });
-  return { auth, queries, settings, i18n: texts };
+  return { auth, ...startBanking(send, queries, people), queries, settings, i18n: texts };
 }

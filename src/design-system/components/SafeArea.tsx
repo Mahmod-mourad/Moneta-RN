@@ -14,18 +14,31 @@ export interface SafeAreaProps {
 }
 
 /**
+ * A notch is on the left or on the right, whatever the language. The two are translated here,
+ * because on a phone in Arabic React Native would swap a plain `paddingLeft` by itself.
+ */
+function useSides() {
+  return useDirection() === 'rtl'
+    ? ({ start: 'right', end: 'left' } as const)
+    : ({ start: 'left', end: 'right' } as const);
+}
+
+/** The room for a notch at each side, for a list that scrolls under the bars by itself. */
+export function useSideInsets(): { start: number; end: number } {
+  const insets = use(SafeAreaInsetsContext);
+  const { start, end } = useSides();
+  return { start: insets?.[start] ?? 0, end: insets?.[end] ?? 0 };
+}
+
+/**
  * Room for notches and system bars. It is not the `SafeAreaView` of the library, because inside a
  * scroll view on Android 14 that one kept the old room when the phone was turned (version 5.11),
  * and the rows went under the system buttons. The provider does notice the turn.
  */
 export function SafeArea({ children, edges, style, testID }: SafeAreaProps) {
   const insets = use(SafeAreaInsetsContext);
-  const direction = useDirection();
+  const { start, end } = useSides();
   const room = (edge: Edge) => (edges.includes(edge) ? (insets?.[edge] ?? 0) : 0);
-  // A notch is on the left or on the right, whatever the language. The two are translated here,
-  // because on a phone in Arabic React Native would swap a plain `paddingLeft` by itself.
-  const [start, end] =
-    direction === 'rtl' ? (['right', 'left'] as const) : (['left', 'right'] as const);
   const padding = {
     paddingTop: room('top'),
     paddingBottom: room('bottom'),

@@ -1,4 +1,6 @@
 import type { AppPorts } from './create-app-dependencies';
+import { createTestFile } from '@/database/test-file';
+
 import { createTestSecrets, SAVED_SESSION, testBank, testOwner } from './test-person';
 
 interface TestPortOptions {
@@ -47,6 +49,7 @@ export function createTestPorts(options: TestPortOptions = {}) {
       },
       onBackground: () => undefined,
       secrets: createTestSecrets(options.isSignedIn === false ? {} : SAVED_SESSION),
+      personFile: createTestFile(),
       owner: testOwner,
       elapsedMs: () => 0,
       coverInAppSwitcher: (isOn: boolean) => {

@@ -6,7 +6,7 @@ import { AppText, Button, ScreenContainer, spacing, TextField, useAnnounce } fro
 
 import type { CredentialsProblem } from '../domain/credentials';
 import { useSessionState } from './auth-context';
-import { FAILURE_TEXT, PROBLEM_TEXT } from './messages';
+import { SIGN_IN_FAILURE_TEXT, PROBLEM_TEXT } from './messages';
 import { useSignInViewModel } from './use-sign-in-view-model';
 
 const isAboutEmail = (problem: CredentialsProblem) =>
@@ -81,7 +81,7 @@ function Fields({ model }: { model: ReturnType<typeof useSignInViewModel> }) {
 export function SignInScreen() {
   const { t } = useTranslation();
   const model = useSignInViewModel();
-  const failure = model.failure === null ? undefined : t(FAILURE_TEXT[model.failure]);
+  const failure = model.failure === null ? undefined : t(SIGN_IN_FAILURE_TEXT[model.failure]);
   useAnnounce(failure, model.tries);
   return (
     <ScreenContainer testID="screen-sign-in" edges={['top', 'bottom', 'left', 'right']}>

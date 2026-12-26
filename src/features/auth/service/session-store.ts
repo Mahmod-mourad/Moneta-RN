@@ -45,7 +45,9 @@ export function createSessionStore(repository: AuthRepository): SessionStore {
   const refreshProfile = async () => {
     const shown = getState();
     const profile = await repository.loadProfile();
-    if (getState() === shown) change({ type: 'signedIn', profile });
+    if (shown.status !== 'signedIn' || getState() !== shown) return;
+    // What is saved on this phone belongs to the person that was shown.
+    if (profile.id === shown.profile.id) change({ type: 'signedIn', profile });
   };
 
   return {

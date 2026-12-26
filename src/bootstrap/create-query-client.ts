@@ -3,9 +3,11 @@ import { QueryClient } from '@tanstack/react-query';
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      // The API client already repeats what is safe to repeat (ADR 006).
-      queries: { retry: false },
-      mutations: { retry: false },
+      // The API client already repeats what is safe to repeat (ADR 006). `always`, because saved
+      // data is read without a connection, and a request that has none should fail and say so.
+      // The default is to wait in silence.
+      queries: { retry: false, networkMode: 'always', refetchOnReconnect: true },
+      mutations: { retry: false, networkMode: 'always' },
     },
   });
 }

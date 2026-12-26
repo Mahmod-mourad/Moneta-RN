@@ -36,10 +36,15 @@ export interface MoneyPart {
  * apps, this one and the Swift one, should agree, so here Arabic has the digits CLDR gives `ar`: Latin. And its order of `US$`
  * has the fault described above.
  */
-export function formatMoneyParts(money: Money, language: Language): MoneyPart[] {
+export function formatMoneyParts(
+  money: Money,
+  language: Language,
+  { withPlus = false }: { withPlus?: boolean } = {},
+): MoneyPart[] {
   const [whole = '', fraction = ''] = money.toDecimalString().replace('-', '').split('.');
   const amount = `${group(whole)}.${fraction}`;
-  const sign = money.isNegative ? '-' : '';
+  const plus = withPlus && !money.isZero ? '+' : '';
+  const sign = money.isNegative ? '-' : plus;
   const symbol = SYMBOLS[language][money.currency];
   if (language === 'ar') {
     return [

@@ -7,6 +7,8 @@ interface MonetaDeviceModule {
   setPrivacyCover(isOn: boolean): Promise<void>;
   uncover(): Promise<void>;
   /** iOS only. */
+  excludeFromBackup(folder: string): Promise<void>;
+  /** iOS only. */
   setSwitchDirection(isRightToLeft: boolean): Promise<void>;
   /** Android only. */
   setDarkSystemButtons(isDark: boolean): Promise<void>;
@@ -39,6 +41,14 @@ export function setPrivacyCover(isOn: boolean): Promise<void> {
 /** Takes the cover away after the app came back. Does nothing when the app was left again. */
 export function uncover(): Promise<void> {
   return native.uncover();
+}
+
+/**
+ * Keeps a folder, and all that is ever put in it, out of backups. On Android `allowBackup` is off
+ * for the whole app.
+ */
+export async function excludeFromBackup(folder: string): Promise<void> {
+  if (Platform.OS === 'ios') await native.excludeFromBackup(folder);
 }
 
 /** On Android a switch follows the views around it by itself. */

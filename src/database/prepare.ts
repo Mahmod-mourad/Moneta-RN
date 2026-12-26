@@ -72,7 +72,8 @@ export async function openFor(
   try {
     return await openPrepared(file, personId, migrations);
   } catch {
-    await file.remove();
+    // When it cannot go, opening it fails again for the same reason.
+    await file.remove().catch(() => undefined);
     return openPrepared(file, personId, migrations);
   }
 }

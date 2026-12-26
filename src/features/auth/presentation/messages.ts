@@ -1,4 +1,5 @@
 import type { AppFailure } from '@/core/app-error';
+import { FAILURE_TEXT } from '@/i18n/failure-text';
 
 import type { CredentialsProblem } from '../domain/credentials';
 
@@ -10,14 +11,9 @@ export const PROBLEM_TEXT = {
   passwordTooLong: 'auth.problem.passwordTooLong',
 } as const satisfies Record<CredentialsProblem, string>;
 
-export const FAILURE_TEXT = {
-  unauthorized: 'auth.failure.unauthorized',
-  rateLimited: 'auth.failure.rateLimited',
-  offline: 'auth.failure.offline',
-  timeout: 'auth.failure.timeout',
-  serverUnavailable: 'auth.failure.serverUnavailable',
+/** Without the right password the server says no, which means something else on other screens. */
+export const SIGN_IN_FAILURE_TEXT = {
+  ...FAILURE_TEXT,
+  unauthorized: 'auth.problem.wrongCredentials',
   sessionExpired: 'auth.signIn.expired',
-  notFound: 'auth.failure.unknown',
-  rejected: 'auth.failure.unknown',
-  unknown: 'auth.failure.unknown',
 } as const satisfies Record<AppFailure, string>;

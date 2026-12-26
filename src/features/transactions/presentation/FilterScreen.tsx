@@ -1,0 +1,47 @@
+import { Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+
+import { Button, ScreenContainer } from '@/design-system';
+
+import { activeRules } from '../domain/transaction-filter';
+import { AmountRange } from './AmountRange';
+import { useFilter } from './filter-context';
+import { AccountGroup, CategoryGroup, DateGroup, SortGroup } from './FilterGroups';
+import { useAccountList } from './use-transactions-view-model';
+
+/** Every choice counts at once, so there is nothing to apply and nothing to lose. */
+export function FilterScreen({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation();
+  const { filter, clear } = useFilter();
+  const accounts = useAccountList();
+  const account = accounts.find(({ id }) => id === filter.accountId);
+  return (
+    <ScreenContainer testID="screen-filter">
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Button
+              testID="filter-done"
+              kind="secondary"
+              title={t('transactions.filter.done')}
+              onPress={onDone}
+            />
+          ),
+        }}
+      />
+      <AccountGroup accounts={accounts} />
+      <SortGroup />
+      {account && <AmountRange key={account.id} currency={account.currency} />}
+      <DateGroup />
+      <CategoryGroup />
+      {activeRules(filter) === 0 ? null : (
+        <Button
+          testID="filter-clear"
+          kind="secondary"
+          title={t('transactions.filter.clear')}
+          onPress={clear}
+        />
+      )}
+    </ScreenContainer>
+  );
+}

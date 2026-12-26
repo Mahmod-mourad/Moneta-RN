@@ -5,6 +5,23 @@ import type { AppPorts } from './create-app-dependencies';
 const BANK: Record<string, object> = {
   '/auth/login': { accessToken: 'access', refreshToken: 'refresh' },
   '/auth/logout': {},
+  '/accounts': {
+    items: [{ id: 'a1', name: 'Main', type: 'current', currency: 'EUR', balance: '10.50' }],
+  },
+  '/accounts/a1/transactions': {
+    items: [
+      {
+        id: 't1',
+        bookedAt: '2026-01-02T10:00:00Z',
+        description: 'Card payment',
+        merchant: 'Bakery',
+        category: 'Groceries',
+        amount: '-2.40',
+        currency: 'EUR',
+      },
+    ],
+    nextCursor: null,
+  },
   '/me': { id: 'u1', email: 'demo@moneta.test', displayName: 'Demo' },
 };
 
@@ -33,7 +50,7 @@ export const testBank: AppPorts['bank'] = {
   baseUrl: 'https://bank.test',
   newId: () => 'id',
   fetch: (url: string) => {
-    const body = BANK[url.replace('https://bank.test', '')];
+    const body = BANK[new URL(url).pathname];
     return Promise.resolve({
       status: body === undefined ? 404 : 200,
       headers: { get: () => null },
