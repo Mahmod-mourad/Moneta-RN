@@ -90,7 +90,8 @@ appId: com.moneta.rn.demo
 - takeScreenshot: '${LANGUAGE}-6-assistant'
 
 - runFlow:
-    file: fill-transfer.yaml
+    file: fill-form.yaml
     env: { AMOUNT: '12.34' }
+- runFlow: review.yaml
 - takeScreenshot: '${LANGUAGE}-7-review'
 - tapOn: 'Settings|الإعدادات'
