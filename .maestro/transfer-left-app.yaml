@@ -15,11 +15,12 @@ onFlowComplete:
 - tapOn:
     id: 'transfer-confirm'
     retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 0
 - pressKey: Home
 # Longer than the bank needs, so that the sheet would be there by now.
 - extendedWaitUntil:
     visible: 'never there'
-    timeout: 7000
+    timeout: 8000
     optional: true
 - takeScreenshot: 'home-screen'
 - runScript: helpers/clear-faults.js

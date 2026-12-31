@@ -12,7 +12,10 @@ export interface SendTools {
   readonly submit: SubmitTransfer;
   readonly store: FlowStore;
   readonly isOnline: () => boolean;
-  /** False while the app is locked or away: that sheet would get a look meant for something else. */
+  /**
+   * False while the review is not what the person sees: another tab, the lock, or the app is away.
+   * That sheet would get a look that was meant for something else.
+   */
   readonly canAsk: () => boolean;
   readonly newKey: () => string;
   /** Money moved, or may have: the rest of the app loads again. Nobody waits for it here. */

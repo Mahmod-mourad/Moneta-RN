@@ -4,8 +4,13 @@ appId: com.moneta.rn
 - tapOn: 'Transfer|التحويل'
 - extendedWaitUntil:
     visible:
-      id: 'transfer-amount'
+      id: 'transfer-name'
     timeout: 30000
+# Below the keyboard, when a field was wrong before.
+- scrollUntilVisible:
+    element:
+      id: 'transfer-amount'
+    timeout: 90000
 - tapOn:
     id: 'transfer-amount'
 - eraseText: 10

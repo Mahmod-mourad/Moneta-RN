@@ -38,6 +38,7 @@ final class PrivacyCover {
 
   @objc private func left() {
     wasInBackground = true
+    isOwnerSheetOpen = false
     show()
   }
 

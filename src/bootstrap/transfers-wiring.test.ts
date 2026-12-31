@@ -2,6 +2,7 @@
 import type { ApiClientOptions } from '@moneta/networking';
 
 import { transactionsKeys } from '@/features/transactions';
+import { sign } from '@modules/moneta-signer';
 
 import { createAppDependencies } from './create-app-dependencies';
 import { testBank } from './test-person';
@@ -40,6 +41,8 @@ function createBank() {
     hasEnded: false,
     /** It gets the request, and the answer never arrives. */
     losesAnswer: false,
+    /** Runs when the bank is asked about the key of the phone. */
+    whileAskedForKey: () => {},
     requests: [] as string[],
     keys: [] as string[],
     transfers: new Map<string, object>(),
@@ -67,7 +70,10 @@ function createBank() {
       const expiresAt = '2099-01-01T00:00:00Z';
       return says(201, { ...PRICE, id: 'qt_1', fromAccountId: 'a1', rate: null, expiresAt });
     }
-    if (pathname === '/signing-keys') return says(200, { id: 'key_1' });
+    if (pathname === '/signing-keys') {
+      bank.whileAskedForKey();
+      return says(200, { id: 'key_1' });
+    }
     if (pathname !== '/transfers') return testBank.fetch(url);
     if (method === 'POST') return send(headers['Idempotency-Key'] ?? 'none');
     if (bank.isDown) return Promise.reject(new TypeError('offline'));
@@ -101,16 +107,31 @@ async function startWithOpenTransfer() {
   const all = await start();
   Object.assign(all.bank, { losesAnswer: true, isDown: true });
   await all.flow.review(DRAFT);
+  all.flow.setReviewInSight(true);
   await all.flow.confirm(PROMPT);
   expect(all.status()).toBe('outcomeUnknown');
   expect(all.ports.sentTransferFile.read()).not.toBeNull();
   return all;
 }
 
+it('asks for no face when the app was left meanwhile', async () => {
+  const { flow, bank, auth, status } = await start();
+  await flow.review(DRAFT);
+  flow.setReviewInSight(true);
+  bank.whileAskedForKey = auth.lock.left;
+  await flow.confirm(PROMPT);
+  expect([jest.mocked(sign).mock.calls.length, bank.keys.length, status()]).toEqual([
+    0,
+    0,
+    'awaitingAuth',
+  ]);
+});
+
 it('sends a transfer, and everything that shows a balance asks again', async () => {
   const { flow, status, queries, ports } = await start();
   const again = jest.spyOn(queries, 'invalidateQueries');
   await flow.review(DRAFT);
+  flow.setReviewInSight(true);
   await flow.confirm(PROMPT);
   expect(status()).toBe('pending');
   expect(ports.sentTransferFile.read()).toBeNull();

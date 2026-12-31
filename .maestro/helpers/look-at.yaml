@@ -64,7 +64,14 @@ appId: com.moneta.rn
     id: 'transfer-confirm'
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 0
-- takeScreenshot: '${LANGUAGE}-${LOOK}-5-sheet'
+# Android lets nobody take a picture of its sheet.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: '${LANGUAGE}-${LOOK}-5-sheet'
 - runFlow: refuse.yaml
 - scrollUntilVisible:
     element:

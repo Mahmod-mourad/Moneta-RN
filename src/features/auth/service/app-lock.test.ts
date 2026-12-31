@@ -37,6 +37,19 @@ describe('at launch', () => {
   });
 });
 
+it('says that somebody looks at the app only while it is unlocked and in front', async () => {
+  const { phone, lock } = start({ isOn: true });
+  const seen = [lock.isAppOpen()];
+  await lock.unlock('Unlock');
+  seen.push(lock.isAppOpen());
+  lock.left();
+  seen.push(lock.isAppOpen());
+  phone.time += 1000;
+  await lock.cameBack();
+  seen.push(lock.isAppOpen());
+  expect(seen).toEqual([false, true, false, true]);
+});
+
 describe('coming back', () => {
   it('locks after 30 seconds away and not before', async () => {
     const { lock, away } = await open();

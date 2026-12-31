@@ -29,14 +29,25 @@ export class TransferFlow {
   private readonly store = new FlowStore();
   private readonly tools: SendTools;
   private approver: Approver | null = null;
+  private isReviewInSight = false;
 
   constructor(private readonly ports: TransferPorts) {
     const { bank, sent, now } = ports;
-    this.tools = { ...ports, store: this.store, submit: new SubmitTransfer(bank, sent, now) };
+    this.tools = {
+      ...ports,
+      store: this.store,
+      submit: new SubmitTransfer(bank, sent, now),
+      canAsk: () => this.isReviewInSight && ports.canAsk(),
+    };
   }
 
   getState = (): FlowState => this.store.getState();
   subscribe = (listener: () => void) => this.store.subscribe(listener);
+
+  /** The screen says it. Work goes on when the person opens another tab, a question may not. */
+  setReviewInSight = (isInSight: boolean): void => {
+    this.isReviewInSight = isInSight;
+  };
 
   /** Sent, or on its way out, and nobody knows whether it arrived. Logging out would forget it. */
   hasOpenTransfer = (): boolean => {
@@ -81,7 +92,8 @@ export class TransferFlow {
       if (this.getState().transfer.status !== 'draft') return;
       const checked = checkTransfer(draft);
       if ('issues' in checked) {
-        turn.show({ issues: checked.issues, notice: null });
+        // With the draft, so that a later change is compared with what was checked.
+        turn.apply({ type: 'edited', draft }, { issues: checked.issues, notice: null });
         return;
       }
       turn.apply({ type: 'edited', draft }, { issues: {}, notice: null });

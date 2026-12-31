@@ -14,6 +14,9 @@ appId: com.moneta.rn
 - tapOn:
     id: 'transfer-continue'
 - takeScreenshot: '${LANGUAGE}-00-empty-form'
+# The first wrong field has the keyboard. Enter goes to the IBAN, and there it closes the keyboard.
+- pressKey: Enter
+- pressKey: Enter
 
 - runFlow:
     file: fill-transfer.yaml

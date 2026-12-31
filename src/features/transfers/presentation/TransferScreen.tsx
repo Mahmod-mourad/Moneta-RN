@@ -71,6 +71,21 @@ function Outcome({ transfer }: { transfer: Exclude<TransferState, { status: 'dra
 const isReview = (status: TransferState['status']) =>
   status === 'awaitingAuth' || status === 'submitting';
 
+/**
+ * The phone may ask for a face or finger only while the review can be read. Another tab does not
+ * always draw this one again, so the end of the effect says it, and not a new value.
+ */
+function useReviewInSight(isReviewInFront: boolean): void {
+  const { flow } = useTransfers();
+  useEffect(() => {
+    if (!isReviewInFront) return undefined;
+    flow.setReviewInSight(true);
+    return () => {
+      flow.setReviewInSight(false);
+    };
+  }, [flow, isReviewInFront]);
+}
+
 /** On Android, Back leads from the review to the form and not out of the tab. */
 function useBackToForm(isReviewInFront: boolean): void {
   const { flow } = useTransfers();
@@ -100,7 +115,9 @@ interface TransferScreenProps {
  */
 export function TransferScreen({ isInFront, onCurrency }: TransferScreenProps) {
   const { transfer } = useFlowState();
-  useBackToForm(isInFront && transfer.status === 'awaitingAuth');
+  const isReviewInFront = isInFront && transfer.status === 'awaitingAuth';
+  useReviewInSight(isReviewInFront);
+  useBackToForm(isReviewInFront);
   if (transfer.status === 'draft') return <Form onCurrency={onCurrency} />;
   return (
     // A new screen for the result, so that it starts at the top.

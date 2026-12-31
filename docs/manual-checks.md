@@ -33,7 +33,7 @@ What a simulator, an emulator and automated tests cannot answer. Nothing here ha
 
 - [ ] An iPhone with Face ID or Touch ID: the key is made in the Secure Enclave, and the bank's log says `sig=ok`. The simulator cannot make such a key at all.
 - [ ] The review shows no notice about a development build there.
-- [ ] The amount and the name can be read while Face ID looks. Then the same with the app switcher opened over it: the app is covered there.
+- [ ] The amount and the name can be read while Face ID looks. Then open the app switcher while the sheet is there, and look for how long the review can be seen: the cover comes when the app is in the background.
 - [ ] A new face or finger on that iPhone, then a transfer: it asks for the password again. If it says "Try again" every time, `SignerProblem.fromSigning` is wrong.
 - [ ] Face ID turned off for Moneta in the settings: the review says why there is no Confirm. Turned on again, "Try again" works.
 - [ ] An Android phone: the same three. Also that the key is in StrongBox or in the secure hardware, and not in software.

@@ -202,5 +202,6 @@ export async function createTestReview(draft = testDraft()) {
   const flow = all.start();
   flow.open('layla');
   await flow.review(draft);
+  flow.setReviewInSight(true);
   return { ...all, flow };
 }

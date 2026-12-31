@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
 
 import { AppError } from '@/core/app-error';
+import { Money } from '@/core/money';
 import { listenToAnnouncements } from '@/design-system/test-announcements';
 
 import { testReceipt } from '../domain/test-transfer';
@@ -11,7 +12,9 @@ import { fillForm, press, settle, showReview, showTransfer, typeInto } from '../
 /** True when `first` is drawn above `second`. */
 function isAbove(first: string, second: string): boolean {
   const drawn = JSON.stringify(screen.toJSON());
-  return drawn.indexOf(`"testID":"${first}"`) < drawn.indexOf(`"testID":"${second}"`);
+  const [top, bottom] = [first, second].map((id) => drawn.indexOf(`"testID":"${id}"`));
+  expect([top, bottom]).not.toContain(-1);
+  return Number(top) < Number(bottom);
 }
 
 /** The fields that are given the keyboard from now on. All fields of a test share one `focus`. */
@@ -79,6 +82,15 @@ it('takes the message away from a field that is corrected, and from no other', a
   expect(screen.getByText('Enter the name of the recipient.')).toBeOnTheScreen();
   await typeInto('transfer-name', 'S');
   expect(screen.queryByText('Enter the name of the recipient.')).toBeNull();
+  expect(screen.getByText('Enter an amount.')).toBeOnTheScreen();
+});
+
+it('keeps the other messages when the account is not in euros', async () => {
+  const accounts = [{ id: 'acc_main', name: 'Main', balance: Money.of(9900n, 'USD') }];
+  await showTransfer({ accounts });
+  await screen.findByTestId('transfer-from-acc_main');
+  await press('transfer-continue');
+  await typeInto('transfer-name', 'S');
   expect(screen.getByText('Enter an amount.')).toBeOnTheScreen();
 });
 

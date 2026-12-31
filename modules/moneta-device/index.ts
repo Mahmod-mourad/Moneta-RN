@@ -33,7 +33,7 @@ export function elapsedMs(): number {
 }
 
 /**
- * While it is on, the app switcher shows no content of the app, and an app that comes back from the
+ * While it is on, the picture for the app switcher shows no content of the app, and an app that comes back from the
  * background stays covered until `uncover`.
  */
 export function setPrivacyCover(isOn: boolean): Promise<void> {
@@ -55,7 +55,7 @@ export async function excludeFromBackup(folder: string): Promise<void> {
 
 /**
  * While our own sheet for a face or finger is open, the privacy cover waits until the app really
- * goes to the background. The sheet of Android does not pause the app, so nothing covers it there.
+ * goes to the background. Until then the review can be seen in the app switcher. The sheet of Android does not pause the app, so nothing covers it there.
  */
 export async function setOwnerSheet(isOpen: boolean): Promise<void> {
   if (Platform.OS === 'ios') await native.setOwnerSheet(isOpen);
