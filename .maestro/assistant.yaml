@@ -1,0 +1,37 @@
+# Questions to the assistant in light English and dark Arabic, and a bank whose assistant is away.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/clear-faults.js
+---
+- runScript: helpers/clear-faults.js
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/ask-in.yaml
+    env: { LANGUAGE: en, LOOK: light }
+- runScript: helpers/assistant-away.js
+- tapOn:
+    id: 'assistant-question'
+- inputText: 'What is my balance'
+# At the third question the field is still in sight.
+- takeScreenshot: 'third-question'
+- tapOn:
+    id: 'assistant-submit'
+- extendedWaitUntil:
+    visible: '.*Everything else in the app works without it.*'
+    timeout: 30000
+- takeScreenshot: 'away'
+- runScript: helpers/clear-faults.js
+- tapOn: 'Ask again'
+- extendedWaitUntil:
+    visible: 'You have .*'
+    timeout: 30000
+# Nothing that was asked is there after a new start.
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/ask-in.yaml
+    env: { LANGUAGE: ar, LOOK: dark }
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'appearance-system'
+- tapOn:
+    id: 'language-system'

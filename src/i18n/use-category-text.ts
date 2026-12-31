@@ -14,11 +14,10 @@ const TEXT = {
   Income: 'transactions.category.income',
   Rent: 'transactions.category.rent',
   Transfer: 'transactions.category.transfer',
+  Fees: 'transactions.category.fees',
 } as const;
 
 type Known = keyof typeof TEXT;
-
-export const CATEGORIES = Object.keys(TEXT) as Known[];
 
 const isKnown = (category: string): category is Known => Object.hasOwn(TEXT, category);
 

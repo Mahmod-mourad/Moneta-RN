@@ -123,3 +123,14 @@ it('makes room for the keyboard on Android, counted from where the screen starts
   // 600 high from 88 down ends at 688, and the keyboard starts at 500.
   expect(room).toHaveStyle({ paddingBottom: 188 });
 });
+
+it('stays where it is when the only field is at the top', async () => {
+  await render(
+    <ScreenContainer testID="screen" followsKeyboard={false}>
+      <TextField testID="question" label="Question" value="" />
+    </ScreenContainer>,
+  );
+  const scroll = screen.getByTestId('screen-scroll');
+  expect(scroll).toHaveProp('automaticallyAdjustKeyboardInsets', false);
+  expect(scroll).toHaveProp('keyboardDismissMode', 'on-drag');
+});

@@ -16,10 +16,10 @@ import {
   ValueRow,
 } from '@/design-system';
 import { useFailureWords } from '@/i18n/use-failure-words';
+import { useCategoryText } from '@/i18n/use-category-text';
 import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
-import { useCategoryText } from './category-text';
 import { useSpokenTransaction } from './spoken-transaction';
 import { useTransactions } from './transactions-context';
 import { transactionsKeys } from './transactions-keys';

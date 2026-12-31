@@ -36,8 +36,19 @@ export interface ScreenContainerProps {
   edges?: readonly Edge[];
   /** Pulling the content down asks for new data. */
   refresh?: PullToRefresh;
+  /**
+   * False when the only field is at the top, where no keyboard covers it. iOS moves a screen that
+   * follows the keyboard each time the keyboard changes its height, and after two or three questions
+   * the field was under the header. A drag then closes the keyboard, to read what is under it.
+   */
+  followsKeyboard?: boolean;
   testID?: string;
 }
+
+const AT_THE_TOP = {
+  automaticallyAdjustKeyboardInsets: false,
+  keyboardDismissMode: 'on-drag',
+} as const;
 
 const SIDE_EDGES: readonly Edge[] = ['left', 'right'];
 const isSide = (edge: Edge) => SIDE_EDGES.includes(edge);
@@ -68,6 +79,7 @@ interface ScrollingProps {
   refresh: PullToRefresh | undefined;
   testID: string;
   edges: readonly Edge[];
+  followsKeyboard: boolean;
   children: ReactNode;
 }
 
@@ -75,7 +87,8 @@ interface ScrollingProps {
  * Reaches both sides of the screen, so that the header above it does too and the scroll bar is
  * at the edge. Only the content keeps clear of a notch at the side.
  */
-function Scrolling({ testID, edges, refresh, children }: ScrollingProps) {
+function Scrolling(props: ScrollingProps) {
+  const { testID, edges, refresh, followsKeyboard, children } = props;
   const scroll = useVerticalScroll();
   const { scroller, scrollProps } = useKeyboardScroller();
   return (
@@ -87,6 +100,7 @@ function Scrolling({ testID, edges, refresh, children }: ScrollingProps) {
         {...(refresh && { refreshControl: <RefreshControl {...refresh} /> })}
         {...scroll}
         {...scrollProps}
+        {...(!followsKeyboard && AT_THE_TOP)}
       >
         <SafeArea testID={`${testID}-content`} edges={edges}>
           <View style={styles.content}>{children}</View>
@@ -98,7 +112,8 @@ function Scrolling({ testID, edges, refresh, children }: ScrollingProps) {
 
 /** The frame of every screen: background, safe area, keyboard and scrolling. */
 export function ScreenContainer(props: ScreenContainerProps) {
-  const { children, scrolls = true, edges = SIDE_EDGES, refresh, testID = 'screen' } = props;
+  const { children, scrolls = true, edges = SIDE_EDGES, testID = 'screen' } = props;
+  const { refresh, followsKeyboard = true } = props;
   const { colors } = useTheme();
   return (
     <SafeArea
@@ -108,7 +123,12 @@ export function ScreenContainer(props: ScreenContainerProps) {
     >
       <AboveKeyboard>
         {scrolls ? (
-          <Scrolling testID={`${testID}-scroll`} edges={edges.filter(isSide)} refresh={refresh}>
+          <Scrolling
+            testID={`${testID}-scroll`}
+            edges={edges.filter(isSide)}
+            refresh={refresh}
+            followsKeyboard={followsKeyboard}
+          >
             {children}
           </Scrolling>
         ) : (

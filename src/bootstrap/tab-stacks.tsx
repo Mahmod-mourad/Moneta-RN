@@ -1,9 +1,9 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
-import { useTheme } from '@/design-system';
+import { Button, useTheme } from '@/design-system';
 import { FilterProvider } from '@/features/transactions';
 
 type TitleKey = 'tabs.home' | 'tabs.transactions' | 'tabs.transfer' | 'tabs.settings';
@@ -24,7 +24,35 @@ function TabStack({ titleKey, children }: { titleKey: TitleKey; children?: React
 /** For a link into a tab: its first screen lies below, so Back leads there and not out of the tab. */
 export const startsAtIndex = { anchor: 'index' };
 
-export const HomeStack = () => <TabStack titleKey="tabs.home" />;
+function AskButton() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Button
+      testID="open-assistant"
+      kind="secondary"
+      isInHeader
+      title={t('assistant.open')}
+      onPress={() => {
+        // Two quick taps open one page.
+        router.navigate('/assistant');
+      }}
+    />
+  );
+}
+
+export function HomeStack() {
+  const { t } = useTranslation();
+  return (
+    <TabStack titleKey="tabs.home">
+      <Stack.Screen name="index" options={{ headerRight: () => <AskButton /> }} />
+      <Stack.Screen
+        name="assistant"
+        options={{ headerLargeTitleEnabled: false, title: t('assistant.title') }}
+      />
+    </TabStack>
+  );
+}
 
 export function TransactionsStack() {
   const { t } = useTranslation();
