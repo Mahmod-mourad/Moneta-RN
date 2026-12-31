@@ -1,0 +1,13 @@
+# Confirms, and the bank does OUTCOME (with CODE). Ends when SEES is on the screen.
+appId: com.moneta.rn
+---
+- runScript:
+    file: next-transfer.js
+    env: { OUTCOME: '${OUTCOME}', CODE: '${CODE}' }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: owner.js
+- extendedWaitUntil:
+    visible:
+      id: '${SEES}'
+    timeout: 30000

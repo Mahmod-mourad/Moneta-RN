@@ -1,0 +1,20 @@
+# A transfer from the form to the new balance, in English and in Arabic. The whole payment is
+# approved with a face or finger.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/send-one.yaml
+    env: { LANGUAGE: en, AMOUNT: '12.34' }
+- runFlow:
+    file: helpers/send-one.yaml
+    env: { LANGUAGE: ar, AMOUNT: '23.45' }
+- runScript:
+    file: helpers/count-transfers.js
+    env: { NAME: '${output.name}', COUNT: 2 }
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-system'

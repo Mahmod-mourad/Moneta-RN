@@ -30,6 +30,11 @@ esac
 [ -n "$device" ] || { echo "The Moneta device for $platform is not running." >&2; exit 1; }
 curl -sf --max-time 5 http://localhost:8081/status >/dev/null || { echo "Metro is not running: pnpm start" >&2; exit 1; }
 # Any answer will do, a 404 too.
-curl -s --max-time 5 http://localhost:3111/ >/dev/null || { echo "The mock bank is not running: PORT=3111 npm start in Moneta-Mock-API" >&2; exit 1; }
+curl -s --max-time 5 http://localhost:3111/ >/dev/null || { echo "The mock bank is not running: PORT=3111 QUOTE_TTL_SECONDS=60 npm start in Moneta-Mock-API" >&2; exit 1; }
+
+# Fingers, faces and the network of the device, for the flows that ask for them.
+node "$(dirname "$0")/e2e-phone.mjs" "$platform" "$device" "$sdk/platform-tools/adb" &
+phone=$!
+trap 'kill "$phone" 2>/dev/null || true' EXIT
 
 maestro --device "$device" test --test-output-dir ".expo/e2e/$platform/$(basename "$flow" .yaml)" "$flow"

@@ -1,0 +1,21 @@
+# From any tab to the review: AMOUNT to NAME. The IBAN belongs to nobody at the bank.
+appId: com.moneta.rn
+---
+- tapOn: 'Transfer|التحويل'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-amount'
+    timeout: 30000
+- tapOn:
+    id: 'transfer-amount'
+- eraseText: 10
+- inputText: '${AMOUNT}'
+- tapOn:
+    id: 'transfer-name'
+- eraseText: 30
+- inputText: '${NAME}'
+- pressKey: Enter
+- eraseText: 40
+- inputText: 'DE89370400440532013000'
+- pressKey: Enter
+- runFlow: price.yaml

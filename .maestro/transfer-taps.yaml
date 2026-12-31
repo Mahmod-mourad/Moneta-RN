@@ -1,0 +1,51 @@
+# Many fast taps on "Confirm" make one transfer. And an edit after the review takes the
+# confirmation back: the new amount needs a new one.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/fill-transfer.yaml
+    env: { AMOUNT: '11.00', NAME: '${output.name}' }
+
+# Back to the form, another amount, and a new review.
+- scrollUntilVisible:
+    element:
+      id: 'transfer-edit'
+- tapOn:
+    id: 'transfer-edit'
+- tapOn:
+    id: 'transfer-amount'
+- eraseText: 10
+- inputText: '11.50'
+- tapOn:
+    id: 'transfer-name'
+- pressKey: Enter
+- pressKey: Enter
+- runFlow: helpers/price.yaml
+- assertVisible:
+    id: 'transfer-head'
+    text: '.*11[.,]50.*|.*١١٫٥٠.*'
+- runScript:
+    file: helpers/count-transfers.js
+    env: { NAME: '${output.name}', COUNT: 0 }
+
+- tapOn:
+    id: 'transfer-confirm'
+    repeat: 15
+    delay: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 0
+- runScript: helpers/owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-pending|transfer-completed|transfer-failed'
+    timeout: 30000
+- takeScreenshot: 'one-transfer'
+- runScript:
+    file: helpers/count-transfers.js
+    env: { NAME: '${output.name}', COUNT: 1 }
+- tapOn:
+    id: 'transfer-new'
