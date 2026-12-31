@@ -2,6 +2,8 @@
 # pulled down. If the rows kept their place then, the new one would be hidden above them.
 # Largest first, because there the new row is always the first one.
 appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/pay-back.js
 ---
 - runFlow: launch.yaml
 - tapOn: 'Settings|الإعدادات'

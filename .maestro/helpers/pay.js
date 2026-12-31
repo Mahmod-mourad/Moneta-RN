@@ -6,4 +6,5 @@ http.post('http://localhost:3111/debug/transactions', {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ accountId: 'acc_main', category: 'Dining', amount: `-${euros}` }),
 });
+output.euros = euros;
 output.paid = `Test shop, paid €${euros.replace(/\B(?=(\d{3})+\.)/g, ',')}, .*`;

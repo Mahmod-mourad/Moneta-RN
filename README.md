@@ -4,7 +4,7 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 [Architecture](#architecture) · [System design](#system-design) · [Performance](#performance) · [Quality and code review](#quality-and-code-review) · [Decisions](#decisions) · [Run it](#run-it)
 
-**1,416 tests · 15 decision records · 15 end-to-end flows on both platforms · native code in Swift and Kotlin · CI with secret and vulnerability scans**
+**1,416 tests · 15 decision records · 17 end-to-end flows on both platforms · native code in Swift and Kotlin · CI with secret and vulnerability scans**
 
 **iOS**
 
@@ -165,16 +165,17 @@ Every change passes `pnpm check` (types, lint, format, architecture, size of nat
 
 Each module then got AI-assisted review rounds by a reviewer that did not write the code. A finding is fixed together with a test that fails without the fix. Some of what review and devices caught, which the first tests did not:
 
-| Found                                                                                         | Fix                                                                   |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| At the largest text size a merchant name was one letter wide                                  | Name and amount stack; an amount never breaks mid-number              |
-| A search lost results when the bank could not be asked again                                  | The answer stays, with its age                                        |
-| The app crashed in 11 of 12 starts on Android 10                                              | Fixed, then 0 of 12; old systems are now checked after native changes |
-| Rows in the list overlapped by one pixel                                                      | The separator takes no height                                         |
-| The filter "from this day" missed rows of that day                                            | Fixed across time zones                                               |
-| Logging out while a transfer was being sent gave no warning, and it could then be paid twice  | It warns from the moment of sending                                   |
-| On Android a transfer hung forever when the app left the screen before the fingerprint prompt | It is answered as cancelled                                           |
-| The package manager had 11 high advisories that no scan reported                              | Upgraded; new packages must be three days old                         |
+| Found                                                                                              | Fix                                                                   |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| At the largest text size a merchant name was one letter wide                                       | Name and amount stack; an amount never breaks mid-number              |
+| A search lost results when the bank could not be asked again                                       | The answer stays, with its age                                        |
+| The app crashed in 11 of 12 starts on Android 10                                                   | Fixed, then 0 of 12; old systems are now checked after native changes |
+| Rows in the list overlapped by one pixel                                                           | The separator takes no height                                         |
+| The filter "from this day" missed rows of that day                                                 | Fixed across time zones                                               |
+| Logging out while a transfer was being sent gave no warning, and it could then be paid twice       | It warns from the moment of sending                                   |
+| On Android a transfer hung forever when the app left the screen before the fingerprint prompt      | It is answered as cancelled                                           |
+| With a slow bank, the question for a face could open over another tab, without the amount in sight | The phone asks only while the review is on the screen                 |
+| The package manager had 11 high advisories that no scan reported                                   | Upgraded; new packages must be three days old                         |
 
 ## Decisions
 

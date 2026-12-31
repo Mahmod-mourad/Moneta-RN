@@ -73,6 +73,8 @@ appId: com.moneta.rn
           timeout: 3000
       - takeScreenshot: '${LANGUAGE}-${LOOK}-5-sheet'
 - runFlow: refuse.yaml
+# Out from behind the glass tab bar of iOS.
+- scroll
 - scrollUntilVisible:
     element:
       id: 'transfer-cancel'
