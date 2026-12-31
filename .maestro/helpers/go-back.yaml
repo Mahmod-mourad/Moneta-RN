@@ -1,0 +1,23 @@
+# One screen back. On iOS the button has the name of the screen before, and the tab bar has the same
+# name, so it is found by its place: first in the reading direction.
+appId: com.moneta.rn.demo
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - tapOn:
+          point: '12%,10%'
+- runFlow:
+    when:
+      platform: iOS
+      true: ${LANGUAGE == 'ar'}
+    commands:
+      - tapOn:
+          point: '88%,10%'

@@ -55,11 +55,7 @@ appId: com.moneta.rn.demo
       id: 'shown-note'
     timeout: 15000
 - takeScreenshot: '${LANGUAGE}-4c-saved'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
+- runFlow: go-back.yaml
 
 - runFlow:
     when:
@@ -88,6 +84,8 @@ appId: com.moneta.rn.demo
     visible: '.*(a script answers|نص مكتوب).*'
     timeout: 30000
 - takeScreenshot: '${LANGUAGE}-6-assistant'
+# The next language starts at the top of this tab again.
+- runFlow: go-back.yaml
 
 - runFlow:
     file: fill-form.yaml
