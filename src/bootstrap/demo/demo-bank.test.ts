@@ -1,4 +1,7 @@
 /** The whole app without its screens on the bank of the demo: each answer has to fit its checks. */
+import ar from '@/locales/ar.json';
+import en from '@/locales/en.json';
+
 import { createAppDependencies } from '../create-app-dependencies';
 import { createTestPorts } from '../test-ports';
 import { createDemoBank } from './demo-bank';
@@ -101,5 +104,35 @@ it.each([
   await settle();
   const [turn] = app.assistant.getState();
   expect(turn?.progress).toMatchObject({ status: 'answered', answer: { figures: [{ kind }] } });
+  expect(turn?.progress).toHaveProperty('answer.text', expect.stringMatching(words));
+});
+
+it.each([en.assistant.example.dining, ar.assistant.example.dining])(
+  'answers "%s" with dining and nothing else',
+  async (question) => {
+    const { app } = await start();
+    app.assistant.ask(question);
+    await settle();
+    const [turn] = app.assistant.getState();
+    const figures = turn?.progress.status === 'answered' ? turn.progress.answer.figures : [];
+    const named = figures.flatMap((figure) =>
+      figure.kind === 'spending' ? figure.byCategory.map(({ category }) => category) : [],
+    );
+    expect(named.length).toBeGreaterThan(0);
+    expect(new Set(named)).toEqual(new Set(['Dining']));
+  },
+);
+
+it.each([
+  [en.assistant.example.budgets, /no budgets/],
+  [ar.assistant.example.budgets, /لا توجد ميزانيات/],
+  [en.assistant.example.quote, /held for a short time/],
+  [ar.assistant.example.quote, /لمدة قصيرة/],
+])('answers "%s" in words, without figures of something else', async (question, words) => {
+  const { app } = await start();
+  app.assistant.ask(question);
+  await settle();
+  const [turn] = app.assistant.getState();
+  expect(turn?.progress).toMatchObject({ status: 'answered', answer: { figures: [] } });
   expect(turn?.progress).toHaveProperty('answer.text', expect.stringMatching(words));
 });
