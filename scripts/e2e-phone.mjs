@@ -20,9 +20,23 @@ async function showFinger(id) {
   for (let tries = 0; tries < 40 && !isAskedOnAndroid(); tries += 1) await pause(250);
   // The sheet slides in first.
   await pause(800);
+  await touch(id);
+}
+
+async function touch(id) {
   run(adb, '-s', device, 'emu', 'finger', 'touch', id);
   await pause(300);
   run(adb, '-s', device, 'emu', 'finger', 'remove');
+}
+
+/** A slow emulator can miss the first touch. The right finger closes the sheet, so that shows it. */
+async function showOwner() {
+  await showFinger('1');
+  for (let tries = 0; tries < 3; tries += 1) {
+    await pause(1500);
+    if (!isAskedOnAndroid()) return;
+    await touch('1');
+  }
 }
 
 async function showFace(answer) {
@@ -90,7 +104,7 @@ function evaluate(address, expression) {
 }
 
 const ANSWERS = {
-  '/owner': () => (platform === 'ios' ? showFace('match') : showFinger('1')),
+  '/owner': () => (platform === 'ios' ? showFace('match') : showOwner()),
   '/offline': () => setNetwork(false),
   '/online': () => setNetwork(true),
   '/stranger': () => (platform === 'ios' ? showFace('nomatch') : showFinger('9')),
