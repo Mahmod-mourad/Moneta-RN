@@ -28,3 +28,16 @@ What a simulator, an emulator and automated tests cannot answer. Nothing here ha
 - [ ] Largest text size: an order by amount and a long name. Nothing is cut off, and the amounts stand in one column.
 - [ ] One month added up by hand and compared with the answers of the mock bank.
 - [ ] An iPhone without free space: the app opens with what it saved. After making room "Try again" works.
+
+## Module 4: transfers
+
+- [ ] An iPhone with Face ID or Touch ID: the key is made in the Secure Enclave, and the bank's log says `sig=ok`. The simulator cannot make such a key at all.
+- [ ] The review shows no notice about a development build there.
+- [ ] A new face or finger on that iPhone, then a transfer: it asks for the password again.
+- [ ] An Android phone: the same three. Also that the key is in StrongBox or in the secure hardware, and not in software.
+- [ ] A phone with only a weak face check (class 2): transfers are not offered, and the words say why.
+- [ ] Five wrong fingers: the words say what to do, and after the PIN it works.
+- [ ] Airplane mode in the middle of sending: "It may have arrived". Airplane mode off, "Check now": one transfer.
+- [ ] Switch the phone off while it sends, for real. After the start the question is still there.
+- [ ] A phone call or a message over the sheet of the fingerprint: nothing is sent.
+- [ ] VoiceOver and TalkBack through a whole transfer, in English and in Arabic: the amount, the name and the result are heard once.
