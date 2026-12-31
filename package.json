@@ -19,6 +19,7 @@
     "size:native": "bash scripts/check-size.sh --all",
     "locales": "node scripts/check-locales.mjs",
     "test": "jest",
+    "test:live": "jest --runInBand src/bootstrap/live-bank.test.ts",
     "bundle:check": "expo export --platform ios --platform android --output-dir .expo/export-check",
     "bundle:gallery": "bash scripts/check-gallery-excluded.sh",
     "expo:doctor": "expo-doctor",

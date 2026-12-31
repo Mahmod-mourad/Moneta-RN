@@ -3,6 +3,9 @@ const { transformIgnorePatterns } = require('jest-expo/jest-preset');
 // The same on every machine, and not UTC: there a mistake with the zone of the phone cannot show.
 process.env.TZ = 'Africa/Cairo';
 
+// Needs a bank that runs. `pnpm test:live` gives the address and asks for this file by name.
+const live = process.env.LIVE_BANK_URL ? [] : ['live-bank.test.ts$'];
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
@@ -19,6 +22,6 @@ module.exports = {
   },
   // Everywhere, so that a test in a new folder cannot be forgotten here.
   testMatch: ['<rootDir>/**/*.test.{ts,tsx,js}'],
-  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/(ios|android)/'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/(ios|android)/', ...live],
   collectCoverageFrom: ['{src,modules,packages}/**/*.{ts,tsx}', '!**/*.d.ts', '!**/*.test.*'],
 };
