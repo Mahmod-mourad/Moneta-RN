@@ -1,0 +1,116 @@
+name: Demo
+
+# Builds the demo, opens it and keeps the pictures. It takes long, so it runs only by hand and on
+# `ci/**` branches. Nothing is released: the results are files of the run and go away after a while.
+on:
+  push:
+    branches: ['ci/**']
+  workflow_dispatch:
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  EXPO_PUBLIC_DEMO: '1'
+  CI: '1'
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  MAESTRO: https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+  MAESTRO_SHA: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - &pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - &node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - &install
+        run: pnpm install --frozen-lockfile
+      - run: pnpm exec expo prebuild --platform android --no-install
+      # Signed with the debug key that everybody has: good for trying, not for a store.
+      - name: Release build for phones (arm64) and for the emulator (x86_64)
+        working-directory: android
+        env: { NODE_ENV: production }
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+          mkdir -p ../out && cp app/build/outputs/apk/release/app-release.apk ../out/moneta-demo.apk
+          ls -l ../out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: moneta-demo-android, path: out/moneta-demo.apk, if-no-files-found: error }
+      - &maestro
+        name: Maestro, compared with the sum that was reviewed
+        run: |
+          curl --silent --fail --location --output "$RUNNER_TEMP/maestro.zip" "$MAESTRO"
+          echo "$MAESTRO_SHA  $RUNNER_TEMP/maestro.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-34;default;x86_64'
+          yes | "$sdk/sdkmanager" --install "$image" emulator platform-tools >/dev/null
+          echo no | "$sdk/avdmanager" create avd --name moneta --package "$image" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd moneta -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          "$ANDROID_HOME/platform-tools/adb" install out/moneta-demo.apk
+      - run: JAVA_HOME="$JAVA_HOME_17_X64" maestro test --test-output-dir out/pictures .maestro/demo.yaml
+      - if: always()
+        run: '"$ANDROID_HOME/platform-tools/adb" logcat -d > out/logcat.txt || true'
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          {
+            name: android-pictures,
+            if-no-files-found: ignore,
+            path: "out/pictures\nout/logcat.txt",
+          }
+
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm exec expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Release build for the simulator
+        env: { NODE_ENV: production }
+        run: |
+          xcodebuild -version
+          xcodebuild -workspace ios/MonetaDemo.xcworkspace -scheme MonetaDemo -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet build
+          mkdir -p out && ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/MonetaDemo.app out/moneta-demo-simulator.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          {
+            name: moneta-demo-ios-simulator,
+            path: out/moneta-demo-simulator.zip,
+            if-no-files-found: error,
+          }
+      - *maestro
+      - run: |
+          xcrun simctl bootstatus 'iPhone 18 Pro' -b
+          xcrun simctl install booted build/Build/Products/Release-iphonesimulator/MonetaDemo.app
+          JAVA_HOME="${JAVA_HOME_17_arm64:-$JAVA_HOME}" maestro test --test-output-dir out/pictures .maestro/demo.yaml
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: ios-pictures, path: out/pictures, if-no-files-found: ignore }

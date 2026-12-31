@@ -1,0 +1,62 @@
+# Every main screen of the demo in one language and one look. The pictures are for a person to look at.
+appId: com.moneta.rn.demo
+---
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-${LANGUAGE}'
+- tapOn:
+    id: 'appearance-${LOOK}'
+- takeScreenshot: '${LANGUAGE}-1-settings'
+- scrollUntilVisible:
+    element:
+      id: 'open-reports'
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: '${LANGUAGE}-2-settings-below'
+- tapOn:
+    id: 'open-reports'
+- extendedWaitUntil:
+    visible: 'No error reports.*|لا توجد تقارير أخطاء.*'
+    timeout: 15000
+- takeScreenshot: '${LANGUAGE}-3-reports'
+
+- tapOn: 'Transactions|المعاملات'
+- extendedWaitUntil:
+    visible:
+      id: 'transaction-tx_.*'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-4-transactions'
+
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - tapOn:
+          text: 'Home'
+          leftOf: 'Transactions'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'ar'}
+    commands:
+      - tapOn: 'الرئيسية'
+- assertVisible:
+    id: 'account-acc_main'
+- takeScreenshot: '${LANGUAGE}-5-home'
+- tapOn:
+    id: 'open-assistant'
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-question'
+    timeout: 15000
+- tapOn:
+    id: 'assistant-example-0'
+- extendedWaitUntil:
+    visible: '.*(a script answers|نص مكتوب).*'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-6-assistant'
+
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '12.34' }
+- takeScreenshot: '${LANGUAGE}-7-review'
+- tapOn: 'Settings|الإعدادات'

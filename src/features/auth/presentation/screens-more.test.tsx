@@ -28,7 +28,9 @@ function start({
   const show = () =>
     render(
       <I18nextProvider i18n={createI18n('en')}>
-        <AuthProvider auth={{ session, lock, hasOpenTransfer: () => hasOpenTransfer }}>
+        <AuthProvider
+          auth={{ session, lock, hasOpenTransfer: () => hasOpenTransfer, isDemo: false }}
+        >
           <SessionGate>{inSettings ? <AccountSection /> : <Text>The app</Text>}</SessionGate>
         </AuthProvider>
       </I18nextProvider>,

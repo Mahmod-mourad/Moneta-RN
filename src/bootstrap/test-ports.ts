@@ -41,6 +41,7 @@ const alwaysTheSame = {
   bank: testBank,
   about: { app: '0.1.0', system: 'test 1' },
   onUncaughtError: () => undefined,
+  isDemo: false,
 } satisfies Partial<AppPorts>;
 
 /** Ports that keep everything in memory and write down what happened, in order. */

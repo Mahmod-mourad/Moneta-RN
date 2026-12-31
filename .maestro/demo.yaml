@@ -1,0 +1,26 @@
+# The demo build from the first start to a review, in light English and dark Arabic. It has no
+# server, so it runs anywhere: `.github/workflows/demo.yml` runs it on GitHub's machines. The
+# approval with a finger is not part of it.
+appId: com.moneta.rn.demo
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: 'screen-sign-in'
+    timeout: 120000
+- takeScreenshot: '01-sign-in'
+- tapOn:
+    id: 'sign-in-email'
+- inputText: 'anybody@example.com'
+- tapOn:
+    id: 'sign-in-password'
+- inputText: 'anything'
+- pressKey: Enter
+- runFlow: helpers/signed-in.yaml
+- runFlow:
+    file: helpers/demo-tour.yaml
+    env: { LANGUAGE: en, LOOK: light }
+- runFlow:
+    file: helpers/demo-tour.yaml
+    env: { LANGUAGE: ar, LOOK: dark }

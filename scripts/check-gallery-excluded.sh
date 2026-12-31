@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Proves that the development gallery is not part of a production bundle. Bundles each platform
+# Proves that neither the development gallery nor the bank of the demo is part of a production bundle. Bundles each platform
 # with `expo export`, one after the other, and searches the result (Hermes bytecode keeps string
 # literals) for the gallery's marker. The marker of a production screen has to be found, so that
 # an empty or unreadable bundle cannot pass.
@@ -8,8 +8,8 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
 
-# The screen, and one of its words: they are in different files.
-GALLERY_MARKERS=('moneta-dev-gallery-4c1f' 'A card is for one object.')
+# The screen, one of its words, and the bank of the demo: they are in different files.
+GALLERY_MARKERS=('moneta-dev-gallery-4c1f' 'A card is for one object.' 'moneta-demo-bank-7b20')
 PRODUCTION_MARKER='screen-settings'
 out="${1:-$(mktemp -d)}"
 mkdir -p "$out"
@@ -24,10 +24,10 @@ for platform in ios android; do
     echo "$platform: the production marker is missing, so this check saw nothing" >&2
     status=1
   elif grep -rqaF "${GALLERY_MARKERS[@]/#/-e}" "$dir"; then
-    echo "$platform: FAIL, the gallery is in the production bundle" >&2
+    echo "$platform: FAIL, the gallery or the demo bank is in the production bundle" >&2
     status=1
   else
-    echo "$platform: ok, the gallery is not in the production bundle"
+    echo "$platform: ok, neither the gallery nor the demo bank is in the production bundle"
   fi
 done
 exit "$status"

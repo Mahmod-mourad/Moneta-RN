@@ -64,6 +64,7 @@
     "signIn": {
       "title": "Sign in",
       "note": "This is a demo bank. No money in it is real.",
+      "demo": "This demo has no server. Everything stays on this phone, no money in it is real, and any email and password open it.",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
