@@ -1,7 +1,7 @@
 /** Words, places and announcements of the auth screens. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
-import { Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 
 import { AppError, type AppFailure } from '@/core/app-error';
 import { listenToAnnouncements } from '@/design-system/test-announcements';
@@ -14,7 +14,12 @@ import { AccountSection } from './AccountSection';
 import { AuthProvider } from './auth-context';
 import { SessionGate } from './SessionGate';
 
-function start({ isSaved = false, isLockOn = false, inSettings = false } = {}) {
+function start({
+  isSaved = false,
+  isLockOn = false,
+  inSettings = false,
+  hasOpenTransfer = false,
+} = {}) {
   const bank = createFakeAuth({ isSaved });
   const phone = createFakePhone({ isOn: isLockOn });
   const session = createSessionStore(bank.repository);
@@ -23,7 +28,7 @@ function start({ isSaved = false, isLockOn = false, inSettings = false } = {}) {
   const show = () =>
     render(
       <I18nextProvider i18n={createI18n('en')}>
-        <AuthProvider auth={{ session, lock }}>
+        <AuthProvider auth={{ session, lock, hasOpenTransfer: () => hasOpenTransfer }}>
           <SessionGate>{inSettings ? <AccountSection /> : <Text>The app</Text>}</SessionGate>
         </AuthProvider>
       </I18nextProvider>,
@@ -133,4 +138,16 @@ it('offers the lock on a phone that cannot say whether it has a screen lock', as
   };
   await show();
   expect(screen.getByRole('switch', { name: 'Lock the app' })).toBeEnabled();
+});
+
+it.each([
+  [false, 'You need your password to sign in again.'],
+  [true, /One transfer has no answer yet. If you log out, this phone forgets it/],
+])('says before logging out what is lost (a transfer without an answer: %s)', async (is, note) => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  const { show } = start({ isSaved: true, inSettings: true, hasOpenTransfer: is });
+  await show();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log out' }));
+  expect(alert.mock.lastCall?.[1]).toMatch(note);
+  alert.mockRestore();
 });
