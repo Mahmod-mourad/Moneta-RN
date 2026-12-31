@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppText, Notice, spacing, useTheme } from '@/design-system';
 import { useFailureWords } from '@/i18n/use-failure-words';
 
+import { useWaitingNotes } from './use-notes';
 import type { ShownSearch } from './use-search';
 import type { TransactionsViewModel } from './use-transactions-view-model';
 
@@ -55,11 +56,32 @@ function HistoryNotice({ history }: Pick<TransactionsViewModel['feed'], 'history
   );
 }
 
+/** A question can be about a row far down, so the way there is here. */
+function NotesNotice({ onOpen }: { onOpen: (id: string) => void }) {
+  const { t } = useTranslation();
+  const { pending, undecided } = useWaitingNotes();
+  const [first] = undecided;
+  if (first !== undefined) {
+    const open = {
+      title: t('transactions.notes.openQuestion'),
+      onPress: () => {
+        onOpen(first);
+      },
+    };
+    const message = t('transactions.notes.questions', { count: undecided.length });
+    return <Notice testID="notes-question" message={message} action={open} />;
+  }
+  if (pending === 0) return null;
+  const message = t('transactions.notes.waiting', { count: pending });
+  return <Notice testID="notes-waiting" message={message} />;
+}
+
 /**
  * What to know about the rows under it, or about why there are none: that they are old, not all of
  * them, or on their way.
  */
-export function ListNotices({ model }: { model: TransactionsViewModel }) {
+export function ListNotices(props: { model: TransactionsViewModel; onOpen: (id: string) => void }) {
+  const { model, onOpen } = props;
   const { t } = useTranslation();
   const { feed } = model;
   const { isBusy, shown } = model.search;
@@ -68,6 +90,7 @@ export function ListNotices({ model }: { model: TransactionsViewModel }) {
   return (
     <>
       <OldData source={model.source} />
+      <NotesNotice onOpen={onOpen} />
       {shown === null ? null : <SearchNotice shown={shown} />}
       {feed.isAccountMissing ? <Notice message={t('transactions.unreadableAccount')} /> : null}
       {hasSkipped ? <Notice message={t('transactions.skipped')} /> : null}

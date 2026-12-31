@@ -8,6 +8,7 @@ import { createTestQueryClient } from '@/api/test-query-client';
 
 import { createTestFeed, type TestRow } from '../data/test-bank';
 import { NO_FILTER } from '../domain/transaction-filter';
+import type { Notes } from '../service/notes';
 import { createTransactionsService } from '../service/transactions-service';
 import { TransactionsProvider } from './transactions-context';
 import { transactionsKeys } from './transactions-keys';
@@ -22,6 +23,9 @@ const idOf = ({ at, id }: TestRow) => id ?? `a-${String(at).padStart(3, '0')}`;
 
 /** Lets everything end that needs no more than this phone and an answer of the bank. */
 const moment = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+
+/** The list itself does not ask for them. */
+const NO_NOTES = {} as Notes;
 
 /**
  * The rows of the bank, `pageSize` of them on this phone. A test that ends with an empty list says
@@ -48,7 +52,9 @@ async function start(
   const queries = createTestQueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queries}>
-      <TransactionsProvider transactions={{ ...service, list }}>{children}</TransactionsProvider>
+      <TransactionsProvider transactions={{ ...service, list, notes: NO_NOTES }}>
+        {children}
+      </TransactionsProvider>
     </QueryClientProvider>
   );
   const { result, rerender } = await renderHook(

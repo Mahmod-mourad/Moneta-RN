@@ -15,6 +15,8 @@ type Answer = Awaited<ReturnType<Fetch>>;
 interface Request {
   readonly query: URLSearchParams;
   readonly key: string;
+  /** The version of `If-Match`. */
+  readonly version: number;
   readonly body: Record<string, unknown>;
 }
 
@@ -83,6 +85,12 @@ const routesOf = (books: DemoBooks, transfers: DemoTransfers): readonly Route[] 
       return pageOf(rows, query);
     },
   ],
+  // Nobody else writes in a demo, so there is never news, also not after a new start.
+  [/^GET \/changes$/, () => ({ items: [], cursor: 'demo', hasMore: false })],
+  [
+    /^PATCH \/transactions\/([^/]+)$/,
+    ({ body, version }, id) => ({ ...body, transactionId: id, version: version + 1 }),
+  ],
   [/^POST \/signing-keys$/, () => ({ id: 'key_demo' })],
   [/^POST \/transfer-quotes$/, ({ body }) => transfers.quote(body as never)],
   [/^POST \/transfers$/, ({ key, body }) => transfers.submit(key, body as never)],
@@ -94,6 +102,7 @@ function requestFrom(search: string, { headers, body }: Parameters<Fetch>[1]): R
   return {
     query: new URLSearchParams(search),
     key: headers['Idempotency-Key'] ?? '',
+    version: Number((headers['If-Match'] ?? '').replaceAll('"', '')),
     body: body === undefined ? {} : (JSON.parse(body) as Record<string, unknown>),
   };
 }

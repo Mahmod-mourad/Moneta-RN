@@ -22,6 +22,7 @@ const BANK: Record<string, object> = {
     ],
     nextCursor: null,
   },
+  '/changes': { items: [], cursor: 'c.0', hasMore: false },
   '/me': { id: 'u1', email: 'demo@moneta.test', displayName: 'Demo' },
 };
 

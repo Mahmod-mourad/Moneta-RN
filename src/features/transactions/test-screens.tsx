@@ -1,6 +1,6 @@
 /** For tests: the screens of this feature on real SQLite, with a bank that pages. */
 import { ApiError } from '@moneta/networking';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -10,10 +10,14 @@ import { toAppError } from '@/api/to-app-error';
 import type { Language } from '@/core/language';
 import { createI18n } from '@/i18n/create-i18n';
 
+import { createNotesRepository } from './data/notes-repository';
 import { createTestFeed, type TestRow } from './data/test-bank';
+import { TestNotesBank } from './data/test-notes-bank';
 import { FilterProvider } from './presentation/filter-context';
 import { TransactionsProvider } from './presentation/transactions-context';
+import { transactionsKeys } from './presentation/transactions-keys';
 import { PAUSE } from './presentation/use-search';
+import { createNotes } from './service/notes';
 import {
   type AccountSource,
   createTransactionsService,
@@ -82,22 +86,40 @@ export interface Start {
   language?: Language;
 }
 
+/** Notes that go to a bank of their own. `later` never comes by itself. */
+function notesOf({ people }: Feed, queries: QueryClient) {
+  const notesBank = new TestNotesBank();
+  let ids = 0;
+  const repository = createNotesRepository({
+    send: notesBank.send,
+    database: people.current,
+    newId: () => `edit-${String((ids += 1))}`,
+  });
+  const notes = createNotes(repository, {
+    onChanged: () => void queries.invalidateQueries({ queryKey: transactionsKeys.saved }),
+    later: () => () => undefined,
+    random: () => 0,
+  });
+  return { notesBank, notes };
+}
+
 export async function show(children: ReactNode, start: Start) {
   const { rows, error = null, failsFor = () => true, isComplete = true, language = 'en' } = start;
   const feed = createTestFeed();
   Object.assign(feed.bank, { rows, error, failsFor });
   const service = createTransactionsService(feed.repository, accountsOf(feed, isComplete));
   const queries = createTestQueryClient();
+  const { notesBank, notes } = notesOf(feed, queries);
   await render(
     <I18nextProvider i18n={createI18n(language)}>
       <QueryClientProvider client={queries}>
-        <TransactionsProvider transactions={service}>
+        <TransactionsProvider transactions={{ ...service, notes }}>
           <FilterProvider>{children}</FilterProvider>
         </TransactionsProvider>
       </QueryClientProvider>
     </I18nextProvider>,
   );
-  return { ...feed, queries };
+  return { ...feed, queries, notes, notesBank };
 }
 
 export const row = (id: string) => screen.findByTestId(`transaction-${id}`);

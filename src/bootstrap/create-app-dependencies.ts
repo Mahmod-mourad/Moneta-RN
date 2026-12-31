@@ -35,12 +35,16 @@ import {
 import { createI18n } from '@/i18n/create-i18n';
 
 import { followLanguage } from './follow-language';
+import { createSavedData } from './saved-data';
+
+/** What a log out would lose. Other features know. */
+type Unfinished = Pick<AuthPorts, 'hasOpenTransfer' | 'hasUnsentNotes'>;
 
 /** What the platform has to give. Tests give fakes. */
 export interface AppPorts
   extends
     SettingsPorts,
-    Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord' | 'hasOpenTransfer'> {
+    Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord' | keyof Unfinished> {
   /** The bank. A test also gives the server that answers. */
   bank: Pick<ApiClientOptions, 'baseUrl' | 'newId' | 'log' | 'fetch'>;
   /** Which app this is, for a report about an error. */
@@ -54,6 +58,8 @@ export interface AppPorts
   /** The key that approves transfers. */
   signer: TransferSigner;
   isOnline: () => boolean;
+  /** Calls back each time the phone is online again. */
+  onReconnect: (listener: () => void) => void;
   applyDirection: (direction: Direction) => void;
   /** Calls back each time the app comes back to the front. */
   onForeground: (listener: () => void) => void;
@@ -75,7 +81,7 @@ export interface AppDependencies {
 const INSTALLED = 'installed';
 
 function startAuth(
-  ports: AppPorts & Pick<AuthPorts, 'hasOpenTransfer'>,
+  ports: AppPorts & Unfinished,
   queries: QueryClient,
   people: PersonDatabase,
   texts: i18n,
@@ -99,18 +105,19 @@ function startAuth(
       if (event === 'expired') auth.session.expired();
     },
   });
+  const saved = createSavedData(people, ports.storage);
   const auth = createAuth({
     ...ports,
     client,
     cancelWord: () => texts.t('auth.logOut.cancel'),
     onSignedOut: () => {
-      people.signedOut();
+      saved.leave(auth.session.getState(), ports.hasUnsentNotes());
       queries.clear();
     },
   });
   auth.session.subscribe(() => {
     const state = auth.session.getState();
-    if (state.status === 'signedIn') people.signedIn(state.profile.id);
+    if (state.status === 'signedIn') saved.meet(state.profile.id);
   });
   return { auth, send: client.send };
 }
@@ -153,13 +160,21 @@ function balancesChanged(queries: QueryClient): void {
 /** Whoever is signed in has one transfer at a time, and nobody else sees it or what they asked. */
 function followSession(
   { session }: Auth,
-  { transfers: { flow }, assistant }: Pick<AppDependencies, 'transfers' | 'assistant'>,
+  {
+    transfers: { flow },
+    transactions: { notes },
+    assistant,
+  }: Pick<AppDependencies, 'transfers' | 'transactions' | 'assistant'>,
 ): void {
   session.subscribe(() => {
     const state = session.getState();
-    if (state.status === 'signedIn') flow.open(state.profile.id);
+    if (state.status === 'signedIn') {
+      flow.open(state.profile.id);
+      notes.sync.open();
+    }
     if (state.status !== 'signedOut') return;
     flow.close({ isLogOut: state.reason === 'loggedOut' });
+    notes.sync.close();
     assistant.forget();
   });
 }
@@ -175,7 +190,14 @@ function startBanking(
   const sources = { send, database: people.current, now };
   const accounts = createAccounts(sources);
   const known = accountSource(accounts, queries);
-  const transactions = createTransactions({ ...sources, accounts: known.feed });
+  const transactions = createTransactions({
+    ...sources,
+    accounts: known.feed,
+    newId: ports.bank.newId,
+    onNotesChanged: () => void queries.invalidateQueries({ queryKey: transactionsKeys.saved }),
+  });
+  ports.onForeground(transactions.notes.sync.start);
+  ports.onReconnect(transactions.notes.sync.start);
   const transfers = createTransfers({
     send,
     now,
@@ -222,7 +244,12 @@ export function createAppDependencies(given: AppPorts): AppDependencies {
   const settings = createSettings(ports);
   const texts = createI18n(settings.language());
   const { auth, send } = startAuth(
-    { ...ports, hasOpenTransfer: () => banking.transfers.flow.hasOpenTransfer() },
+    {
+      ...ports,
+      hasOpenTransfer: () => banking.transfers.flow.hasOpenTransfer(),
+      // Not read yet counts as yes: nothing is thrown away on a guess.
+      hasUnsentNotes: () => banking.transactions.notes.hasUnsent() !== false,
+    },
     queries,
     people,
     texts,

@@ -17,11 +17,12 @@ interface Row {
   category: string;
   amount_minor: string;
   currency: Currency;
+  edit_state: NonNullable<Transaction['editState']> | null;
 }
 
 const COLUMNS =
   'id, account_id, booked_at, description, merchant, category, amount_minor, currency';
-const SELECTED = COLUMNS.replace('amount_minor', amountText('amount_minor'));
+const SELECTED = `${COLUMNS.replace('amount_minor', amountText('amount_minor'))}, edit_state`;
 
 const transactionOf = (row: Row): Transaction => ({
   id: row.id,
@@ -31,12 +32,13 @@ const transactionOf = (row: Row): Transaction => ({
   merchant: row.merchant,
   category: row.category,
   amount: Money.of(BigInt(row.amount_minor), row.currency),
+  ...(row.edit_state !== null && { editState: row.edit_state }),
 });
 
 /** After the row with this id, in the same order. The row is there: it is the last one on screen. */
 const behind = (table: RowTable, { order, direction }: Selection): string => {
   const compared = order.join(', ');
-  const than = `SELECT ${compared} FROM ${table} WHERE id = ?`;
+  const than = `SELECT ${compared} FROM shown_${table} WHERE id = ?`;
   return `(${compared}) ${direction === 'ASC' ? '>' : '<'} (${than})`;
 };
 
@@ -48,7 +50,7 @@ export async function selectRows(
 ): Promise<Transaction[]> {
   const { where, values, order, direction } = selection;
   const rows = await db.all<Row>(
-    `SELECT ${SELECTED} FROM ${table}
+    `SELECT ${SELECTED} FROM shown_${table}
      WHERE ${where} ${after === null ? '' : `AND ${behind(table, selection)}`}
      ORDER BY ${order.map((part) => `${part} ${direction}`).join(', ')} LIMIT ?`,
     [...values, ...(after === null ? [] : [after]), limit],

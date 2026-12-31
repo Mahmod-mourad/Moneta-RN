@@ -20,7 +20,7 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 ![Android: the same screens](docs/screenshots/04-android.png)
 
-**Status:** sign-in, app lock, balances, transactions, transfers, the assistant and error reports are done. It was run on simulators with iOS 26 and 27 and on emulators with Android 7, 10 and 14, not on a real phone. Transfers were run on iOS 27 and Android 14 only. So far the Secure Enclave and the secure hardware of an Android phone were never used: the simulator and the emulator sign with a key in software, and the app says so on the screen. The same app in Swift, which is finished, is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
+**Status:** sign-in, app lock, balances, transactions, notes, transfers, the assistant and error reports are done. It was run on simulators with iOS 26 and 27 and on emulators with Android 7, 10 and 14, not on a real phone. Transfers were run on iOS 27 and Android 14 only. So far the Secure Enclave and the secure hardware of an Android phone were never used: the simulator and the emulator sign with a key in software, and the app says so on the screen. The same app in Swift, which is finished, is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
 ## What it does
 
@@ -31,6 +31,7 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 | **One list of all accounts**   | The bank pages each account on its own. The list stops where the data of one account ends, so it never hides a missing month                                                                 | [ADR 011](docs/adr/011-one-list-without-holes.md)                                 |
 | **Search and filter**          | The bank searches, and an old answer never replaces a newer one. Filters and order are SQL on the phone                                                                                      | [ADR 011](docs/adr/011-one-list-without-holes.md)                                 |
 | **Works without a connection** | Screens read from SQLite and the network only fills it. What is old says how old it is                                                                                                       | [ADR 010](docs/adr/010-sqlite-one-file-per-person.md)                             |
+| **Notes without a connection** | A note, tags or another category are saved on the phone and sent later, once. Changes from two phones are joined, and the person is asked only when both wrote the same note                 | [ADR 019](docs/adr/019-notes-are-edited-offline.md)                               |
 | **10,200 rows**                | Scrolled in release builds on both platforms and compared with `FlatList`                                                                                                                    | [Performance](docs/performance.md)                                                |
 | **One session**                | Ten requests that need a new token share one renewal, and none goes out in the name of the next person                                                                                       | [ADR 007](docs/adr/007-one-renewal-per-session.md)                                |
 | **Ask about your money**       | A question in plain words. The words of the answer are the model's, and every amount beside them is the bank's. The answer comes in pieces and can be stopped                                | [ADR 016](docs/adr/016-assistant-screen.md)                                       |
@@ -138,15 +139,16 @@ stateDiagram-v2
 
 ### When things fail
 
-| What happens                  | What the person sees                                                  |
-| ----------------------------- | --------------------------------------------------------------------- |
-| No connection                 | Saved rows, their age, and "Try again"                                |
-| The bank refuses a search     | What was found stays, with its age                                    |
-| A row cannot be shown exactly | It is left out, and the screen says so. An amount is never guessed    |
-| The saved file is damaged     | It is thrown away and filled again from the bank                      |
-| No answer to a transfer       | "It may have arrived". The form stays closed until the bank was asked |
-| The transfer cannot be saved  | Nothing is sent, and the screen says so                               |
-| The session ends              | The sign-in screen, with the reason                                   |
+| What happens                   | What the person sees                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| No connection                  | Saved rows, their age, and "Try again"                                                 |
+| The bank refuses a search      | What was found stays, with its age                                                     |
+| A row cannot be shown exactly  | It is left out, and the screen says so. An amount is never guessed                     |
+| The saved file is damaged      | It is thrown away and filled again from the bank                                       |
+| No answer to a transfer        | "It may have arrived". The form stays closed until the bank was asked                  |
+| The transfer cannot be saved   | Nothing is sent, and the screen says so                                                |
+| The session ends               | The sign-in screen, with the reason. Notes that were not sent wait for the same person |
+| Two phones wrote the same note | Both versions, and a choice. Nothing is deleted before that                            |
 
 ## Performance
 
@@ -201,6 +203,7 @@ Each record says what was chosen, what was turned down and why.
 - [016 The words are the model's, the amounts are the bank's](docs/adr/016-assistant-screen.md)
 - [017 Errors are written down on the phone, without their words](docs/adr/017-error-reports.md)
 - [018 A demo build has the bank inside](docs/adr/018-demo-with-a-bank-inside.md)
+- [019 What a person writes is saved first, sent later, and joined field by field](docs/adr/019-notes-are-edited-offline.md)
 
 ## Run it
 
@@ -228,7 +231,8 @@ The demo person is `demo@moneta.test` with the password `moneta-demo-pass`. `EXP
 
 ## Known limits
 
-- The bank searches in English only, so an Arabic word finds nothing.
+- The bank searches in English only, so an Arabic word finds nothing. It does not search in notes and tags.
+- Notes are sent while the app is open, not in the background.
 - With the largest text of Android the system's tab bar cuts "Transactions" short. A new text size changes the header and the tab names only when the app starts again.
 - On Android the calendar and the search field follow the language of the phone, not the one chosen in the app.
 - A search and a filter are lost when the lock closes. A transfer that was not confirmed stays until the app is closed or the person logs out.

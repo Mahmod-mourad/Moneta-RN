@@ -93,6 +93,16 @@ export class PersonDatabase {
     this.startAgain(new DatabaseClosedError());
   };
 
+  /**
+   * The bank ended the session. The file stays, closed, for edits that the bank does not have. When
+   * somebody else signs in next, `openFor` removes it.
+   */
+  sessionEnded = (): void => {
+    this.personId = null;
+    this.files = this.open?.close(new DatabaseClosedError()) ?? this.files;
+    this.open = null;
+  };
+
   /** When the file cannot be removed, `openFor` finds that it belongs to somebody else. */
   private startAgain(reason: Error): void {
     const before = this.open?.close(reason) ?? this.files;

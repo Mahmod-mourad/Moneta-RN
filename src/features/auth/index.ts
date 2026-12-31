@@ -30,6 +30,7 @@ export interface AuthPorts extends PhoneEvents {
   /** Milliseconds on a clock that nobody can set and that goes on while the phone sleeps. */
   elapsedMs: () => number;
   hasOpenTransfer: () => boolean;
+  hasUnsentNotes: () => boolean;
   /** The bank is inside the app, and any email and password open it. */
   isDemo: boolean;
 }
@@ -43,5 +44,6 @@ export function createAuth(ports: AuthPorts): Auth {
   );
   const lock = new AppLock(createLockRepository(ports.secrets), guard, ports.elapsedMs);
   connectPhone(session, lock, ports);
-  return { session, lock, hasOpenTransfer: ports.hasOpenTransfer, isDemo: ports.isDemo };
+  const { hasOpenTransfer, hasUnsentNotes, isDemo } = ports;
+  return { session, lock, hasOpenTransfer, hasUnsentNotes, isDemo };
 }

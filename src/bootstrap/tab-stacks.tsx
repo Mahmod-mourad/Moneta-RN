@@ -67,6 +67,10 @@ export function TransactionsStack() {
           name="filter"
           options={{ ...small, title: t('transactions.filter.title'), presentation: 'modal' }}
         />
+        <Stack.Screen
+          name="notes/[id]"
+          options={{ ...small, title: t('transactions.notes.screen'), presentation: 'modal' }}
+        />
         <Stack.Screen name="[id]" options={{ ...small, title: t('transactions.details.title') }} />
       </TabStack>
     </FilterProvider>

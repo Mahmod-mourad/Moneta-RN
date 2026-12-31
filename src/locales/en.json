@@ -107,7 +107,8 @@
       "note": "You need your password to sign in again.",
       "cancel": "Cancel",
       "failed": "You are still signed in, because the session could not be removed from this phone. Try again.",
-      "noteOpenTransfer": "One transfer has no answer yet. If you log out, this phone forgets it, and only your transactions can tell whether it arrived."
+      "noteOpenTransfer": "One transfer has no answer yet. If you log out, this phone forgets it, and only your transactions can tell whether it arrived.",
+      "noteUnsentNotes": "What you wrote on a transaction has not reached your bank yet. If you log out, it is deleted."
     }
   },
   "date": {
@@ -269,6 +270,43 @@
       "rent": "Rent",
       "transfer": "Transfer",
       "fees": "Fees"
+    },
+    "notes": {
+      "title": "Your notes",
+      "add": "Add a note, tags or another category",
+      "edit": "Change",
+      "note": "Note",
+      "noNote": "No note",
+      "tags": "Tags",
+      "newTag": "New tag",
+      "addTag": "Add tag",
+      "removeTag": "Remove the tag {{tag}}",
+      "tagThere": "“{{tag}}” is there already.",
+      "tagsFull_one": "There is room for {{count}} tag. Remove it to add another.",
+      "tagsFull_other": "There is room for {{count}} tags. Remove one to add another.",
+      "fromBank": "As your bank has it",
+      "screen": "Notes",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Saved with your bank. Only you see it.",
+      "pending": "Saved on this phone. It goes to your bank when there is a connection.",
+      "notSaved": "This phone could not save it. Try again.",
+      "unreadable": "Your notes could not be read.",
+      "markPending": "Not sent yet",
+      "markQuestion": "Which version?",
+      "waiting_one": "What you wrote on {{count}} transaction waits for a connection.",
+      "waiting_other": "What you wrote on {{count}} transactions waits for a connection.",
+      "questions_one": "{{count}} transaction was changed in two places, or your bank did not take the change.",
+      "questions_other": "{{count}} transactions were changed in two places, or your bank did not take the change.",
+      "openQuestion": "Look at it",
+      "question": "Which version is right?",
+      "questionNote": "This transaction was changed here and on another device. The version you do not keep is deleted.",
+      "mine": "From this phone",
+      "theirs": "From the other device",
+      "keep": "Keep this version",
+      "changedAgain": "The other version has just changed. Look at both again.",
+      "refused": "Your bank did not take what you wrote. It is only on this phone.",
+      "discard": "Delete my change"
     }
   },
   "transfer": {

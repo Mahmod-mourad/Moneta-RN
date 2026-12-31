@@ -42,6 +42,8 @@ const alwaysTheSame = {
   about: { app: '0.1.0', system: 'test 1' },
   onUncaughtError: () => undefined,
   isDemo: false,
+  isOnline: () => true,
+  onReconnect: () => undefined,
 } satisfies Partial<AppPorts>;
 
 /** Ports that keep everything in memory and write down what happened, in order. */
@@ -75,7 +77,6 @@ export function createTestPorts(options: TestPortOptions = {}) {
       personFile: createTestFile(),
       sentTransferFile: createTestSentFile(options.sentTransfer),
       signer,
-      isOnline: () => true,
       owner: testOwner,
       elapsedMs: () => 0,
       coverInAppSwitcher: (isOn: boolean) => {

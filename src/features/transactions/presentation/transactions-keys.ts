@@ -15,6 +15,8 @@ export const transactionsKeys = {
   windows: [...saved, 'windows'] as const,
   accounts: [...saved, 'accounts'] as const,
   one: (id: string) => [...saved, 'one', id] as const,
+  notes: (id: string) => [...saved, 'notes', id] as const,
+  waitingNotes: [...saved, 'waiting-notes'] as const,
   lists,
   list: (filter: TransactionFilter, search: object | null) =>
     [...lists, { filter: keyOf(filter), search }] as const,

@@ -162,7 +162,7 @@ export default tseslint.config(
       globals: Object.fromEntries(
         [
           ...['http', 'json', 'output'],
-          ...['CODE', 'COUNT', 'IS_ONLINE', 'KIND', 'METHOD', 'OUTCOME'],
+          ...['CODE', 'COUNT', 'HAS', 'IS_ONLINE', 'KIND', 'METHOD', 'NOTE', 'OUTCOME'],
         ].map((name) => [name, 'readonly']),
       ),
     },

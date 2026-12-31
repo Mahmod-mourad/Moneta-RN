@@ -13,7 +13,7 @@ const BAKERY = { rows: { a: [{ at: 2, merchant: 'Bakery', amount: '-2.40' }] } }
 const both = (
   <>
     <TransactionsScreen onOpen={jest.fn()} onFilter={jest.fn()} />
-    <TransactionScreen id="a-002" />
+    <TransactionScreen id="a-002" onEdit={jest.fn()} />
   </>
 );
 
@@ -29,7 +29,7 @@ it('says nothing before this phone was read', async () => {
   const announced = listenToAnnouncements();
   function Tab() {
     const [id, setId] = useState<string | null>(null);
-    if (id !== null) return <TransactionScreen id={id} />;
+    if (id !== null) return <TransactionScreen id={id} onEdit={jest.fn()} />;
     return <TransactionsScreen onOpen={setId} onFilter={jest.fn()} />;
   }
   await show(<Tab />, BAKERY);
@@ -39,12 +39,12 @@ it('says nothing before this phone was read', async () => {
 });
 
 it('says that a transaction is not on this phone', async () => {
-  await show(<TransactionScreen id="a-777" />, BAKERY);
+  await show(<TransactionScreen id="a-777" onEdit={jest.fn()} />, BAKERY);
   expect(await screen.findByText('Not on this phone')).toBeOnTheScreen();
 });
 
 it('does not say so when this phone could not be read', async () => {
-  const { file, queries } = await show(<TransactionScreen id="a-777" />, BAKERY);
+  const { file, queries } = await show(<TransactionScreen id="a-777" onEdit={jest.fn()} />, BAKERY);
   await screen.findByText('Not on this phone');
   file.failOn = 'SELECT';
   await act(() => queries.resetQueries());

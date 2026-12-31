@@ -27,6 +27,40 @@ appId: com.moneta.rn.demo
     timeout: 30000
 - takeScreenshot: '${LANGUAGE}-4-transactions'
 
+# A note on a payment, from the empty group to the saved one. Each language takes another row.
+- tapOn:
+    id: 'transaction-tx_.*'
+    index: "${LANGUAGE == 'en' ? 0 : 1}"
+- scrollUntilVisible:
+    element:
+      id: 'edit-notes'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-4a-payment'
+- tapOn:
+    id: 'edit-notes'
+- tapOn:
+    id: 'note'
+- inputText: 'Lunch with Sam'
+- hideKeyboard:
+    optional: true
+- tapOn:
+    id: 'new-tag'
+- inputText: 'work'
+- pressKey: Enter
+- takeScreenshot: '${LANGUAGE}-4b-notes'
+- tapOn:
+    id: 'save-notes'
+- extendedWaitUntil:
+    visible:
+      id: 'shown-note'
+    timeout: 15000
+- takeScreenshot: '${LANGUAGE}-4c-saved'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+
 - runFlow:
     when:
       true: ${LANGUAGE == 'en'}

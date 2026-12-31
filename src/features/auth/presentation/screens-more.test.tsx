@@ -19,6 +19,7 @@ function start({
   isLockOn = false,
   inSettings = false,
   hasOpenTransfer = false,
+  hasUnsentNotes = false,
 } = {}) {
   const bank = createFakeAuth({ isSaved });
   const phone = createFakePhone({ isOn: isLockOn });
@@ -29,7 +30,13 @@ function start({
     render(
       <I18nextProvider i18n={createI18n('en')}>
         <AuthProvider
-          auth={{ session, lock, hasOpenTransfer: () => hasOpenTransfer, isDemo: false }}
+          auth={{
+            session,
+            lock,
+            hasOpenTransfer: () => hasOpenTransfer,
+            hasUnsentNotes: () => hasUnsentNotes,
+            isDemo: false,
+          }}
         >
           <SessionGate>{inSettings ? <AccountSection /> : <Text>The app</Text>}</SessionGate>
         </AuthProvider>
@@ -143,11 +150,16 @@ it('offers the lock on a phone that cannot say whether it has a screen lock', as
 });
 
 it.each([
-  [false, 'You need your password to sign in again.'],
-  [true, /One transfer has no answer yet. If you log out, this phone forgets it/],
-])('says before logging out what is lost (a transfer without an answer: %s)', async (is, note) => {
+  [{}, /^You need your password to sign in again.$/],
+  [
+    { hasOpenTransfer: true },
+    /^One transfer has no answer yet. If you log out, this phone forgets/,
+  ],
+  [{ hasUnsentNotes: true }, /^What you wrote on a transaction has not reached your bank yet/],
+  [{ hasOpenTransfer: true, hasUnsentNotes: true }, /^One transfer .*\n\nWhat you wrote/],
+])('says before logging out what is lost: %j', async (losses, note) => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-  const { show } = start({ isSaved: true, inSettings: true, hasOpenTransfer: is });
+  const { show } = start({ isSaved: true, inSettings: true, ...losses });
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: 'Log out' }));
   expect(alert.mock.lastCall?.[1]).toMatch(note);

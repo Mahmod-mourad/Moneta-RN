@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { formatShortDay } from '@/core/format-date';
@@ -26,6 +27,12 @@ export interface TransactionRowProps {
   onOpen: (id: string) => void;
 }
 
+/** What the person wrote on it is not at the bank. Without words there is nothing to know. */
+const MARK = {
+  pending: 'transactions.notes.markPending',
+  needsAttention: 'transactions.notes.markQuestion',
+} as const;
+
 /**
  * Who got the money and how much. The rest is on the screen behind it. When the list grows, a row
  * that stays the same is not drawn again.
@@ -36,7 +43,9 @@ export const TransactionRow = memo(function TransactionRow(props: TransactionRow
   const language = useLanguage();
   const category = useCategoryText()(transaction.category);
   const dayOrAccount = withDay ? formatShortDay(bookedAt, language) : accountName;
-  const details = [category, dayOrAccount].filter((detail) => detail !== undefined);
+  const { t } = useTranslation();
+  const mark = transaction.editState && t(MARK[transaction.editState]);
+  const details = [category, dayOrAccount, mark].filter((detail) => detail !== undefined);
   const spoken = useSpokenTransaction()(transaction, details);
   const isStacked = useLargeText();
   return (

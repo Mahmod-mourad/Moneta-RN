@@ -60,4 +60,40 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
       text TEXT NOT NULL
     ) STRICT`,
   ],
+  [
+    // What the person wrote. The columns of the bank are its copy. The others are what is shown:
+    // that copy with the edits which the bank does not have yet.
+    `CREATE TABLE annotations (
+      transaction_id TEXT PRIMARY KEY,
+      version INTEGER NOT NULL,
+      bank_note TEXT NOT NULL,
+      bank_tags TEXT NOT NULL,
+      bank_choice TEXT,
+      note TEXT NOT NULL,
+      tags TEXT NOT NULL,
+      category TEXT,
+      state TEXT
+    ) STRICT`,
+    // Edits on their way. A larger position is a later edit.
+    `CREATE TABLE annotation_edits (
+      position INTEGER PRIMARY KEY AUTOINCREMENT,
+      id TEXT NOT NULL,
+      transaction_id TEXT NOT NULL,
+      edit TEXT NOT NULL,
+      state TEXT NOT NULL
+    ) STRICT`,
+    'CREATE INDEX annotation_edits_of ON annotation_edits (transaction_id, position)',
+    `CREATE TABLE annotations_cursor (
+      only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
+      cursor TEXT NOT NULL
+    ) STRICT`,
+    // The rows of the bank with the category that the person chose. Lists read from these.
+    ...['transactions', 'found'].map(
+      (table) => `CREATE VIEW shown_${table} AS
+        SELECT bank.id, bank.account_id, bank.booked_at, bank.description, bank.merchant,
+          COALESCE(own.category, bank.category) AS category,
+          bank.amount_minor, bank.currency, own.state AS edit_state
+        FROM ${table} AS bank LEFT JOIN annotations AS own ON own.transaction_id = bank.id`,
+    ),
+  ],
 ];
