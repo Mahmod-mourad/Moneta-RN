@@ -31,7 +31,7 @@ What a simulator, an emulator and automated tests cannot answer. Nothing here ha
 
 ## Module 6: notes without a connection
 
-- [ ] Airplane mode on, write a note, close the app for real, open it: the note is there and says that it waits. Airplane mode off: it goes out by itself, and the bank has version 1.
+- [ ] On a real phone (`.maestro/notes.yaml` does it on the Android emulator): airplane mode on, write a note, close the app for real, open it: the note is there and says that it waits. Airplane mode off: it goes out by itself, and the bank has version 1.
 - [ ] The same payment changed with `curl` in between: another tag asks nothing, another note asks.
 - [ ] VoiceOver and TalkBack: the two versions are read as two choices with their whole text, and "Keep this version" cannot be used before one is chosen.
 - [ ] A long note at the largest text size, while the keyboard is open: the line that is written stays in sight.

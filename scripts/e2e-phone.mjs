@@ -51,16 +51,11 @@ async function showFace(answer) {
  */
 async function setNetwork(isOnline) {
   if (platform === 'android') {
-    run(
-      adb,
-      '-s',
-      device,
-      'shell',
-      'cmd',
-      'connectivity',
-      'airplane-mode',
-      isOnline ? 'disable' : 'enable',
-    );
+    // Airplane mode leaves the cable alone, and the bank on this Mac is reached through the cable.
+    const cable = isOnline ? ['tcp:3111', 'tcp:3111'] : ['--remove', 'tcp:3111'];
+    run(adb, '-s', device, 'reverse', ...cable);
+    const airplane = isOnline ? 'disable' : 'enable';
+    run(adb, '-s', device, 'shell', 'cmd', 'connectivity', 'airplane-mode', airplane);
     return pause(1500);
   }
   const pages = await (await fetch('http://localhost:8081/json/list')).json();
