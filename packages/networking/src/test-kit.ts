@@ -13,7 +13,15 @@ export interface Sent {
 
 /** An `Error` is thrown, as `fetch` does without a connection. `hang` never answers by itself. */
 export type Answer =
-  { status: number; body?: string; headers?: Record<string, string> } | Error | 'hang';
+  | {
+      status: number;
+      body?: string;
+      headers?: Record<string, string>;
+      /** The bytes of a body that comes in pieces. */
+      pieces?: ReadableStream<Uint8Array>;
+    }
+  | Error
+  | 'hang';
 
 const untilAborted = (signal: AbortSignal) =>
   new Promise<never>((_, reject) => {
@@ -39,6 +47,7 @@ export function createFakeServer(
       status: given.status,
       headers: { get: (name) => given.headers?.[name.toLowerCase()] ?? null },
       text: () => Promise.resolve(given.body ?? ''),
+      ...(given.pieces === undefined ? {} : { body: given.pieces }),
     };
   };
   return { fetch, sent };

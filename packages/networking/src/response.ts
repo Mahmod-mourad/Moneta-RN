@@ -25,7 +25,8 @@ export function retryAfterMs(response: WireResponse): number | null {
   return /^[0-9]{1,6}$/.test(text) ? Number(text) * 1000 : null;
 }
 
-export const isSuccess = ({ status }: WireResponse): boolean => status >= 200 && status <= 299;
+export const isSuccess = ({ status }: Pick<WireResponse, 'status'>): boolean =>
+  status >= 200 && status <= 299;
 
 const SIMPLE: Readonly<Record<number, ApiFailure>> = {
   401: { kind: 'unauthorized' },

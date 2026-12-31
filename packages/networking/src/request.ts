@@ -1,4 +1,5 @@
 import { ApiError } from './errors';
+import type { ServerEvent } from './server-events';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -15,7 +16,13 @@ export interface ApiRequest<T> {
   readonly headers?: Readonly<Record<string, string>>;
   /** False for signing in and for renewing a session. */
   readonly needsSession?: boolean;
+  /** How long the whole answer may take. With `onEvent`: how long the server may be silent. */
   readonly timeoutMs?: number;
+  /**
+   * For an answer that comes in pieces (`text/event-stream`). Hears each event when it comes, and
+   * `parse` gets all of them as a list at the end.
+   */
+  readonly onEvent?: (event: ServerEvent) => void;
   /**
    * Checks the answer and turns it into what the caller works with. Throws when it is something
    * else. An answer without a body arrives as `undefined`.
@@ -33,6 +40,8 @@ export interface WireRequest {
   readonly headers: Readonly<Record<string, string>>;
   readonly body: string | null;
   readonly timeoutMs: number;
+  /** Takes a good answer piece by piece. Without it the answer is read as a whole. */
+  readonly onPiece?: (piece: string) => void;
 }
 
 interface WireSetup {
@@ -97,7 +106,7 @@ export function buildRequest(request: ApiRequest<unknown>, setup: WireSetup): Wi
       path,
       headers: {
         ...checked(request.headers),
-        Accept: 'application/json',
+        Accept: request.onEvent === undefined ? 'application/json' : 'text/event-stream',
         // The phone has a cache of its own, and log out does not clear it.
         'Cache-Control': 'no-store',
         'X-Request-ID': setup.id,

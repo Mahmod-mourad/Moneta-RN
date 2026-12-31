@@ -5,4 +5,5 @@ export { ApiError, CancelledError, type ApiFailure } from './errors';
 export type { LogLine } from './log-line';
 export type { ApiRequest, Method } from './request';
 export type { RetryPolicy } from './retry-policy';
+export type { ServerEvent } from './server-events';
 export type { SessionEvent, TokenPair, TokenStorage } from './session';

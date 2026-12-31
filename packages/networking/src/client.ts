@@ -4,6 +4,7 @@ import { buildRequest, type ApiRequest, type WireRequest } from './request';
 import { isSuccess, readAnswer, type WireResponse } from './response';
 import { sendWithRetries } from './retry';
 import { DEFAULT_RETRY, isRepeatable, type RetryPolicy } from './retry-policy';
+import { createEventReader, type ServerEvent } from './server-events';
 import { Session, type SessionEvent, type TokenPair, type TokenStorage } from './session';
 import { transport, type Fetch } from './transport';
 import { pause, throwIfCancelled, waitFor } from './waiting';
@@ -122,6 +123,26 @@ function checked<T>(
   }
 }
 
+/** A request that listens to events collects them, so that `parse` gets them all at the end. */
+function prepared<T>(request: ApiRequest<T>, setup: Parameters<typeof buildRequest>[1]) {
+  const wire = buildRequest(request, setup);
+  const { onEvent, parse } = request;
+  if (onEvent === undefined) return { wire, parse };
+  const heard: ServerEvent[] = [];
+  const read = createEventReader((event) => {
+    heard.push(event);
+    onEvent(event);
+  });
+  const onPiece = (piece: string) => {
+    try {
+      read(piece);
+    } catch {
+      throw new ApiError({ kind: 'decoding', field: null });
+    }
+  };
+  return { wire: { ...wire, onPiece }, parse: () => parse(heard) };
+}
+
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const { baseUrl, newId, timeoutMs = 10_000 } = options;
   const { retry: policy = DEFAULT_RETRY, random = Math.random, sleep = pause } = options;
@@ -133,7 +154,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     needsSession: boolean,
   ): Promise<T> {
     throwIfCancelled(signal);
-    const wire = buildRequest(request, { baseUrl, id: newId(), timeoutMs });
+    const { wire, parse } = prepared(request, { baseUrl, id: newId(), timeoutMs });
     // Asked once, before the first attempt, so that no repeat can belong to the next person.
     const number = needsSession ? await waitFor(session.current(), signal) : null;
     const write = startLine(options, wire);
@@ -148,7 +169,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const answer = isRepeatable(request.method)
       ? await sendWithRetries(send, { policy, random, sleep }, signal)
       : await send(1);
-    return checked(answer, request.parse, (error) => {
+    return checked(answer, parse, (error) => {
       write(last, { error });
     });
   }
