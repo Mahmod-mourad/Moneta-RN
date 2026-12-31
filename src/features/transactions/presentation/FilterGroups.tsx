@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next';
 
 import { ChoiceRow, Group } from '@/design-system';
+import { useCategoryText } from '@/i18n/use-category-text';
 
 import { isByAmount, SORTS, type TransactionSort } from '../domain/transaction-filter';
 import type { FeedAccount } from '../service/transactions-service';
-import { CATEGORIES, useCategoryText } from './category-text';
 import { DayRow } from './DayRow';
 import { useFilter } from './filter-context';
+
+/** Those of the bank that a person can filter by. */
+const CATEGORIES = [
+  ...['Groceries', 'Dining', 'Transport', 'Shopping', 'Subscriptions', 'Health'],
+  ...['Entertainment', 'Utilities', 'Travel', 'Income', 'Rent', 'Transfer'],
+];
 
 export function AccountGroup({ accounts }: { accounts: readonly FeedAccount[] }) {
   const { t } = useTranslation();

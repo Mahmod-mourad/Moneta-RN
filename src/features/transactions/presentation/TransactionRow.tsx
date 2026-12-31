@@ -10,10 +10,10 @@ import {
   spacing,
   useLargeText,
 } from '@/design-system';
+import { useCategoryText } from '@/i18n/use-category-text';
 import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
-import { useCategoryText } from './category-text';
 import { useSpokenTransaction } from './spoken-transaction';
 
 export interface TransactionRowProps {

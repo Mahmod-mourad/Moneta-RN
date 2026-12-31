@@ -60,6 +60,16 @@ it('removes the saved data at log out', async () => {
   await expect(accounts.overview()).rejects.toThrow('closed');
 });
 
+it('forgets at log out what the person asked', async () => {
+  const { ports } = createTestPorts();
+  const { auth, assistant } = createAppDependencies(ports);
+  await auth.session.restore();
+  assistant.ask('how much?');
+  expect(assistant.getState()).toHaveLength(1);
+  await auth.session.logOut();
+  expect(assistant.getState()).toEqual([]);
+});
+
 it('removes it at the next start when the app was killed in the middle of a log out', async () => {
   const { ports } = createTestPorts();
   const before = createAppDependencies(ports);

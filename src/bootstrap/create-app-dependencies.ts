@@ -7,6 +7,7 @@ import { createQueryClient } from '@/api/create-query-client';
 import type { Direction } from '@/core/language';
 import { type DatabaseFile, PersonDatabase } from '@/database';
 import { type Accounts, accountsKeys, createAccounts } from '@/features/accounts';
+import { type AssistantChat, createAssistant } from '@/features/assistant';
 import {
   type Auth,
   type AuthPorts,
@@ -58,6 +59,7 @@ export interface AppDependencies {
   accounts: Accounts;
   transactions: Transactions;
   transfers: Transfers;
+  assistant: AssistantChat;
   queries: QueryClient;
   settings: Settings;
   i18n: i18n;
@@ -142,12 +144,17 @@ function balancesChanged(queries: QueryClient): void {
   }
 }
 
-/** Whoever is signed in has one transfer at a time, and nobody else sees it. */
-function followSession({ session }: Auth, { flow }: Transfers): void {
+/** Whoever is signed in has one transfer at a time, and nobody else sees it or what they asked. */
+function followSession(
+  { session }: Auth,
+  { transfers: { flow }, assistant }: Pick<AppDependencies, 'transfers' | 'assistant'>,
+): void {
   session.subscribe(() => {
     const state = session.getState();
     if (state.status === 'signedIn') flow.open(state.profile.id);
-    if (state.status === 'signedOut') flow.close({ isLogOut: state.reason === 'loggedOut' });
+    if (state.status !== 'signedOut') return;
+    flow.close({ isLogOut: state.reason === 'loggedOut' });
+    assistant.forget();
   });
 }
 
@@ -176,7 +183,11 @@ function startBanking(
       balancesChanged(queries);
     },
   });
-  return { accounts, transactions, transfers };
+  const assistant = createAssistant({
+    send,
+    timeZone: () => new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  });
+  return { accounts, transactions, transfers, assistant };
 }
 
 export function createAppDependencies(ports: AppPorts): AppDependencies {
@@ -191,7 +202,7 @@ export function createAppDependencies(ports: AppPorts): AppDependencies {
     texts,
   );
   const banking = startBanking(send, { ...ports, canAsk: auth.lock.isAppOpen }, queries, people);
-  followSession(auth, banking.transfers);
+  followSession(auth, banking);
   followLanguage({
     language: () => settings.language(),
     onMayHaveChanged: (listener) => {

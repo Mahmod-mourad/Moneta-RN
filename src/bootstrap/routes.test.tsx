@@ -27,6 +27,15 @@ it('shows the accounts first, with their total', async () => {
   expect(screen.getByTestId('total')).toHaveTextContent(/€10\.50/);
 });
 
+it('opens the assistant from the accounts', async () => {
+  await renderRouter('src/app', { initialUrl: '/' });
+  await fireEvent.press(await screen.findByTestId('open-assistant'));
+  expect(await screen.findByTestId('assistant-question')).toBeOnTheScreen();
+  // The bank of the tests has no assistant.
+  await fireEvent.press(screen.getByTestId('assistant-example-0'));
+  expect(await screen.findByTestId('assistant-problem')).toHaveTextContent(/has no assistant/);
+});
+
 it('opens a transaction from the list, and the filter over it', async () => {
   await renderRouter('src/app', { initialUrl: '/transactions' });
   await fireEvent.press(await screen.findByTestId('transaction-t1'));

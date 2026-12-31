@@ -1,4 +1,65 @@
 {
+  "assistant": {
+    "open": "Ask",
+    "title": "Ask",
+    "field": "Your question",
+    "submit": "Ask",
+    "stop": "Stop",
+    "note": "A language model writes the words, so they can be wrong. The bank looks up the amounts below them. Your questions are not saved.",
+    "examples": "You can ask",
+    "example": {
+      "dining": "How much did I spend on dining last month?",
+      "budgets": "Which budgets am I over?",
+      "quote": "Why does a transfer price run out?"
+    },
+    "lookUp": {
+      "start": "Reading your question",
+      "balances": "Looking at your accounts",
+      "spending": "Adding up what you spent",
+      "comparison": "Comparing the two periods",
+      "budgets": "Looking at your budgets",
+      "payments": "Looking for the payments",
+      "help": "Reading the help pages",
+      "other": "Looking it up"
+    },
+    "noWords": "The written answer had an amount that did not come from the bank, so it is not shown. These are the bank's figures.",
+    "noAnswer": "The written answer had an amount that did not come from the bank, so it is not shown. Try to ask in another way.",
+    "unreadable": "The bank sent more figures that this version of the app cannot show.",
+    "stopped": "You stopped this question.",
+    "again": "Ask again",
+    "problem": {
+      "notOffered": "This bank has no assistant. Everything else in the app works without it.",
+      "busy": "The assistant is answering others right now. Ask again in a minute.",
+      "unavailable": "The assistant does not answer right now. Everything else in the app works without it.",
+      "enoughAsked": "You have asked a lot for now. Ask again later.",
+      "offline": "The bank could not be reached. Check your connection, then ask again.",
+      "timeout": "The assistant took too long to answer. Ask again.",
+      "unknown": "Something went wrong. Ask again."
+    },
+    "figures": {
+      "balances": "Your accounts",
+      "spending": "Spent",
+      "comparison": "Compared",
+      "titled": "{{title}}: {{category}}",
+      "days": "{{from}} – {{to}}",
+      "total": "Total",
+      "nothing": "Nothing was spent.",
+      "payments_one": "{{count}} payment",
+      "payments_other": "{{count}} payments",
+      "difference": "Difference",
+      "budgets": "Budgets this month",
+      "noBudgets": "You have no budgets.",
+      "used": "{{spent}} of {{limit}} spent",
+      "left": "{{amount}} left",
+      "over": "{{amount}} over",
+      "found": "Payments",
+      "noPayments": "No payment was found.",
+      "spent": "Spent in all of them",
+      "newest": "The newest {{shown}} of {{count}}.",
+      "incomplete": "There are more payments than the bank read, so there is no sum.",
+      "help": "From the help pages"
+    }
+  },
   "auth": {
     "signIn": {
       "title": "Sign in",
@@ -183,7 +244,8 @@
       "travel": "Travel",
       "income": "Income",
       "rent": "Rent",
-      "transfer": "Transfer"
+      "transfer": "Transfer",
+      "fees": "Fees"
     }
   },
   "transfer": {
