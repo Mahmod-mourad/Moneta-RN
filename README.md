@@ -204,6 +204,7 @@ Each record says what was chosen, what was turned down and why.
 - [017 Errors are written down on the phone, without their words](docs/adr/017-error-reports.md)
 - [018 A demo build has the bank inside](docs/adr/018-demo-with-a-bank-inside.md)
 - [019 What a person writes is saved first, sent later, and joined field by field](docs/adr/019-notes-are-edited-offline.md)
+- [020 A push says which transfer, and nothing else](docs/adr/020-a-push-opens-one-transfer.md)
 
 ## Run it
 

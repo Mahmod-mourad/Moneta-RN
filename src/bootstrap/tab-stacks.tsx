@@ -89,6 +89,10 @@ export function TransferStack() {
           presentation: 'modal',
         }}
       />
+      <Stack.Screen
+        name="[id]"
+        options={{ headerLargeTitleEnabled: false, title: t('transfer.sent.title') }}
+      />
     </TabStack>
   );
 }

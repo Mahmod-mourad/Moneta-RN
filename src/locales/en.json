@@ -427,6 +427,12 @@
       "approvalInvalid": "Your approval did not fit this transfer. Nothing was sent.",
       "other": "The bank gave no reason. Nothing was sent.",
       "edit": "Change transfer"
+    },
+    "sent": {
+      "title": "Transfer",
+      "loading": "Asking the bank about this transfer",
+      "missing": "No such transfer",
+      "missingNote": "The bank has no transfer with this number for you."
     }
   }
 }
