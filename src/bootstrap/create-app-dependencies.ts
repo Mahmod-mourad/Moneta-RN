@@ -76,6 +76,8 @@ function startAuth(
     exists: () => ports.storage.get(INSTALLED) !== null,
     write: () => {
       ports.storage.set(INSTALLED, 'yes');
+      // The Keychain keeps the signing key of a deleted app too.
+      ports.signer.deleteKey().catch(() => undefined);
     },
   });
   // Not deleted: after a start that only had a hiccup the next one finds the session again.
@@ -150,7 +152,12 @@ function followSession({ session }: Auth, { flow }: Transfers): void {
 }
 
 /** The features that show what the bank knows about the person, and move their money. */
-function startBanking(send: Send, ports: AppPorts, queries: QueryClient, people: PersonDatabase) {
+function startBanking(
+  send: Send,
+  ports: AppPorts & { canAsk: () => boolean },
+  queries: QueryClient,
+  people: PersonDatabase,
+) {
   const now = () => new Date();
   const sources = { send, database: people.current, now };
   const accounts = createAccounts(sources);
@@ -163,6 +170,7 @@ function startBanking(send: Send, ports: AppPorts, queries: QueryClient, people:
     sentFile: ports.sentTransferFile,
     signer: ports.signer,
     isOnline: ports.isOnline,
+    canAsk: ports.canAsk,
     newKey: ports.bank.newId,
     onBalancesChanged: () => {
       balancesChanged(queries);
@@ -182,7 +190,7 @@ export function createAppDependencies(ports: AppPorts): AppDependencies {
     people,
     texts,
   );
-  const banking = startBanking(send, ports, queries, people);
+  const banking = startBanking(send, { ...ports, canAsk: auth.lock.isAppOpen }, queries, people);
   followSession(auth, banking.transfers);
   followLanguage({
     language: () => settings.language(),

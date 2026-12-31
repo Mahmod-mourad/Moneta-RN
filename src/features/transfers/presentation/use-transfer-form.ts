@@ -5,6 +5,7 @@ import type { Currency } from '@/core/money';
 
 import { emptyDraft, type TransferDraft } from '../domain/transfer-draft';
 import type { TransferField } from '../domain/transfer-rules';
+import type { TransferState } from '../domain/transfer-state';
 import type { TransferAccount } from '../service/ports';
 import { useFlowState, useTransfers } from './transfers-context';
 import { ISSUE_TEXT } from './words';
@@ -16,15 +17,21 @@ function withAccount(draft: TransferDraft, accounts: readonly TransferAccount[])
   return { ...draft, fromAccountId: first.id, currency: first.balance.currency };
 }
 
+/** The price can arrive while the page with the currencies is open. What was typed is still there. */
+function draftIn(transfer: TransferState): TransferDraft | null {
+  if (transfer.status === 'draft') return transfer.draft;
+  return transfer.status === 'awaitingAuth' ? transfer.review.draft : null;
+}
+
 export function useDraft(accounts: readonly TransferAccount[]) {
   const { flow } = useTransfers();
   const { transfer } = useFlowState();
-  const typed = transfer.status === 'draft' ? transfer.draft : emptyDraft('', 'EUR');
-  const draft = withAccount(typed, accounts);
+  const typed = draftIn(transfer);
+  const draft = withAccount(typed ?? emptyDraft('', 'EUR'), accounts);
   return {
     draft,
     change: (part: Partial<TransferDraft>) => {
-      flow.edit({ ...draft, ...part });
+      if (typed !== null) flow.edit({ ...draft, ...part });
     },
   };
 }

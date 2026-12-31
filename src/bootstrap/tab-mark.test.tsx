@@ -1,29 +1,61 @@
-/** The mark on the transfer tab. */
-import { act } from '@testing-library/react-native';
+/** The mark on the transfer tab, from a saved transfer to the native tab bar. */
+import { fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
-let mockListener: () => void = () => undefined;
-const mockTransfer = { status: 'outcomeUnknown' };
+const price = { text: '25.00', currency: 'EUR' };
+const mockSaved = {
+  v: 1,
+  personId: 'u1',
+  sentAt: new Date().toISOString(),
+  idempotencyKey: '00000000-0000-4000-8000-000000000001',
+  approval: { keyId: 'key_1', signature: 'c2lnbmF0dXJl' },
+  draft: {
+    fromAccountId: 'a1',
+    amountText: '25.00',
+    currency: 'EUR',
+    recipientName: 'Sam Weber',
+    ibanText: 'DE84370400440000000003',
+    reference: '',
+  },
+  quote: {
+    id: 'qt_1',
+    fromAccountId: 'a1',
+    amount: price,
+    rate: null,
+    fee: { text: '0.00', currency: 'EUR' },
+    debit: price,
+    expiresAt: new Date().toISOString(),
+  },
+};
+const mockBank = { isDown: true };
+const mockFound = {
+  id: 'trf_1',
+  status: 'completed',
+  amount: '25.00',
+  currency: 'EUR',
+  debitAmount: '25.00',
+  debitCurrency: 'EUR',
+  fee: '0.00',
+  recipient: { name: 'Sam Weber', iban: 'DE84370400440000000003' },
+  reference: '',
+  createdAt: '2026-12-31T10:00:00Z',
+};
 
 jest.mock('./platform-ports', () => ({
-  createPlatformPorts: () =>
-    jest.requireActual<typeof import('./test-ports')>('./test-ports').createTestPorts().ports,
+  createPlatformPorts: () => {
+    const { createTestPorts } = jest.requireActual<typeof import('./test-ports')>('./test-ports');
+    const { ports } = createTestPorts({ sentTransfer: JSON.stringify(mockSaved) });
+    const fetch = (url: string) =>
+      new URL(url).pathname === '/transfers' && !mockBank.isDown
+        ? Promise.resolve({
+            status: 200,
+            headers: { get: () => null },
+            text: () => Promise.resolve(JSON.stringify({ items: [mockFound] })),
+          })
+        : ports.bank.fetch(url);
+    return { ...ports, bank: { ...ports.bank, fetch } };
+  },
 }));
-const mockHasOpenTransfer = jest.fn(() => mockTransfer.status === 'outcomeUnknown');
-jest.mock('@/features/transfers', () => {
-  const { useSyncExternalStore } = jest.requireActual<typeof import('react')>('react');
-  return {
-    ...jest.requireActual<object>('@/features/transfers'),
-    useHasOpenTransfer: () =>
-      useSyncExternalStore(
-        (listener) => {
-          mockListener = listener;
-          return () => undefined;
-        },
-        () => mockHasOpenTransfer(),
-      ),
-  };
-});
 
 /** What the native views of the tab bar are told to show as a mark, one entry for each tab. */
 function marksIn(node: unknown): unknown[] {
@@ -32,15 +64,13 @@ function marksIn(node: unknown): unknown[] {
   const { props, children } = node as { props?: { badgeValue?: unknown }; children?: unknown };
   return [props?.badgeValue, ...marksIn(children)].filter((mark) => mark !== undefined);
 }
-const marks = () => marksIn(screen.toJSON());
 
-it('marks the transfer tab for as long as a transfer has no answer', async () => {
-  await renderRouter('src/app', { initialUrl: '/' });
-  await screen.findByTestId('account-a1');
-  expect(marks()).toEqual(['1']);
-  await act(() => {
-    mockTransfer.status = 'completed';
-    mockListener();
-  });
-  expect(marks()).toEqual([]);
+it('marks the transfer tab until the bank said what became of the transfer', async () => {
+  await renderRouter('src/app', { initialUrl: '/transfer' });
+  const check = await screen.findByTestId('transfer-check');
+  expect(marksIn(screen.toJSON())).toEqual(['1']);
+  mockBank.isDown = false;
+  await fireEvent.press(check);
+  expect(await screen.findByTestId('transfer-completed')).toBeOnTheScreen();
+  expect(marksIn(screen.toJSON())).toEqual([]);
 }, 120_000);

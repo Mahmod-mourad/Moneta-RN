@@ -12,6 +12,8 @@ export interface SendTools {
   readonly submit: SubmitTransfer;
   readonly store: FlowStore;
   readonly isOnline: () => boolean;
+  /** False while the app is locked or away: that sheet would get a look meant for something else. */
+  readonly canAsk: () => boolean;
   readonly newKey: () => string;
   /** Money moved, or may have: the rest of the app loads again. Nobody waits for it here. */
   readonly onBalancesChanged: () => void;
@@ -21,6 +23,11 @@ export type PromptFor = (review: TransferReview) => SignPrompt;
 
 function accepted(tools: SendTools, turn: Turn, receipt: TransferReceipt): void {
   if (turn.apply({ type: 'accepted', receipt })) tools.onBalancesChanged();
+}
+
+/** The person is told to look in the transactions, so those have to be the ones of now. */
+function forgotten(tools: SendTools, turn: Turn): void {
+  if (turn.apply({ type: 'forgotten' })) tools.onBalancesChanged();
 }
 
 /** The price does not count any more: a new one, and the person has to look and confirm again. */
@@ -69,7 +76,7 @@ async function finish(
       break;
     case 'lost':
       turn.apply({ type: 'outcomeUnknown' });
-      turn.apply({ type: 'forgotten' });
+      forgotten(tools, turn);
       break;
   }
 }
@@ -96,6 +103,10 @@ export async function approveAndSend(
   const readiness = await approver.prepare();
   turn.show({ readiness });
   if (readiness.status !== 'ready') return;
+  if (!tools.canAsk()) {
+    turn.show({ notice: { kind: 'notApproved', problem: 'cancelled' } });
+    return;
+  }
   const idempotencyKey = tools.newKey();
   const prompt = promptFor(review);
   const answer = await approver.approve(readiness.keyId, review, { idempotencyKey, prompt });
@@ -129,7 +140,7 @@ export async function askBank(
   turn.show({ notice: null });
   const check = await tools.submit.check(confirmed, turn.visit);
   if (check.kind === 'found') accepted(tools, turn, check.receipt);
-  if (check.kind === 'forgotten') turn.apply({ type: 'forgotten' });
+  if (check.kind === 'forgotten') forgotten(tools, turn);
   // Nobody asked for the look at the start of the app, so its failure is no news.
   if (!mayResend) return;
   if (check.kind === 'unavailable') turn.show({ notice: { kind: 'statusUnavailable' } });

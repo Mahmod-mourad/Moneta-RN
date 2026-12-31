@@ -11,7 +11,7 @@ A transfer goes from the form to a price, a review, an approval, a request and a
 
 - **Ten states and twenty events in one pure function** (`domain/transition.ts`). `transition(state, event)` gives the next state, or `null` when the event does not fit. It knows no React, no clock and no network.
 - **31 of the 200 pairs are legal.** The test walks all 200 against a written table, so a new state or event without a decision fails.
-- **What was approved is a type.** Only the event `ownerConfirmed`, in the state `awaitingAuth`, makes a `ConfirmedTransfer`. The request takes nothing else. The event names the quote it was given for, and an approval for another quote is refused.
+- **What was approved is a type.** Only the event `ownerConfirmed`, in the state `awaitingAuth`, makes a new `ConfirmedTransfer`. The event `restored` brings back one that was approved before the app was closed. The request takes nothing else. The event names the quote it was given for, and an approval for another quote is refused.
 - **An edit takes the approval back.** Every edit leads to `draft`, and only a new price leads out of it.
 - **The state lives outside React**, in a small store that the screen reads with `useSyncExternalStore`. The lock screen can take the whole tree away, and the transfer is still there. The first tap sets "busy" in the same call, before anything waits, so twenty taps in one frame are one transfer.
 - **Work belongs to a sign-in.** Each step holds a `Turn`. When the person signs out, the turn is void, and an answer that comes later changes nothing for the next person.

@@ -14,7 +14,7 @@ Every feature from here on talks to a server. A banking app has to be careful in
 - **A request says where it goes in parts:** `['accounts', id, 'transactions']`. Each part is escaped, and `..` is refused, so an id cannot change the address.
 - **Each request brings a `parse` function.** An answer that does not fit is a `decoding` failure at the edge, not an `undefined` on a screen. The features write these checks with zod. The package does not know that: it only reads the list of `issues` that such libraries share, to name the field.
 - **Failures are one closed list** (`ApiFailure`). They never hold the message of the server, the request or a token.
-- **Only `GET`, `PUT` and `DELETE` are repeated:** three attempts at most, waits that double with a random part, one repeat after a timeout. A longer `Retry-After` than four seconds goes to the person. `POST` is not repeated after a failure. The one exception is a 401: ADR 007 says why that is safe.
+- **Only `GET`, `PUT` and `DELETE` are repeated:** three attempts at most, waits that double with a random part, one repeat after a timeout. A longer `Retry-After` than four seconds goes to the person. This client does not repeat a `POST` after a failure (OkHttp below it can: [ADR 014](014-unknown-outcome.md)). The one exception is a 401: ADR 007 says why that is safe.
 - **A redirect is not followed**, because it could take the access token somewhere else.
 - **Every request says `Cache-Control: no-store`.** iOS and Android keep answers in a cache of their own, which log out does not clear. With a server that sends an `ETag` or a `max-age`, the next person on the phone could get the accounts of the one before.
 - **The time limit covers the whole answer**, ten seconds by default.

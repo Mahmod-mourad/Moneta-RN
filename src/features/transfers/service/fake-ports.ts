@@ -176,13 +176,14 @@ export function createTestFlow() {
   const bank = new FakeBank();
   const signer = new FakeSigner();
   const sent = new FakeSentStore();
-  const phone = { isOnline: true, now: MOMENT, balanceChanges: 0, keys: 0 };
+  const phone = { isOnline: true, isAppOpen: true, now: MOMENT, balanceChanges: 0, keys: 0 };
   const start = () =>
     new TransferFlow({
       bank,
       signer,
       sent,
       isOnline: () => phone.isOnline,
+      canAsk: () => phone.isAppOpen,
       now: () => phone.now,
       newKey: () => {
         phone.keys += 1;

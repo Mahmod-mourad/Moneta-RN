@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { AppError } from '@/core/app-error';
 import { listenToAnnouncements } from '@/design-system/test-announcements';
 
-import { fillForm, press, showReview, showTransfer, typeInto } from '../test-screens';
+import { fillForm, press, settle, showReview, showTransfer, typeInto } from '../test-screens';
 
 it('starts from the first account, in its currency', async () => {
   await showTransfer();
@@ -82,4 +82,18 @@ it('says that there is nothing to send from', async () => {
 it('is in Arabic too', async () => {
   await showTransfer({ language: 'ar' });
   expect(await screen.findByText('اسم المستلم')).toBeOnTheScreen();
+});
+
+it('keeps the form when the price arrives while a currency is chosen', async () => {
+  const { bank } = await showTransfer();
+  await fillForm();
+  const release = bank.hold();
+  await press('transfer-continue');
+  await press('transfer-currency');
+  release();
+  await settle();
+  await press('currency-USD');
+  expect(await screen.findByTestId('transfer-name')).toHaveProp('value', 'Sam Weber');
+  expect(screen.getByTestId('transfer-amount')).toHaveProp('value', '25.00');
+  expect(screen.getByRole('button', { name: 'Currency: USD' })).toBeOnTheScreen();
 });

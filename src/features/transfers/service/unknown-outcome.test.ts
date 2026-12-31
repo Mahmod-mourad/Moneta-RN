@@ -187,3 +187,63 @@ describe('when the person signs out', () => {
     expect(status(flow)).toBe('awaitingAuth');
   });
 });
+
+describe('leaving in the middle', () => {
+  it('counts as a transfer without an answer from the first request on', async () => {
+    const { flow, bank } = await createTestReview();
+    expect(flow.hasOpenTransfer()).toBe(false);
+    jest.spyOn(bank, 'submit').mockReturnValue(new Promise(() => undefined));
+    void flow.confirm(PROMPT);
+    while (status(flow) !== 'submitting') await settled();
+    expect(flow.hasOpenTransfer()).toBe(true);
+  });
+
+  it('still does while the same request goes out once more', async () => {
+    const { flow, bank } = await unanswered('vanishes');
+    const submit = jest.spyOn(bank, 'submit').mockReturnValue(new Promise(() => undefined));
+    void flow.checkStatus();
+    while (submit.mock.calls.length === 0) await settled();
+    expect(status(flow)).toBe('submitting');
+    expect(flow.hasOpenTransfer()).toBe(true);
+  });
+});
+
+it('does not send again by itself when the app slept through the first request', async () => {
+  const { flow, bank, phone } = await createTestReview();
+  const submit = bank.submit;
+  bank.submits = ['vanishes'];
+  bank.submit = (confirmed) => {
+    phone.now = new Date(phone.now.getTime() + 30 * HOUR);
+    return submit(confirmed);
+  };
+  await flow.confirm(PROMPT);
+  expect([status(flow), bank.sent.length]).toEqual(['outcomeUnknown', 1]);
+  // The bank may have forgotten the key by now, so a tap does not send it either.
+  await flow.checkStatus();
+  expect([status(flow), bank.sent.length]).toEqual(['draft', 1]);
+});
+
+it('loads the transactions again before it says to look there', async () => {
+  const { flow, bank, phone } = await createTestReview();
+  bank.submits = ['vanishes', { kind: 'rejected', reason: 'quoteUnusable' }];
+  await flow.confirm(PROMPT);
+  expect([notice(flow)?.kind, phone.balanceChanges]).toEqual(['checkTransactions', 1]);
+
+  const asleep = await unanswered('vanishes');
+  asleep.phone.now = new Date(asleep.phone.now.getTime() + 30 * HOUR);
+  await asleep.flow.checkStatus();
+  expect([notice(asleep.flow)?.kind, asleep.phone.balanceChanges]).toEqual([
+    'checkTransactions',
+    1,
+  ]);
+});
+
+it('does not look at the key while an older transfer is sent once more', async () => {
+  const { flow, bank, signer } = await unanswered('vanishes');
+  jest.spyOn(bank, 'submit').mockReturnValue(new Promise(() => undefined));
+  void flow.checkStatus();
+  while (status(flow) !== 'submitting') await settled();
+  signer.key = null;
+  await flow.prepare();
+  expect(signer.key).toBeNull();
+});

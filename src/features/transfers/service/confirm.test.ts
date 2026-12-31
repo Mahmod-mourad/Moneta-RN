@@ -159,3 +159,15 @@ describe('the form', () => {
     expect([bank.log, status(flow)]).toEqual([[], 'draft']);
   });
 });
+
+it('asks nobody for a finger while the app is locked or away', async () => {
+  const { flow, bank, signer, phone } = await createTestReview();
+  const release = bank.hold();
+  const confirming = flow.confirm(PROMPT);
+  phone.isAppOpen = false;
+  release();
+  await confirming;
+  expect([signer.signed.length, bank.sent.length]).toEqual([0, 0]);
+  expect(notice(flow)).toEqual({ kind: 'notApproved', problem: 'cancelled' });
+  expect(flow.getState().isBusy).toBe(false);
+});

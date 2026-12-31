@@ -1,5 +1,5 @@
 import type { TransferReceipt } from '../domain/receipt';
-import { provesAbsence } from '../domain/sent-transfer';
+import { isSameMoment, provesAbsence } from '../domain/sent-transfer';
 import type { ConfirmedTransfer } from '../domain/transfer-state';
 import type { SentTransferStore, SubmitAnswer, TransfersBank, Visit } from './ports';
 
@@ -55,13 +55,13 @@ export class SubmitTransfer {
   send = async (confirmed: ConfirmedTransfer, visit: Visit): Promise<SubmitOutcome> => {
     const { review, idempotencyKey, approval } = confirmed;
     const { draft, quote } = review;
+    const sentAt = this.now();
     try {
-      const sentAt = this.now();
       this.sent.save(visit.personId, { draft, quote, idempotencyKey, approval, sentAt });
     } catch {
       return { kind: 'notSaved' };
     }
-    return this.withoutAnswered(await this.sendFirst(confirmed, visit), visit);
+    return this.withoutAnswered(await this.sendFirst(confirmed, sentAt, visit), visit);
   };
 
   /** One question by key. Sends nothing. */
@@ -77,12 +77,17 @@ export class SubmitTransfer {
   resend = async (confirmed: ConfirmedTransfer, visit: Visit): Promise<SubmitOutcome> =>
     this.withoutAnswered(afterSecondSend(await this.bank.submit(confirmed, visit.signal)), visit);
 
-  private async sendFirst(confirmed: ConfirmedTransfer, visit: Visit): Promise<SubmitOutcome> {
+  private async sendFirst(
+    confirmed: ConfirmedTransfer,
+    sentAt: Date,
+    visit: Visit,
+  ): Promise<SubmitOutcome> {
     const answer = await this.bank.submit(confirmed, visit.signal);
     if (answer.kind !== 'unknown') return answer;
     const found = await this.lookUp(confirmed, visit);
     if (found.kind === 'found') return { kind: 'accepted', receipt: found.receipt };
     if (found.kind !== 'notFound' || visit.signal.aborted) return answer;
+    if (!isSameMoment(sentAt, this.now())) return answer;
     return afterSecondSend(await this.bank.submit(confirmed, visit.signal));
   }
 

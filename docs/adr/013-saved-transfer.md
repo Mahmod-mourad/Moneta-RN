@@ -14,7 +14,7 @@ A request to send money can be repeated by a double tap, a retry after a timeout
 - **In a file of its own**, `sent-transfer.db`: one row, written at once and with `synchronous=FULL`. The person's database (ADR 010) is a copy of what the bank knows and may be thrown away and loaded again. This is the one thing on the phone that the bank may not know, so it cannot live there.
 - **It belongs to one person.** It is deleted when they log out, or when somebody else signs in. When the bank ends the session it stays, because the same person will sign in again and still has the question. Logging out while a transfer has no answer warns about it first.
 - **Deleted with the answer.** What is saved is only ever a question.
-- **The API client never repeats a POST** (ADR 007), so nothing sends money again except the rules in [ADR 014](014-unknown-outcome.md).
+- **The API client never repeats a POST** ([ADR 006](006-own-api-client.md)). What sends money again is in [ADR 014](014-unknown-outcome.md), and it is always the same key.
 
 ## Alternatives considered
 
@@ -29,6 +29,7 @@ A request to send money can be repeated by a double tap, a retry after a timeout
 - Easier: "what happens if the app is killed here?" has the same answer for every line after the save.
 - The name, the IBAN and the amount are on the disk while a transfer has no answer. The file is in the app's private folder, protected like the rest (ADR 010) and left out of backups.
 - The bank keeps a key for 24 hours. What the app does near that limit is in ADR 014.
+- Deleting at log out is a best effort. If the app is killed in the moment between the end of the session and the deletion, or if the phone refuses to delete, the saved transfer stays. It is shown only to the same person after a new sign-in, and is deleted when somebody else signs in.
 - When the file cannot be read, the app cannot say what was in it. It opens the form and says to look in the transactions first.
 
 ## Compared with the iOS app

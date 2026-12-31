@@ -4,7 +4,7 @@ import { BackHandler } from 'react-native';
 import { AppError } from '@/core/app-error';
 
 import type { SignerProblem } from '../service/ports';
-import { press, settle, showReview, typeInto } from '../test-screens';
+import { press, showReview, typeInto } from '../test-screens';
 
 it('makes one transfer of twenty quick taps on Confirm', async () => {
   const { bank, signer } = await showReview();
@@ -138,12 +138,13 @@ it('says that it is offline, and that nothing was sent', async () => {
 
 it('says when the bank cannot be asked about the key', async () => {
   const { bank } = await showReview();
-  await press('transfer-edit');
-  await press('transfer-continue');
-  await screen.findByTestId('transfer-confirm');
   bank.error = new AppError('offline');
   await press('transfer-confirm');
-  await settle();
+  expect(await screen.findByText(/The bank could not be reached/)).toBeOnTheScreen();
+  expect(screen.queryByTestId('transfer-confirm')).toBeNull();
+  bank.error = null;
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByTestId('transfer-confirm')).toBeOnTheScreen();
   expect(bank.sent).toHaveLength(0);
 });
 

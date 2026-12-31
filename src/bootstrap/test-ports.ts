@@ -9,6 +9,8 @@ interface TestPortOptions {
   isSignedIn?: boolean;
   saved?: Record<string, string>;
   phone?: readonly string[];
+  /** What `sent-transfer.db` has in it. */
+  sentTransfer?: string;
 }
 
 function createTestStorage(saved: Record<string, string> = {}, log: string[]): AppPorts['storage'] {
@@ -22,8 +24,8 @@ function createTestStorage(saved: Record<string, string> = {}, log: string[]): A
   };
 }
 
-function createTestSentFile(): AppPorts['sentTransferFile'] {
-  let saved: string | null = null;
+function createTestSentFile(text?: string): AppPorts['sentTransferFile'] {
+  let saved = text ?? null;
   return {
     read: () => saved,
     write: (text) => {
@@ -64,7 +66,7 @@ export function createTestPorts(options: TestPortOptions = {}) {
       onBackground: () => undefined,
       secrets: createTestSecrets(options.isSignedIn === false ? {} : SAVED_SESSION),
       personFile: createTestFile(),
-      sentTransferFile: createTestSentFile(),
+      sentTransferFile: createTestSentFile(options.sentTransfer),
       signer,
       isOnline: () => true,
       owner: testOwner,

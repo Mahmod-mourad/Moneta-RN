@@ -25,8 +25,22 @@ export interface SentTransfer {
  */
 export const KEY_LIFETIME_MS = 23 * 60 * 60 * 1000;
 
+/**
+ * For how long the app may send again by itself. Longer means that it was asleep in between, and
+ * then the person decides.
+ */
+const SAME_MOMENT_MS = 2 * 60 * 1000;
+
 /** A time in the future means that the clock was changed, and then nobody knows how old it is. */
 export function provesAbsence(sentAt: Date, now: Date): boolean {
+  return isWithin(KEY_LIFETIME_MS, sentAt, now);
+}
+
+export function isSameMoment(sentAt: Date, now: Date): boolean {
+  return isWithin(SAME_MOMENT_MS, sentAt, now);
+}
+
+function isWithin(limitMs: number, sentAt: Date, now: Date): boolean {
   const age = now.getTime() - sentAt.getTime();
-  return age >= 0 && age <= KEY_LIFETIME_MS;
+  return age >= 0 && age <= limitMs;
 }

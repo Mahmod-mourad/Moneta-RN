@@ -31,8 +31,10 @@ function remove(): void {
 
 function write(text: string): void {
   using((db) => {
-    // `runSync` returns when it is on the disk, so not even a phone that dies now forgets it.
+    // `runSync` returns when it is on the disk, so not even a phone that dies now forgets it. iOS
+    // needs the second one, or its drive may still hold it in a cache. Android ignores that.
     db.execSync('PRAGMA synchronous = FULL');
+    db.execSync('PRAGMA fullfsync = ON');
     db.runSync('INSERT OR REPLACE INTO sent (id, text) VALUES (1, ?)', text);
   });
 }

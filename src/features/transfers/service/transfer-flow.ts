@@ -14,6 +14,7 @@ export interface TransferPorts {
   readonly sent: SentTransferStore;
   readonly signer: TransferSigner;
   readonly isOnline: () => boolean;
+  readonly canAsk: () => boolean;
   readonly newKey: () => string;
   readonly now: () => Date;
   readonly onBalancesChanged: () => void;
@@ -37,8 +38,11 @@ export class TransferFlow {
   getState = (): FlowState => this.store.getState();
   subscribe = (listener: () => void) => this.store.subscribe(listener);
 
-  /** Sent, and nobody knows whether it arrived. */
-  hasOpenTransfer = (): boolean => this.getState().transfer.status === 'outcomeUnknown';
+  /** Sent, or on its way out, and nobody knows whether it arrived. Logging out would forget it. */
+  hasOpenTransfer = (): boolean => {
+    const { status } = this.getState().transfer;
+    return status === 'submitting' || status === 'outcomeUnknown';
+  };
 
   /** Somebody is signed in. Brings back a transfer that never got an answer, and asks the bank. */
   open = (personId: string): void => {
@@ -95,7 +99,8 @@ export class TransferFlow {
   /** Finds out whether this phone can approve, so that the review can say it before "Confirm". */
   prepare = async (): Promise<void> => {
     const { approver } = this;
-    if (approver === null) return;
+    // A transfer that is sent once more has its approval already.
+    if (approver === null || this.getState().transfer.status !== 'awaitingAuth') return;
     const readiness = await approver.prepare().catch(() => null);
     if (approver !== this.approver || readiness === null) return;
     this.store.now((turn) => {

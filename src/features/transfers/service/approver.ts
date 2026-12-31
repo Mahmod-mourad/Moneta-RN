@@ -45,15 +45,17 @@ export class Approver {
     private readonly visit: Visit,
   ) {}
 
-  prepare = (): Promise<Readiness> => {
-    this.looking ??= this.register(null).finally(() => {
-      this.looking = null;
-    });
-    return this.looking;
-  };
+  prepare = (): Promise<Readiness> => this.looking ?? this.look(() => this.register(null));
 
-  /** Brings the key of this phone to the bank. */
-  setUp = (password: string): Promise<Readiness> => this.register(password);
+  /** Brings the key of this phone to the bank. After a look that is not over yet, or its older
+   * answer would replace this one. */
+  setUp = (password: string): Promise<Readiness> => {
+    const before = this.looking;
+    return this.look(async () => {
+      await before;
+      return this.register(password);
+    });
+  };
 
   approve = async (
     keyId: string,
@@ -71,6 +73,14 @@ export class Approver {
       return { problem };
     }
   };
+
+  private look(work: () => Promise<Readiness>): Promise<Readiness> {
+    const looking = work().finally(() => {
+      if (this.looking === looking) this.looking = null;
+    });
+    this.looking = looking;
+    return looking;
+  }
 
   private async register(password: string | null): Promise<Readiness> {
     let key: SigningKey;

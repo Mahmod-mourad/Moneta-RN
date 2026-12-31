@@ -67,3 +67,31 @@ it('says that a phone cannot approve, or that the bank cannot be asked', async (
   await flow.prepare();
   expect(flow.getState().readiness).toEqual({ status: 'failed', failure: 'offline' });
 });
+
+it('is still ready when an older look at the key ends after the set-up', async () => {
+  const { flow, bank, signer } = await createTestReview();
+  signer.key = null;
+  const register = bank.registerKey;
+  let answerLate = () => {};
+  jest.spyOn(bank, 'registerKey').mockImplementationOnce(async (...args) => {
+    const answer = await register(...args);
+    await new Promise<void>((resolve) => (answerLate = resolve));
+    return answer;
+  });
+  const looking = flow.prepare();
+  const settingUp = flow.setUpApproval('right');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  answerLate();
+  await Promise.all([looking, settingUp]);
+  expect(flow.getState().readiness).toMatchObject({ status: 'ready' });
+});
+
+it('tells the next person nothing about the key of the one before', async () => {
+  const { flow, bank } = await createTestReview();
+  const release = bank.hold();
+  const looking = flow.prepare();
+  flow.open('omar');
+  release();
+  await looking;
+  expect(flow.getState().readiness).toBeNull();
+});
