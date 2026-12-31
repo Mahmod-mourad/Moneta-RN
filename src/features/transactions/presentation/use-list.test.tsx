@@ -24,13 +24,9 @@ const idOf = ({ at, id }: TestRow) => id ?? `a-${String(at).padStart(3, '0')}`;
 /** Lets everything end that needs no more than this phone and an answer of the bank. */
 const moment = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
 
-<<<<<<< HEAD
 /** The list itself does not ask for them. */
 const NO_NOTES = {} as Notes;
 
-/** The rows of the bank, `pageSize` of them on this phone. */
-async function start(rows: readonly TestRow[], pageSize = 1000) {
-=======
 /**
  * The rows of the bank, `pageSize` of them on this phone. A test that ends with an empty list says
  * that the bank has no older ones (`null`), as the app would. Otherwise it is asked without end.
@@ -40,7 +36,6 @@ async function start(
   pageSize = 1000,
   horizon: Date | null = new Date(0),
 ) {
->>>>>>> module/05-release
   const feed = createTestFeed({ pageSize });
   feed.bank.rows = { a: rows };
   await feed.repository.refresh(['a']);
