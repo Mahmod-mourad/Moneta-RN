@@ -20,6 +20,12 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 ![Android: the same screens](docs/screenshots/04-android.png)
 
+**A note on a payment, and a question about money, in the demo build (iOS, then Android)**
+
+![iOS: a payment with a note and a tag, the screen that writes them, the answer to a question in English and in Arabic, and a payment in dark Arabic](docs/screenshots/06-ios.png)
+
+![Android: the same screens](docs/screenshots/06-android.png)
+
 **Status:** sign-in, app lock, balances, transactions, notes, transfers, the assistant and error reports are done. It was run on simulators with iOS 26 and 27 and on emulators with Android 7, 10 and 14, not on a real phone. Transfers were run on iOS 27 and Android 14 only. So far the Secure Enclave and the secure hardware of an Android phone were never used: the simulator and the emulator sign with a key in software, and the app says so on the screen. The same app in Swift, which is finished, is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
 ## What it does
