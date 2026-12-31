@@ -30,7 +30,7 @@ appId: com.moneta.rn.demo
 # A note on a payment, from the empty group to the saved one. Each language takes another row.
 - tapOn:
     id: 'transaction-tx_.*'
-    index: ${LANGUAGE == 'en' ? 0 : 1}
+    index: "${LANGUAGE == 'en' ? 0 : 1}"
 - scrollUntilVisible:
     element:
       id: 'edit-notes'

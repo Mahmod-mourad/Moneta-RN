@@ -1,5 +1,5 @@
-# A note that is written without a network, by an app that is then closed. It goes to the bank by
-# itself when the network is back.
+# A note that is written without a network. It goes to the bank by
+# itself when the network is back. For Android only: the simulator has the network of this Mac.
 appId: com.moneta.rn
 onFlowComplete:
   - runScript:
