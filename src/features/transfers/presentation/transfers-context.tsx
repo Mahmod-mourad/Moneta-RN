@@ -2,11 +2,13 @@ import { createContext, type ReactNode, use, useSyncExternalStore } from 'react'
 
 import type { FlowState } from '../service/flow-store';
 import type { TransferAccounts } from '../service/ports';
+import type { ReadTransfer } from '../service/read-transfer';
 import type { TransferFlow } from '../service/transfer-flow';
 
 export interface TransferServices {
   readonly flow: TransferFlow;
   readonly accounts: TransferAccounts;
+  readonly read: ReadTransfer;
 }
 
 const TransfersContext = createContext<TransferServices | null>(null);

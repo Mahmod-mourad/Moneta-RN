@@ -4,7 +4,7 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 [Architecture](#architecture) · [System design](#system-design) · [Performance](#performance) · [Quality and code review](#quality-and-code-review) · [Decisions](#decisions) · [Run it](#run-it)
 
-**1,433 tests · 15 decision records · 17 end-to-end flows on both platforms · native code in Swift and Kotlin · CI with secret and vulnerability scans**
+**1,697 tests · 20 decision records · 17 end-to-end flows on both platforms · native code in Swift and Kotlin · CI with secret and vulnerability scans**
 
 **iOS**
 
@@ -19,6 +19,12 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 ![iOS: the review with the rate and the fee, the transfer on its way, the screen after an answer was lost, and the review and result in Arabic](docs/screenshots/04-ios.png)
 
 ![Android: the same screens](docs/screenshots/04-android.png)
+
+**A note on a payment, and a question about money, in the demo build (iOS, then Android)**
+
+![iOS: a payment with a note and a tag, the screen that writes them, the answer to a question in English and in Arabic, and a payment in dark Arabic](docs/screenshots/06-ios.png)
+
+![Android: the same screens](docs/screenshots/06-android.png)
 
 **Status:** sign-in, app lock, balances, transactions, notes, transfers, the assistant and error reports are done. It was run on simulators with iOS 26 and 27 and on emulators with Android 7, 10 and 14, not on a real phone. Transfers were run on iOS 27 and Android 14 only. So far the Secure Enclave and the secure hardware of an Android phone were never used: the simulator and the emulator sign with a key in software, and the app says so on the screen. The same app in Swift, which is finished, is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
@@ -204,6 +210,7 @@ Each record says what was chosen, what was turned down and why.
 - [017 Errors are written down on the phone, without their words](docs/adr/017-error-reports.md)
 - [018 A demo build has the bank inside](docs/adr/018-demo-with-a-bank-inside.md)
 - [019 What a person writes is saved first, sent later, and joined field by field](docs/adr/019-notes-are-edited-offline.md)
+- [020 A push says which transfer, and nothing else](docs/adr/020-a-push-opens-one-transfer.md)
 
 ## Run it
 

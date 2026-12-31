@@ -22,6 +22,18 @@ const BANK: Record<string, object> = {
     ],
     nextCursor: null,
   },
+  '/transfers/trf_1': {
+    id: 'trf_1',
+    status: 'completed',
+    amount: '5.00',
+    currency: 'EUR',
+    debitAmount: '5.00',
+    debitCurrency: 'EUR',
+    fee: '0.00',
+    recipient: { name: 'Sam', iban: 'DE89370400440532013000' },
+    reference: '',
+    createdAt: '2026-01-02T10:00:00Z',
+  },
   '/changes': { items: [], cursor: 'c.0', hasMore: false },
   '/me': { id: 'u1', email: 'demo@moneta.test', displayName: 'Demo' },
 };

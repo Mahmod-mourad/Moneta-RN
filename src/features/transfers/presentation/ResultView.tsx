@@ -2,28 +2,16 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, spacing, useAnnounce } from '@/design-system';
+import { AppText, Button, spacing } from '@/design-system';
 
 import type { TransferReview } from '../domain/quote';
 import type { Refusal, TransferReceipt } from '../domain/receipt';
 import { FlowNotices } from './FlowNotices';
+import { Outcome, ReceiptOutcome } from './Outcome';
 import { ReceiptPaper, ReviewPaper } from './TransferPaper';
 import { useFlowState, useTransfers } from './transfers-context';
 import { usePending } from './use-pending';
 import { REFUSAL_TEXT } from './words';
-
-/** What became of it, first on the screen and read aloud. */
-function Outcome({ title, note, testID }: { title: string; note: string; testID: string }) {
-  useAnnounce(`${title}. ${note}`);
-  return (
-    <View testID={testID} style={styles.outcome}>
-      <AppText variant="title" accessibilityRole="header">
-        {title}
-      </AppText>
-      <AppText tone="textSecondary">{note}</AppText>
-    </View>
-  );
-}
 
 function StartOver({ kind = 'primary' }: { kind?: 'primary' | 'secondary' }) {
   const { t } = useTranslation();
@@ -67,21 +55,13 @@ export function UnknownView({ review }: { review: TransferReview }) {
   );
 }
 
-const RECEIPT_TEXT = {
-  pending: { title: 'transfer.status.pending', note: 'transfer.status.pendingNote' },
-  completed: { title: 'transfer.status.completed', note: 'transfer.status.completedNote' },
-  failed: { title: 'transfer.status.declined', note: 'transfer.status.declinedNote' },
-} as const satisfies Record<TransferReceipt['status'], object>;
-
 /** The bank has it: on its way, arrived, or turned down later. */
 export function ReceiptView({ receipt }: { receipt: TransferReceipt }) {
-  const { t } = useTranslation();
   const { id, status } = receipt;
   usePending(status === 'pending' ? id : null);
-  const words = RECEIPT_TEXT[status];
   return (
     <>
-      <Outcome testID={`transfer-${status}`} title={t(words.title)} note={t(words.note)} />
+      <ReceiptOutcome status={status} />
       <ReceiptPaper receipt={receipt} />
       <StartOver />
     </>
@@ -137,7 +117,5 @@ export function CancelledView() {
 }
 
 const styles = StyleSheet.create({
-  // In line with the headings of the groups.
-  outcome: { gap: spacing.xs, paddingHorizontal: spacing.md },
   actions: { gap: spacing.sm },
 });

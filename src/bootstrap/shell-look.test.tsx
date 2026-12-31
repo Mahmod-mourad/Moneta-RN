@@ -6,6 +6,7 @@ import { Platform, Text } from 'react-native';
 import { colors } from '@/design-system';
 import { scheme } from '@/design-system/test-scheme';
 import * as tokens from '@/design-system/tokens';
+import ar from '@/locales/ar.json';
 
 import { App } from './App';
 import { createAppDependencies } from './create-app-dependencies';
@@ -81,6 +82,13 @@ it('gives each tab its name, and the header of the tab the same one', async () =
   const names = ['Home', 'Transactions', 'Transfer', 'Settings'];
   expect(allOf('RNSTabsScreenIOS').map((tab) => tab['title'])).toEqual(names);
   expect(allOf('RNSScreenStackHeaderConfig').map((header) => header['title'])).toEqual(names);
+});
+
+it('names the way back in the language of now, and does not leave it to iOS', async () => {
+  await start({ 'settings.language': 'ar' });
+  const headers = allOf('RNSScreenStackHeaderConfig');
+  const names = [ar.tabs.home, ar.tabs.transactions, ar.tabs.transfer, ar.tabs.settings];
+  expect(headers.map((header) => header['backTitle'])).toEqual(names);
 });
 
 it('gives the header its direction and iOS its large title', async () => {

@@ -3,6 +3,8 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { redirectSystemPath } from './redirect-link';
+
 jest.mock('./platform-ports', () => ({
   createPlatformPorts: () =>
     jest.requireActual<typeof import('./test-ports')>('./test-ports').createTestPorts().ports,
@@ -60,6 +62,19 @@ it('says that a transaction from a link is not on this phone', async () => {
   await renderRouter('src/app', { initialUrl: '/transactions/nobody-knows' });
   expect(await screen.findByText('Not on this phone')).toBeOnTheScreen();
 });
+
+it.each(['monetarn://transfers/trf_1', '/transfer/trf_1'])(
+  'opens one transfer above the form: %s',
+  async (link) => {
+    await renderRouter('src/app', { initialUrl: redirectSystemPath({ path: link }) });
+    expect(await screen.findByTestId('transfer-completed')).toHaveTextContent(/Sent/);
+    expect(screen.getByTestId('screen-sent-transfer')).toHaveTextContent(/€5\.00.*Sam.*trf_1/);
+    await act(() => {
+      router.back();
+    });
+    expect(await screen.findByTestId('transfer-from-a1')).toBeOnTheScreen();
+  },
+);
 
 it('opens the transfer form with the account of the person, and the currencies over it', async () => {
   await renderRouter('src/app', { initialUrl: '/transfer' });

@@ -2,5 +2,6 @@
 export const transfersKeys = {
   accounts: ['transfers', 'accounts'],
   refresh: ['transfers', 'refresh'],
+  sent: (id: string) => ['transfers', 'sent', id] as const,
   status: (id: string) => ['transfers', 'status', id] as const,
 } as const;

@@ -5,10 +5,13 @@ import { createRemoteTransfersBank } from './data/remote-transfers-bank';
 import { createSentTransferStore, type SentTransferFile } from './data/sent-transfer-storage';
 import type { TransferServices } from './presentation/transfers-context';
 import type { TransferAccounts } from './service/ports';
+import { createReadTransfer } from './service/read-transfer';
 import { TransferFlow, type TransferPorts } from './service/transfer-flow';
 
 export type { SentTransferFile } from './data/sent-transfer-storage';
+export { transferIdIn } from './domain/transfer-link';
 export { CurrencyScreen } from './presentation/CurrencyScreen';
+export { SentTransferScreen } from './presentation/SentTransferScreen';
 export { TransfersProvider, useHasOpenTransfer } from './presentation/transfers-context';
 export { transfersKeys } from './presentation/transfers-keys';
 export { TransferScreen } from './presentation/TransferScreen';
@@ -30,5 +33,5 @@ export function createTransfers({
 }: TransfersSources): Transfers {
   const bank = createRemoteTransfersBank(send);
   const flow = new TransferFlow({ ...ports, bank, sent: createSentTransferStore(sentFile) });
-  return { flow, accounts };
+  return { flow, accounts, read: createReadTransfer(bank, ports.onBalancesChanged) };
 }

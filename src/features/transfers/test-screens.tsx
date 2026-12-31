@@ -84,7 +84,7 @@ export async function showTransfer(start: Start = {}) {
   const view = await render(
     <I18nextProvider i18n={createI18n(start.language ?? 'en')}>
       <QueryClientProvider client={createTestQueryClient()}>
-        <TransfersProvider transfers={{ flow, accounts }}>
+        <TransfersProvider transfers={{ flow, accounts, read: all.bank.byId }}>
           <Tab {...(start.isInFront === undefined ? {} : { isInFront: start.isInFront })} />
         </TransfersProvider>
       </QueryClientProvider>
