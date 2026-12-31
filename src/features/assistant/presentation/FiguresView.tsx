@@ -77,8 +77,13 @@ function Spending({ figures }: Of<'spending'>) {
       {byCategory.map(({ category, amount, payments }) => (
         <AmountRow
           key={category + amount.currency}
-          label={categoryText(category)}
-          note={t('assistant.figures.payments', { count: payments })}
+          // The heading names the category already when there is only one.
+          {...(figures.category === null
+            ? {
+                label: categoryText(category),
+                note: t('assistant.figures.payments', { count: payments }),
+              }
+            : { label: t('assistant.figures.payments', { count: payments }) })}
           amount={amount}
         />
       ))}

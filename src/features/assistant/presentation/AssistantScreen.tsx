@@ -62,8 +62,6 @@ function AskForm({ isBusy }: { isBusy: boolean }) {
         value={typed}
         onChangeText={setTyped}
         maxLength={LONGEST_QUESTION}
-        multiline
-        submitBehavior="blurAndSubmit"
         returnKeyType="send"
         onSubmitEditing={ask}
       />
@@ -118,7 +116,7 @@ export function AssistantScreen() {
   const conversation = useConversation();
   useSpokenAnswer(conversation);
   return (
-    <ScreenContainer testID="screen-assistant">
+    <ScreenContainer testID="screen-assistant" followsKeyboard={false}>
       <AskForm isBusy={isAsking(conversation)} />
       {conversation.length === 0 ? <Examples /> : null}
       {conversation.map((turn) => (

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { isolateNumbers } from '@/core/isolate-numbers';
 import { AppText, Notice, spacing, useTheme } from '@/design-system';
 
 import type { Answer, LookUp, Problem, Turn } from '../domain/conversation';
@@ -40,7 +41,7 @@ function Answered({ answer }: { answer: Answer }) {
           </AppText>
         ) : (
           <AppText testID="assistant-words" selectable>
-            {answer.text}
+            {isolateNumbers(answer.text)}
           </AppText>
         )}
       </View>

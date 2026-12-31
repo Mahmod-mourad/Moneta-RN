@@ -1,0 +1,52 @@
+# Pictures of the assistant in one LANGUAGE and LOOK. The mock bank answers from a script. The typed
+# question is in English, because Maestro types nothing else on Android.
+appId: com.moneta.rn
+---
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-${LANGUAGE}'
+- tapOn:
+    id: 'appearance-${LOOK}'
+# Android's own button is called Home too, in the language of the phone.
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - tapOn:
+          text: 'Home'
+          leftOf: 'Transactions'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'ar'}
+    commands:
+      - tapOn: 'الرئيسية'
+- takeScreenshot: '${LANGUAGE}-${LOOK}-1-home'
+- tapOn:
+    id: 'open-assistant'
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-example-0'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: '${LANGUAGE}-${LOOK}-2-empty'
+# What was spent last month, by category.
+- tapOn:
+    id: 'assistant-example-0'
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-words'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-${LOOK}-3-answer'
+# As after an amount that the model made up: no words, only the figures of the bank.
+- tapOn:
+    id: 'assistant-question'
+- inputText: 'Invent an amount'
+- takeScreenshot: '${LANGUAGE}-${LOOK}-4-keyboard'
+- tapOn:
+    id: 'assistant-submit'
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-no-words'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-${LOOK}-5-no-words'

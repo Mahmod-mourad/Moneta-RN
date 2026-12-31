@@ -102,10 +102,18 @@ it('can be stopped', async () => {
 
 it('shows the words and the figures of the bank under them', async () => {
   await answered(answer('You spent €340.40.', figuresOf('spending')));
-  expect(screen.getByTestId('assistant-words')).toHaveTextContent('You spent €340.40.');
+  expect(screen.getByTestId('assistant-words')).toHaveTextContent('You spent \u2066€340.40\u2069.');
   const group = screen.getByTestId('group');
   expect(group).toHaveTextContent(/Dining9 payments€312\.40.*Fees1 payment€28\.00Total€340\.40/);
   expect(screen.getByText(/Nov 1, 2026 – Nov 30, 2026/)).toBeOnTheScreen();
+});
+
+it('names the category once when only one was asked for', async () => {
+  const { tool, result } = CARDS.spending;
+  const dining = { ...result, category: 'Dining', by_category: result.by_category.slice(0, 1) };
+  await answered(answer('Here.', [figuresFrom(tool, dining) as Figures]));
+  expect(screen.getByRole('header', { name: 'Spent: Dining' })).toBeOnTheScreen();
+  expect(screen.getByTestId('group')).toHaveTextContent('9 payments€312.40');
 });
 
 it.each([
@@ -167,7 +175,11 @@ it('reads a new answer aloud, and not the old one when the screen is opened agai
 });
 
 it('speaks Arabic', async () => {
-  await answered(answer('أنفقت 340.40 يورو.', figuresOf('spending')), 'ar');
+  await answered(answer('أنفقت 312.40 EUR, 28.00 USD.', figuresOf('spending')), 'ar');
+  // The amounts are kept in one piece each, or 312.40 would stand beside USD.
+  expect(screen.getByTestId('assistant-words')).toHaveTextContent(
+    'أنفقت \u2066312.40 EUR\u2069, \u206628.00 USD\u2069.',
+  );
   expect(screen.getByRole('header', { name: 'ما أنفقته' })).toBeOnTheScreen();
   expect(screen.getByTestId('group')).toHaveTextContent(/مطاعم9 عمليات دفع.*رسومعملية دفع واحدة/);
 });
