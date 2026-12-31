@@ -11,7 +11,7 @@ A request to send money can be repeated by a double tap, a retry after a timeout
 
 - **One idempotency key for each confirmed price.** It is made when the person approves, is part of what is signed, and is used for every repetition. A new price needs a new approval and gets a new key. The bank answers the same key with the same transfer.
 - **Saved before the first request.** The key, the price, the draft, the signature and the time go to the disk first. When that fails, nothing is sent and the screen says so.
-- **In a file of its own**, `sent-transfer.db`: one row, written at once and with `synchronous=FULL`. The person's database (ADR 010) is a copy of what the bank knows and may be thrown away and loaded again. This is the one thing on the phone that the bank may not know, so it cannot live there.
+- **In a file of its own**, `sent-transfer.db`: one row, written at once and with `synchronous=FULL` (and `fullfsync` for iOS). The person's database (ADR 010) is a copy of what the bank knows and may be thrown away and loaded again. This is the one thing on the phone that the bank may not know, so it cannot live there.
 - **It belongs to one person.** It is deleted when they log out, or when somebody else signs in. When the bank ends the session it stays, because the same person will sign in again and still has the question. Logging out while a transfer has no answer warns about it first.
 - **Deleted with the answer.** What is saved is only ever a question.
 - **The API client never repeats a POST** ([ADR 006](006-own-api-client.md)). What sends money again is in [ADR 014](014-unknown-outcome.md), and it is always the same key.

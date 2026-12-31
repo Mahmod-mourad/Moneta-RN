@@ -2,6 +2,8 @@
 # the password once.
 appId: com.moneta.rn
 ---
+# With large text the button starts out behind the glass tab bar of iOS, where a tap hits the bar.
+- scroll
 - scrollUntilVisible:
     element:
       id: 'transfer-continue'
@@ -22,7 +24,7 @@ appId: com.moneta.rn
           id: 'transfer-password'
       - inputText: 'moneta-demo-pass'
       - pressKey: Enter
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: 'transfer-confirm'
-    timeout: 30000
+    timeout: 90000
