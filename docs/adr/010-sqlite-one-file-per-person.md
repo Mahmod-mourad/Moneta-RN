@@ -33,6 +33,7 @@ The app has to open with the last known balances and transactions, also without 
 - A read waits for the write before it. With one connection there is nothing that could get in between.
 - `expo-sqlite` passes a failure on as a sentence, so damage is recognised by the words of SQLite in it.
 - After a log out everything comes from the bank again, also for the same person.
+- Since module 6 this file has something that the bank may not have too: notes that were written without a connection. When the bank ends the session, it is kept for the same person as long as there are any ([ADR 019](019-notes-are-edited-offline.md)). A damaged file is still thrown away.
 - Not covered: a phone that was rooted while unlocked. See ADR 008.
 - Since module 4 one thing is on the phone that the bank may not have: a transfer without an answer. It is in a file of its own, so that this one can still be thrown away ([ADR 013](013-saved-transfer.md)).
 

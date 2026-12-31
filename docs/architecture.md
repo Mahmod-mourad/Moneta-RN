@@ -81,6 +81,30 @@ account has sent less than the others. So the list stops at the newest of the ol
 loading more asks only the accounts that hold it back
 ([ADR 011](adr/011-one-list-without-holes.md)).
 
+## What a person writes goes the other way
+
+```mermaid
+sequenceDiagram
+  participant Screen
+  participant SQLite
+  participant Sync
+  participant Bank
+  Screen->>SQLite: the edit and what is shown, in one transaction
+  Screen->>Sync: start
+  Sync->>Bank: GET /changes since the last time
+  Sync->>SQLite: the bank's newest copies
+  Sync->>Bank: PATCH, with the version and the id of the edit
+  Bank-->>Sync: 409, somebody was faster
+  Sync->>Bank: GET /changes
+  Sync->>Sync: join the edit with the new copy
+  Sync->>Bank: PATCH, the same id
+  Bank-->>Sync: saved
+  Sync->>SQLite: the copy is new, the edit is gone
+```
+
+A note that was rewritten in two places cannot be joined. It waits for the person, and only that
+payment waits ([ADR 019](adr/019-notes-are-edited-offline.md)). A transfer is never queued.
+
 ## App lock
 
 ```mermaid
