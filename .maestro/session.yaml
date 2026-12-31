@@ -3,38 +3,7 @@
 appId: com.moneta.rn
 ---
 - runFlow: launch.yaml
-- tapOn: 'Settings|الإعدادات'
-- tapOn:
-    id: 'language-en'
-- scrollUntilVisible:
-    element:
-      id: 'log-out'
-    timeout: 90000
-- tapOn:
-    id: 'log-out'
-- assertVisible: 'Log out of Moneta\?'
-- takeScreenshot: 'log-out-question'
-# On iOS the button of the screen can still be found behind the question. On Android it cannot.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          text: 'Log out'
-          rightOf: 'Cancel'
-          above:
-            id: 'log-out'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          text: 'Log out'
-          rightOf: 'Cancel'
-- extendedWaitUntil:
-    visible:
-      id: 'screen-sign-in'
-    timeout: 30000
+- runFlow: helpers/log-out.yaml
 - takeScreenshot: 'sign-in'
 
 # Nothing typed: the message is under the field, and nothing is sent.
