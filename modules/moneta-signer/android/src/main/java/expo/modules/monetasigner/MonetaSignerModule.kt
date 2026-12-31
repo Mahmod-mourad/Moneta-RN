@@ -60,6 +60,10 @@ class MonetaSignerModule : Module() {
       guarded {
         val activity = appContext.currentActivity as? FragmentActivity
           ?: throw SignerProblem.FAILED.because("The app is not on the screen")
+        // Android shows no sheet to an app that has left the screen, and never answers.
+        if (activity.supportFragmentManager.isStateSaved) {
+          throw SignerProblem.CANCELLED.because("The app has left the screen")
+        }
         askOwner(
           activity,
           PromptWords(prompt.title, prompt.detail, prompt.cancel),

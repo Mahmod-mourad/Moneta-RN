@@ -15,6 +15,7 @@ This project is a demo with a mock bank. The design is PSD2-style and makes no c
 - **A P-256 key that cannot leave the phone:** in the Secure Enclave on iOS, in the Android Keystore on Android, there in StrongBox when the phone has one.
 - **A face or finger for every single signature.** On Android the prompt unlocks the signature itself (`BiometricPrompt` with a `CryptoObject`), so there is no yes or no to fake. On iOS the key demands the check (`biometryCurrentSet`). The passcode does not count.
 - **What is signed is written down:** seven lines, `moneta-transfer-v1`, the quote, the account, the amount, the currency, the IBAN and the idempotency key. The bank builds the lines from the request and compares, so one changed byte is refused. The app and the mock bank test the same example file.
+- **Asked only in an open app.** The sheet does not come up while the app is locked or away. Otherwise a look that was meant to unlock the app could approve money.
 - **A new finger or face ends the key**, and the bank takes a new key only with the password. So somebody who knows the PIN of the phone and adds their own finger still cannot pay.
 - **No secure hardware, no transfer.** Only a debug build may use a key in software, because the simulator and the emulator have nothing else. The review then says so in a visible notice. In a release build that code is not there (iOS) or refuses (Android).
 - **Deleted at log out.** When the bank ended the session it stays, for the same person.

@@ -14,9 +14,12 @@ enum SignerProblem: String {
   /// the usual reason. An app that left the screen meanwhile is not, and its key is still good.
   static func fromSigning(_ error: CFError?) -> Exception {
     let reason = "No signature: \(String(describing: error))"
-    if let error, error is LAError { return from(error) }
-    let code = error.map { OSStatus(CFErrorGetCode($0)) }
-    return (code == errSecInteractionNotAllowed ? SignerProblem.failed : .keyInvalidated).because(reason)
+    guard let error else { return SignerProblem.failed.because(reason) }
+    // A CFError never casts to LAError by itself, so it is built again.
+    let known = NSError(domain: CFErrorGetDomain(error) as String, code: CFErrorGetCode(error))
+    if let owner = known as Error as? LAError { return from(owner) }
+    let isAway = known.domain == NSOSStatusErrorDomain && known.code == Int(errSecInteractionNotAllowed)
+    return (isAway ? SignerProblem.failed : .keyInvalidated).because(reason)
   }
 
   /// What the system says when it could not check the owner.

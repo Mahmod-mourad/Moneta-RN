@@ -36,7 +36,7 @@ internal class TransferKey(private val isSoftwareAllowed: Boolean) {
       if (!isStrongBoxMissing(error)) throw error
       generate(inStrongBox = false)
     }
-    if (protection() == "software" && !isSoftwareAllowed) {
+    if (isRefused()) {
       delete()
       throw SignerProblem.NO_HARDWARE.because("This phone keeps keys in software")
     }
@@ -51,16 +51,23 @@ internal class TransferKey(private val isSoftwareAllowed: Boolean) {
   )
 
   /** A signature that waits for the owner. The Keystore refuses to finish it before that. */
-  fun startSignature(): Signature = try {
-    Signature.getInstance("SHA256withECDSA").apply { initSign(privateKey()) }
-  } catch (error: KeyPermanentlyInvalidatedException) {
-    throw SignerProblem.KEY_INVALIDATED.because("A new face or finger was added", error)
+  fun startSignature(): Signature {
+    val signature = try {
+      Signature.getInstance("SHA256withECDSA").apply { initSign(privateKey()) }
+    } catch (error: KeyPermanentlyInvalidatedException) {
+      throw SignerProblem.KEY_INVALIDATED.because("A new face or finger was added", error)
+    }
+    // A debug build that was installed before may have left such a key. Making a new one says what is wrong.
+    if (isRefused()) throw SignerProblem.KEY_INVALIDATED.because("The key is in software")
+    return signature
   }
 
   fun finish(signature: Signature, payload: String): String {
     signature.update(payload.toByteArray(Charsets.UTF_8))
     return encode(signature.sign())
   }
+
+  private fun isRefused() = !isSoftwareAllowed && protection() == "software"
 
   private fun privateKey(): PrivateKey =
     store.getKey(ALIAS, null) as? PrivateKey

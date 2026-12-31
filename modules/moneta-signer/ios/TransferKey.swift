@@ -31,7 +31,12 @@ enum TransferKey {
     }
     // A query for a key gives a key. Swift cannot check the cast of a Core Foundation type.
     // swiftlint:disable:next force_cast
-    return (item as! SecKey)
+    let key = item as! SecKey
+    #if !(DEBUG && targetEnvironment(simulator))
+    // A debug build that was installed before may have left one in software. It does not count.
+    guard isInEnclave(key) else { return nil }
+    #endif
+    return key
   }
 
   static func create() throws -> SecKey {
@@ -78,12 +83,15 @@ enum TransferKey {
       throw SignerProblem.failed.because("The key has no public half")
     }
     let spki = try P256.Signing.PublicKey(x963Representation: raw).derRepresentation
-    let attributes = SecKeyCopyAttributes(key) as? [CFString: Any]
-    let isInEnclave = attributes?[kSecAttrTokenID] as? String == kSecAttrTokenIDSecureEnclave as String
     return [
       "publicKey": spki.base64EncodedString(),
-      "protection": isInEnclave ? "secureEnclave" : "software",
+      "protection": isInEnclave(key) ? "secureEnclave" : "software",
     ]
+  }
+
+  private static func isInEnclave(_ key: SecKey) -> Bool {
+    let attributes = SecKeyCopyAttributes(key) as? [CFString: Any]
+    return attributes?[kSecAttrTokenID] as? String == kSecAttrTokenIDSecureEnclave as String
   }
 
   static func sign(_ payload: String, with key: SecKey) throws -> String {
