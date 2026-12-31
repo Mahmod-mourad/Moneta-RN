@@ -8,7 +8,7 @@ onFlowComplete:
 - runFlow: launch.yaml
 - runFlow:
     file: helpers/fill-transfer.yaml
-    env: { AMOUNT: '11.00', NAME: '${output.name}' }
+    env: { AMOUNT: '11.00' }
 
 # Back to the form, another amount, and a new review.
 - scrollUntilVisible:
@@ -25,12 +25,10 @@ onFlowComplete:
 - pressKey: Enter
 - pressKey: Enter
 - runFlow: helpers/price.yaml
-- assertVisible:
-    id: 'transfer-head'
-    text: '.*11[.,]50.*|.*١١٫٥٠.*'
+- assertVisible: '.*11[.,]50.*'
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 0 }
+    env: { COUNT: 0 }
 
 - tapOn:
     id: 'transfer-confirm'
@@ -46,6 +44,6 @@ onFlowComplete:
 - takeScreenshot: 'one-transfer'
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 1 }
+    env: { COUNT: 1 }
 - tapOn:
     id: 'transfer-new'

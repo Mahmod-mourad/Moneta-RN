@@ -15,7 +15,7 @@ onFlowComplete:
 # 1. It arrived.
 - runFlow:
     file: helpers/fill-transfer.yaml
-    env: { AMOUNT: '14.00', NAME: '${output.name}' }
+    env: { AMOUNT: '14.00' }
 - runScript:
     file: helpers/next-transfer.js
     env: { OUTCOME: lost_response }
@@ -33,7 +33,7 @@ onFlowComplete:
 - takeScreenshot: '1-no-answer'
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 1 }
+    env: { COUNT: 1 }
 - killApp
 - runFlow: launch.yaml
 - takeScreenshot: '2-mark-on-the-tab'
@@ -54,7 +54,7 @@ onFlowComplete:
 - takeScreenshot: '4-found-by-key'
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 1 }
+    env: { COUNT: 1 }
 - tapOn:
     id: 'transfer-new'
 
@@ -62,7 +62,7 @@ onFlowComplete:
 - runScript: helpers/bank-as-new.js
 - runFlow:
     file: helpers/fill-transfer.yaml
-    env: { AMOUNT: '15.00', NAME: '${output.name}' }
+    env: { AMOUNT: '15.00' }
 - runScript:
     file: helpers/transfer-fault.js
     env: { KIND: '500', METHOD: ANY }
@@ -86,7 +86,7 @@ onFlowComplete:
     timeout: 3000
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 0 }
+    env: { COUNT: 0 }
 - tapOn:
     id: 'transfer-check'
 - extendedWaitUntil:
@@ -96,7 +96,7 @@ onFlowComplete:
 - takeScreenshot: '5-sent-after-a-tap'
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 1 }
+    env: { COUNT: 1 }
 - tapOn:
     id: 'transfer-new'
 - tapOn: 'Settings'

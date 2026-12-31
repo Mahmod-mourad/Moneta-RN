@@ -22,7 +22,7 @@ appId: com.moneta.rn
 - takeScreenshot: '${LANGUAGE}-1-before'
 - runFlow:
     file: fill-transfer.yaml
-    env: { AMOUNT: '${AMOUNT}', NAME: '${output.name}' }
+    env: { AMOUNT: '${AMOUNT}' }
 - takeScreenshot: '${LANGUAGE}-2-review'
 - runScript:
     file: next-transfer.js

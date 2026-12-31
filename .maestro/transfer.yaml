@@ -14,7 +14,7 @@ onFlowComplete:
     env: { LANGUAGE: ar, AMOUNT: '23.45' }
 - runScript:
     file: helpers/count-transfers.js
-    env: { NAME: '${output.name}', COUNT: 2 }
+    env: { COUNT: 2 }
 - tapOn: 'Settings|الإعدادات'
 - tapOn:
     id: 'language-system'

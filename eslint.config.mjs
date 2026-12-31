@@ -156,9 +156,16 @@ export default tseslint.config(
     languageOptions: { globals: globals.jest },
   },
   {
-    // Maestro runs these in an engine of its own, which has these two.
+    // Maestro runs these in an engine of its own. It has the first three, and a flow gives the rest.
     files: ['.maestro/helpers/*.js'],
-    languageOptions: { globals: { http: 'readonly', output: 'readonly' } },
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          ...['http', 'json', 'output'],
+          ...['CODE', 'COUNT', 'IS_ONLINE', 'KIND', 'METHOD', 'OUTCOME'],
+        ].map((name) => [name, 'readonly']),
+      ),
+    },
   },
   {
     files: ['scripts/**/*.mjs'],

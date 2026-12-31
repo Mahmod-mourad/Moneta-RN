@@ -96,7 +96,9 @@ const ANSWERS = {
 };
 
 createServer((request, response) => {
-  const answer = request.method === 'POST' ? ANSWERS[request.url] : undefined;
+  // A browser names the page that asks. No web page may touch the sensor.
+  const isPage = request.headers.origin !== undefined;
+  const answer = request.method === 'POST' && !isPage ? ANSWERS[request.url] : undefined;
   if (answer === undefined) return response.writeHead(404).end();
   answer().then(
     () => response.writeHead(204).end(),

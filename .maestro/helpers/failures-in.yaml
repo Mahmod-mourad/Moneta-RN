@@ -17,7 +17,7 @@ appId: com.moneta.rn
 
 - runFlow:
     file: fill-transfer.yaml
-    env: { AMOUNT: '10.00', NAME: '${output.name}' }
+    env: { AMOUNT: '10.00' }
 
 # The owner says no.
 - tapOn:
@@ -72,7 +72,7 @@ appId: com.moneta.rn
 # Over the limit. The mock bank decides this by itself.
 - runFlow:
     file: fill-transfer.yaml
-    env: { AMOUNT: '5000.01', NAME: '${output.name}' }
+    env: { AMOUNT: '5000.01' }
 - tapOn:
     id: 'transfer-confirm'
 - runScript: owner.js
@@ -87,7 +87,7 @@ appId: com.moneta.rn
 # The bank has a problem while it handles the transfer. It never made it, so a tap sends it again.
 - runFlow:
     file: fill-transfer.yaml
-    env: { AMOUNT: '10.00', NAME: '${output.name}' }
+    env: { AMOUNT: '10.00' }
 - runFlow:
     file: no-answer.yaml
     env: { KIND: '500', PICTURE: '${LANGUAGE}-07-server-error' }
@@ -95,7 +95,7 @@ appId: com.moneta.rn
 # The bank does not answer at all.
 - runFlow:
     file: fill-transfer.yaml
-    env: { AMOUNT: '10.00', NAME: '${output.name}' }
+    env: { AMOUNT: '10.00' }
 - runFlow:
     file: no-answer.yaml
     env: { KIND: timeout, PICTURE: '${LANGUAGE}-08-timeout' }
@@ -103,7 +103,7 @@ appId: com.moneta.rn
 # The bank took it and turned it down later.
 - runFlow:
     file: fill-transfer.yaml
-    env: { AMOUNT: '10.00', NAME: '${output.name}' }
+    env: { AMOUNT: '10.00' }
 - runFlow:
     file: confirm-with.yaml
     env: { OUTCOME: fail, CODE: none, SEES: 'transfer-failed' }
