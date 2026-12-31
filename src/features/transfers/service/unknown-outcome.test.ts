@@ -18,6 +18,7 @@ async function unanswered(first: 'arrives' | 'vanishes') {
   jest.spyOn(all.bank, 'registerKey').mockResolvedValue({ keyId: 'key_1' });
   await all.flow.confirm(PROMPT);
   expect(status(all.flow)).toBe('outcomeUnknown');
+  expect(notice(all.flow)).toEqual({ kind: 'noAnswer', failure: 'timeout' });
   all.bank.error = null;
   return all;
 }
@@ -40,7 +41,7 @@ describe('while the app is open', () => {
   });
 
   it.each<[SubmitAnswer, string]>([
-    [{ kind: 'unknown' }, 'outcomeUnknown'],
+    [{ kind: 'unknown', because: 'serverUnavailable' }, 'outcomeUnknown'],
     [{ kind: 'notSent', failure: 'rateLimited' }, 'outcomeUnknown'],
     [{ kind: 'notSent', failure: 'sessionExpired' }, 'outcomeUnknown'],
     [{ kind: 'conflict', isQuoteExpired: false }, 'outcomeUnknown'],

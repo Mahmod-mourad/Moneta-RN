@@ -13,13 +13,14 @@ import {
   SignerError,
   type SignerProblem,
   type SigningKey,
+  type SignPrompt,
   type SubmitAnswer,
   type TransfersBank,
   type TransferSigner,
 } from './ports';
 import { TransferFlow } from './transfer-flow';
 
-const UNKNOWN: SubmitAnswer = { kind: 'unknown' };
+const UNKNOWN: SubmitAnswer = { kind: 'unknown', because: 'timeout' };
 
 /** `arrives`: the bank has it and the answer is lost. `vanishes`: it never got there. */
 type Submit = 'answers' | 'arrives' | 'vanishes' | SubmitAnswer;
@@ -114,6 +115,7 @@ export class FakeSigner implements TransferSigner {
   problem: SignerProblem | null = null;
   keyProblem: SignerProblem | null = null;
   readonly signed: string[] = [];
+  readonly prompts: SignPrompt[] = [];
   private made = 1;
   /** Runs while the sheet of the phone is open. */
   whileAsking: () => void = () => {};
@@ -137,8 +139,9 @@ export class FakeSigner implements TransferSigner {
     return Promise.resolve();
   };
 
-  sign = async (payload: string) => {
+  sign = async (payload: string, prompt: SignPrompt) => {
     this.signed.push(payload);
+    this.prompts.push(prompt);
     await Promise.resolve();
     this.whileAsking();
     if (this.problem !== null) throw new SignerError(this.problem);
@@ -179,7 +182,7 @@ export function createTestFlow() {
       bank,
       signer,
       sent,
-      isOnline: () => Promise.resolve(phone.isOnline),
+      isOnline: () => phone.isOnline,
       now: () => phone.now,
       newKey: () => {
         phone.keys += 1;

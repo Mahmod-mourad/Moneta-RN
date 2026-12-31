@@ -1,6 +1,6 @@
 import { ApiError, type ApiFailure, type ApiRequest, CancelledError } from '@moneta/networking';
 
-import { AppError } from '@/core/app-error';
+import { AppError, type AppFailure } from '@/core/app-error';
 
 import { KEY, testConfirmed, testDraft, testReceipt, testReview } from '../domain/test-transfer';
 import type { SubmitAnswer } from '../service/ports';
@@ -99,7 +99,7 @@ it('sends the transfer with its key, its price and its approval', async () => {
 });
 
 const refused = (reason: string) => ({ kind: 'rejected', reason }) as SubmitAnswer;
-const UNKNOWN: SubmitAnswer = { kind: 'unknown' };
+const unknown = (because: AppFailure): SubmitAnswer => ({ kind: 'unknown', because });
 const code = (word: string | null): ApiFailure => ({ kind: 'validation', status: 422, code: word });
 
 it.each<[ApiFailure, SubmitAnswer]>([
@@ -128,21 +128,21 @@ it.each<[ApiFailure, SubmitAnswer]>([
   ],
   [{ kind: 'invalidRequest' }, { kind: 'notSent', failure: 'unknown' }],
   [{ kind: 'storage' }, { kind: 'notSent', failure: 'unknown' }],
-  [{ kind: 'server', status: 500 }, UNKNOWN],
-  [{ kind: 'timeout' }, UNKNOWN],
-  [{ kind: 'offline' }, UNKNOWN],
-  [{ kind: 'decoding', field: null }, UNKNOWN],
-  [{ kind: 'unexpectedStatus', status: 418 }, UNKNOWN],
+  [{ kind: 'server', status: 500 }, unknown('serverUnavailable')],
+  [{ kind: 'timeout' }, unknown('timeout')],
+  [{ kind: 'offline' }, unknown('offline')],
+  [{ kind: 'decoding', field: null }, unknown('unknown')],
+  [{ kind: 'unexpectedStatus', status: 418 }, unknown('unknown')],
 ])('after sending, %j means %j', async (failure, answer) => {
   expect(await failsWith(failure).bank.submit(testConfirmed(), signal)).toEqual(answer);
 });
 
 it('knows nothing after a call that was given up, or an answer that cannot be read', async () => {
   const submit = (answer: unknown) => bankWith(answer).bank.submit(testConfirmed(), signal);
-  expect(await submit(new CancelledError())).toEqual(UNKNOWN);
-  expect(await submit({ ...TRANSFER, status: 'maybe' })).toEqual(UNKNOWN);
-  expect(await submit({ ...TRANSFER, amount: 'much' })).toEqual(UNKNOWN);
-  expect(await submit(undefined)).toEqual(UNKNOWN);
+  expect(await submit(new CancelledError())).toEqual(unknown('unknown'));
+  expect(await submit({ ...TRANSFER, status: 'maybe' })).toEqual(unknown('unknown'));
+  expect(await submit({ ...TRANSFER, amount: 'much' })).toEqual(unknown('unknown'));
+  expect(await submit(undefined)).toEqual(unknown('unknown'));
 });
 
 it('finds a transfer by its id and by its key', async () => {

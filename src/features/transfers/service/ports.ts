@@ -1,5 +1,6 @@
 /** What sending money needs from the bank, from the phone and from the rest of the app. */
 import type { AppFailure } from '@/core/app-error';
+import type { Money } from '@/core/money';
 
 import type { Quote } from '../domain/quote';
 import type { Refusal, TransferReceipt } from '../domain/receipt';
@@ -14,8 +15,8 @@ export type SubmitAnswer =
   | { readonly kind: 'conflict'; readonly isQuoteExpired: boolean }
   /** The bank surely did nothing with it. */
   | { readonly kind: 'notSent'; readonly failure: AppFailure }
-  /** Everything else. The money may have moved. */
-  | { readonly kind: 'unknown' };
+  /** Everything else. The money may have moved. `because` is only for the words on the screen. */
+  | { readonly kind: 'unknown'; readonly because: AppFailure };
 
 export type KeyRegistration =
   | { readonly keyId: string }
@@ -77,6 +78,20 @@ export interface TransferSigner {
   deleteKey: () => Promise<void>;
   /** Asks for a face or a finger each time. */
   sign: (payload: string, prompt: SignPrompt) => Promise<string>;
+}
+
+export interface TransferAccount {
+  readonly id: string;
+  readonly name: string;
+  readonly balance: Money;
+}
+
+/** The accounts belong to another feature, so the app hands them over. */
+export interface TransferAccounts {
+  /** From this phone. `null` when the bank was never asked. */
+  saved: () => Promise<{ accounts: readonly TransferAccount[]; updatedAt: Date } | null>;
+  /** Asks the bank and saves its answer. */
+  refresh: (signal: AbortSignal) => Promise<unknown>;
 }
 
 /** One person, from signing in to signing out. */

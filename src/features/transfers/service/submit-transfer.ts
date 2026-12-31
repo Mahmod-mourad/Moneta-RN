@@ -17,8 +17,6 @@ export type StatusCheck =
   | { readonly kind: 'forgotten' }
   | { readonly kind: 'unavailable' };
 
-const UNKNOWN = { kind: 'unknown' } as const;
-
 /**
  * The first request may still be on its way to the bank, so "not sent" and a changed balance prove
  * nothing now: the first one could be what changed it. A refusal ends the question only when it is
@@ -32,10 +30,11 @@ function afterSecondSend(answer: SubmitAnswer): SubmitOutcome {
       // The price is gone. The first request may have used it.
       return answer.reason === 'quoteUnusable' ? { kind: 'lost' } : answer;
     case 'conflict':
-      return answer.isQuoteExpired ? answer : UNKNOWN;
+      return answer.isQuoteExpired ? answer : { kind: 'unknown', because: 'rejected' };
     case 'notSent':
+      return { kind: 'unknown', because: answer.failure };
     case 'unknown':
-      return UNKNOWN;
+      return answer;
   }
 }
 
@@ -83,7 +82,7 @@ export class SubmitTransfer {
     if (answer.kind !== 'unknown') return answer;
     const found = await this.lookUp(confirmed, visit);
     if (found.kind === 'found') return { kind: 'accepted', receipt: found.receipt };
-    if (found.kind !== 'notFound' || visit.signal.aborted) return UNKNOWN;
+    if (found.kind !== 'notFound' || visit.signal.aborted) return answer;
     return afterSecondSend(await this.bank.submit(confirmed, visit.signal));
   }
 

@@ -11,7 +11,7 @@ export interface SendTools {
   readonly bank: TransfersBank;
   readonly submit: SubmitTransfer;
   readonly store: FlowStore;
-  readonly isOnline: () => Promise<boolean>;
+  readonly isOnline: () => boolean;
   readonly newKey: () => string;
   /** Money moved, or may have: the rest of the app loads again. Nobody waits for it here. */
   readonly onBalancesChanged: () => void;
@@ -62,7 +62,10 @@ async function finish(
       turn.apply({ type: 'notSent' }, { notice: { kind: 'notSaved' } });
       break;
     case 'unknown':
-      turn.apply({ type: 'outcomeUnknown' });
+      turn.apply(
+        { type: 'outcomeUnknown' },
+        { notice: { kind: 'noAnswer', failure: outcome.because } },
+      );
       break;
     case 'lost':
       turn.apply({ type: 'outcomeUnknown' });
@@ -86,7 +89,7 @@ export async function approveAndSend(
   const { review } = transfer;
   turn.show({ notice: null });
   // Before anybody is asked for a finger: here it is certain that nothing was sent.
-  if (!(await tools.isOnline())) {
+  if (!tools.isOnline()) {
     turn.show({ notice: { kind: 'notSent', failure: 'offline' } });
     return;
   }
@@ -132,8 +135,4 @@ export async function askBank(
   if (check.kind === 'unavailable') turn.show({ notice: { kind: 'statusUnavailable' } });
   if (check.kind !== 'notFound' || !turn.apply({ type: 'resent' })) return;
   await finish(tools, turn, confirmed, await tools.submit.resend(confirmed, turn.visit));
-  // The same screen as before the tap, so say that there was no answer.
-  if (tools.store.getState().transfer.status === 'outcomeUnknown') {
-    turn.show({ notice: { kind: 'statusUnavailable' } });
-  }
 }

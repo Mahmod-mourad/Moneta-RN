@@ -9,7 +9,7 @@ import type { SignerProblem, Visit } from './ports';
 
 /** Something to know about the transfer, shown above whatever is on the screen. */
 export type FlowNotice =
-  | { readonly kind: 'quoteFailed' | 'notSent'; readonly failure: AppFailure }
+  | { readonly kind: 'quoteFailed' | 'notSent' | 'noAnswer'; readonly failure: AppFailure }
   | { readonly kind: 'notApproved'; readonly problem: SignerProblem }
   | {
       readonly kind:

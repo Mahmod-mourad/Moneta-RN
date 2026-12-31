@@ -32,7 +32,7 @@ const NOT_SENT: ReadonlySet<ApiFailure['kind']> = new Set([
  * money may have moved. So does everything that is added later and forgotten here.
  */
 export function answerFor(error: unknown): SubmitAnswer {
-  if (!(error instanceof ApiError)) return { kind: 'unknown' };
+  if (!(error instanceof ApiError)) return { kind: 'unknown', because: 'unknown' };
   const { failure } = error;
   if (failure.kind === 'validation' || failure.kind === 'forbidden') {
     return { kind: 'rejected', reason: REFUSALS[failure.code ?? ''] ?? 'other' };
@@ -41,6 +41,7 @@ export function answerFor(error: unknown): SubmitAnswer {
   if (failure.kind === 'conflict') {
     return { kind: 'conflict', isQuoteExpired: failure.code === 'quote_expired' };
   }
-  if (!NOT_SENT.has(failure.kind)) return { kind: 'unknown' };
-  return { kind: 'notSent', failure: failureIn(toAppError(error)) };
+  const why = failureIn(toAppError(error));
+  if (NOT_SENT.has(failure.kind)) return { kind: 'notSent', failure: why };
+  return { kind: 'unknown', because: why };
 }

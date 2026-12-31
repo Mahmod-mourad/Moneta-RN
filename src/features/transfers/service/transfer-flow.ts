@@ -13,7 +13,7 @@ export interface TransferPorts {
   readonly bank: TransfersBank;
   readonly sent: SentTransferStore;
   readonly signer: TransferSigner;
-  readonly isOnline: () => Promise<boolean>;
+  readonly isOnline: () => boolean;
   readonly newKey: () => string;
   readonly now: () => Date;
   readonly onBalancesChanged: () => void;
@@ -36,6 +36,9 @@ export class TransferFlow {
 
   getState = (): FlowState => this.store.getState();
   subscribe = (listener: () => void) => this.store.subscribe(listener);
+
+  /** Sent, and nobody knows whether it arrived. */
+  hasOpenTransfer = (): boolean => this.getState().transfer.status === 'outcomeUnknown';
 
   /** Somebody is signed in. Brings back a transfer that never got an answer, and asks the bank. */
   open = (personId: string): void => {
