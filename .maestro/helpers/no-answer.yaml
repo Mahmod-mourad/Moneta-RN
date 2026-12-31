@@ -21,9 +21,10 @@ appId: com.moneta.rn
       id: 'transfer-check'
 - tapOn:
     id: 'transfer-check'
+# Until it is settled. That changes the balance, and a price from before it is refused then.
 - extendedWaitUntil:
     visible:
-      id: 'transfer-pending|transfer-completed|transfer-failed'
-    timeout: 30000
+      id: 'transfer-completed'
+    timeout: 60000
 - tapOn:
     id: 'transfer-new'
