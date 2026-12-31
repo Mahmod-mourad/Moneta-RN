@@ -71,7 +71,8 @@ const tellNetwork = (isOnline) => `(() => {
 
 function evaluate(address, expression) {
   return new Promise((resolve, reject) => {
-    const socket = new WebSocket(address);
+    // Metro lets in its own debugger page and no other. This is the same one, without the page.
+    const socket = new WebSocket(address, { headers: { Origin: 'http://localhost:8081' } });
     const late = setTimeout(() => reject(new Error('The debugger did not answer')), 10_000);
     socket.onerror = () => reject(new Error('The debugger could not be reached'));
     socket.onopen = () => {
