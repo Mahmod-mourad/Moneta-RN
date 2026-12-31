@@ -15,10 +15,14 @@ final class PrivacyCover {
     didSet { if !isOn { hide() } }
   }
 
+  /// Our own sheet for a face or finger is open. It makes the app inactive, but the person has to see what they
+  /// approve behind it: Face ID shows none of it. An app that goes to the background is covered all the same.
+  var isOwnerSheetOpen = false
+
   init() {
     let center = NotificationCenter.default
     center.addObserver(
-      self, selector: #selector(show), name: UIApplication.willResignActiveNotification, object: nil)
+      self, selector: #selector(resigned), name: UIApplication.willResignActiveNotification, object: nil)
     center.addObserver(
       self, selector: #selector(left), name: UIApplication.didEnterBackgroundNotification,
       object: nil)
@@ -34,6 +38,12 @@ final class PrivacyCover {
 
   @objc private func left() {
     wasInBackground = true
+    isOwnerSheetOpen = false
+    show()
+  }
+
+  @objc private func resigned() {
+    if !isOwnerSheetOpen { show() }
   }
 
   /// A system prompt or the notification centre does not start the lock, so nobody waits for it.
@@ -41,7 +51,7 @@ final class PrivacyCover {
     if !wasInBackground { hide() }
   }
 
-  @objc private func show() {
+  private func show() {
     guard isOn, window == nil else { return }
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     guard let scene = scenes.first(where: { $0.activationState != .unattached }) else { return }

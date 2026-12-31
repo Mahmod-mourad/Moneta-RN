@@ -1,0 +1,89 @@
+# Pictures of a transfer of 19 dollars in one LANGUAGE and LOOK. Nothing is sent.
+appId: com.moneta.rn
+---
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-${LANGUAGE}'
+- tapOn:
+    id: 'appearance-${LOOK}'
+- tapOn: 'Transfer|التحويل'
+- takeScreenshot: '${LANGUAGE}-${LOOK}-1-form'
+- scroll
+- scrollUntilVisible:
+    element:
+      id: 'transfer-currency'
+    timeout: 90000
+- tapOn:
+    id: 'transfer-currency'
+- extendedWaitUntil:
+    visible:
+      id: 'currency-USD'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: '${LANGUAGE}-${LOOK}-2-currency'
+
+# Back closes this page and nothing more.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+      - extendedWaitUntil:
+          visible:
+            id: 'transfer-amount'
+          timeout: 10000
+      - tapOn:
+          id: 'transfer-currency'
+- tapOn:
+    id: 'currency-USD'
+- waitForAnimationToEnd:
+    timeout: 1500
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '19.00' }
+- takeScreenshot: '${LANGUAGE}-${LOOK}-3-review'
+- scroll
+- takeScreenshot: '${LANGUAGE}-${LOOK}-4-review-end'
+
+# From the review, Back leads to the form, and what was typed is still there.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+      - extendedWaitUntil:
+          visible:
+            id: 'transfer-amount'
+          timeout: 10000
+      - runFlow: price.yaml
+- scrollUntilVisible:
+    element:
+      id: 'transfer-confirm'
+- tapOn:
+    id: 'transfer-confirm'
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 0
+# Android lets nobody take a picture of its sheet.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: '${LANGUAGE}-${LOOK}-5-sheet'
+- runFlow: refuse.yaml
+# Out from behind the glass tab bar of iOS.
+- scroll
+- scrollUntilVisible:
+    element:
+      id: 'transfer-cancel'
+- tapOn:
+    id: 'transfer-cancel'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-cancelled'
+    timeout: 10000
+- takeScreenshot: '${LANGUAGE}-${LOOK}-6-cancelled'
+- tapOn:
+    id: 'transfer-new'

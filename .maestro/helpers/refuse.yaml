@@ -1,0 +1,20 @@
+# Closes the sheet of the phone. iOS has a Cancel button only after a wrong face.
+appId: com.moneta.rn
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runScript: stranger.js
+      - extendedWaitUntil:
+          visible: 'Cancel|إلغاء'
+          timeout: 10000
+      - tapOn: 'Cancel|إلغاء'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: 'Cancel|إلغاء'
+          timeout: 10000
+      - tapOn: 'Cancel|إلغاء'

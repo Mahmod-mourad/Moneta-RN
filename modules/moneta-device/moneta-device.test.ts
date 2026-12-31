@@ -7,6 +7,7 @@ const mockNative = {
   setPrivacyCover: jest.fn(() => Promise.resolve()),
   uncover: jest.fn(() => Promise.resolve()),
   setSwitchDirection: jest.fn(() => Promise.resolve()),
+  setOwnerSheet: jest.fn(() => Promise.resolve()),
   setDarkSystemButtons: jest.fn(() => Promise.resolve()),
 };
 jest.mock('expo', () => ({ requireNativeModule: () => mockNative }));
@@ -33,8 +34,11 @@ it.each([
   jest.replaceProperty(Platform, 'OS', os);
   mockNative.setSwitchDirection.mockClear();
   mockNative.setDarkSystemButtons.mockClear();
+  mockNative.setOwnerSheet.mockClear();
   await device.setSwitchDirection(true);
   await device.setDarkSystemButtons(true);
+  await device.setOwnerSheet(true);
   expect(mockNative.setSwitchDirection).toHaveBeenCalledTimes(switches);
+  expect(mockNative.setOwnerSheet).toHaveBeenCalledTimes(switches);
   expect(mockNative.setDarkSystemButtons).toHaveBeenCalledTimes(buttons);
 });

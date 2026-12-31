@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-const FACE_ID = 'Moneta uses Face ID to unlock the app.';
+const FACE_ID = 'Moneta uses Face ID to unlock the app and to approve transfers.';
 
 // Native folders are generated from this file (`expo prebuild`) and are not committed.
 const config: ExpoConfig = {

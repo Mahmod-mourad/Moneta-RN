@@ -25,6 +25,11 @@ public class MonetaDeviceModule: Module {
     }
     .runOnQueue(.main)
 
+    AsyncFunction("setOwnerSheet") { (isOpen: Bool) in
+      self.cover.isOwnerSheetOpen = isOpen
+    }
+    .runOnQueue(.main)
+
     AsyncFunction("uncover") {
       self.cover.uncover()
     }

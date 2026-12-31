@@ -42,5 +42,20 @@ export function TransactionsStack() {
   );
 }
 
-export const TransferStack = () => <TabStack titleKey="tabs.transfer" />;
+export function TransferStack() {
+  const { t } = useTranslation();
+  return (
+    <TabStack titleKey="tabs.transfer">
+      <Stack.Screen
+        name="currency"
+        options={{
+          headerLargeTitleEnabled: false,
+          title: t('transfer.form.currency'),
+          presentation: 'modal',
+        }}
+      />
+    </TabStack>
+  );
+}
+
 export const SettingsStack = () => <TabStack titleKey="tabs.settings" />;

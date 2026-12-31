@@ -1,0 +1,105 @@
+# The bank has the transfer, its answer is lost, and the app is closed before it can ask. When it is
+# opened again, it asks the bank by key and finds the one transfer.
+# Then the other case: the bank never got it. The app asks, does not send by itself, and sends once
+# with the same key after a tap. Each time the bank has exactly one transfer.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-en'
+
+# 1. It arrived.
+- runFlow:
+    file: helpers/fill-transfer.yaml
+    env: { AMOUNT: '14.00' }
+- runScript:
+    file: helpers/next-transfer.js
+    env: { OUTCOME: lost_response }
+# The question by key gets no answer either.
+- runScript:
+    file: helpers/transfer-fault.js
+    env: { KIND: '500', METHOD: GET }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: helpers/owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-unknown'
+    timeout: 60000
+- takeScreenshot: '1-no-answer'
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 1 }
+- killApp
+- runFlow: launch.yaml
+- takeScreenshot: '2-mark-on-the-tab'
+# While it is marked, the tab says so in its name on iOS.
+- tapOn: 'Transfer(, .*)?'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-unknown'
+    timeout: 30000
+- takeScreenshot: '3-still-open-after-restart'
+- runScript: helpers/clear-faults.js
+- killApp
+- runFlow: launch.yaml
+- tapOn: 'Transfer(, .*)?'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-pending|transfer-completed|transfer-failed'
+    timeout: 30000
+- takeScreenshot: '4-found-by-key'
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 1 }
+- tapOn:
+    id: 'transfer-new'
+
+# 2. It never arrived.
+- runScript: helpers/bank-as-new.js
+- runFlow:
+    file: helpers/fill-transfer.yaml
+    env: { AMOUNT: '15.00' }
+- runScript:
+    file: helpers/transfer-fault.js
+    env: { KIND: '500', METHOD: ANY }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: helpers/owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-unknown'
+    timeout: 60000
+- killApp
+- runScript: helpers/clear-faults.js
+- runFlow: launch.yaml
+- tapOn: 'Transfer(, .*)?'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-unknown'
+    timeout: 30000
+# It asked, and sent nothing by itself.
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 0 }
+- tapOn:
+    id: 'transfer-check'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-pending|transfer-completed|transfer-failed'
+    timeout: 30000
+- takeScreenshot: '5-sent-after-a-tap'
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 1 }
+- tapOn:
+    id: 'transfer-new'
+- tapOn: 'Settings'
+- tapOn:
+    id: 'language-system'

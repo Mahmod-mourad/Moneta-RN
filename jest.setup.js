@@ -16,8 +16,11 @@ jest.mock('@modules/moneta-device', () => ({
   uncover: jest.fn(() => Promise.resolve()),
   excludeFromBackup: jest.fn(() => Promise.resolve()),
   setSwitchDirection: jest.fn(() => Promise.resolve()),
+  setOwnerSheet: jest.fn(() => Promise.resolve()),
   setDarkSystemButtons: jest.fn(() => Promise.resolve()),
 }));
+// A phone with a key, whose owner shows the right face.
+jest.mock('@modules/moneta-signer', () => require('./modules/moneta-signer/test-signer'));
 jest.mock('expo-network', () => ({
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
   getNetworkStateAsync: jest.fn(() => Promise.resolve({ isConnected: true })),

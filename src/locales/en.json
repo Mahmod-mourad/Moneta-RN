@@ -44,7 +44,8 @@
       "question": "Log out of Moneta?",
       "note": "You need your password to sign in again.",
       "cancel": "Cancel",
-      "failed": "You are still signed in, because the session could not be removed from this phone. Try again."
+      "failed": "You are still signed in, because the session could not be removed from this phone. Try again.",
+      "noteOpenTransfer": "One transfer has no answer yet. If you log out, this phone forgets it, and only your transactions can tell whether it arrived."
     }
   },
   "date": {
@@ -101,7 +102,8 @@
     "home": "Home",
     "transactions": "Transactions",
     "transfer": "Transfer",
-    "settings": "Settings"
+    "settings": "Settings",
+    "transferOpen": "Transfer, one has no answer yet"
   },
   "transactions": {
     "loading": "Loading your transactions",
@@ -185,7 +187,123 @@
     }
   },
   "transfer": {
-    "emptyTitle": "Transfers are not available",
-    "emptyMessage": "This version cannot send money."
+    "loading": "Loading your accounts",
+    "noAccountsTitle": "No accounts",
+    "noAccountsMessage": "You need an account at this bank to send money from.",
+    "form": {
+      "from": "From",
+      "available": "{{amount}} available",
+      "name": "Recipient's name",
+      "iban": "IBAN",
+      "amount": "Amount",
+      "currency": "Currency",
+      "currencyIs": "Currency: {{currency}}",
+      "reference": "Reference (optional)",
+      "submit": "Continue"
+    },
+    "currencies": {
+      "EUR": "Euro",
+      "USD": "US dollar",
+      "EGP": "Egyptian pound",
+      "AED": "UAE dirham",
+      "SAR": "Saudi riyal"
+    },
+    "issue": {
+      "accountMissing": "Choose an account.",
+      "amountMissing": "Enter an amount.",
+      "amountInvalid": "Enter an amount like 25.00, with two decimals at most.",
+      "amountZero": "The amount has to be more than zero.",
+      "amountTooLarge": "This amount is too large for one transfer.",
+      "nameMissing": "Enter the name of the recipient.",
+      "nameInvalid": "A name has 70 characters at most.",
+      "ibanMissing": "Enter the IBAN of the recipient.",
+      "ibanInvalid": "This IBAN is not right. Check it against the original.",
+      "referenceInvalid": "A reference has 140 characters at most."
+    },
+    "paper": {
+      "to": "To {{name}}",
+      "details": "Details",
+      "from": "From",
+      "rate": "Rate",
+      "rateValue": "1 {{from}} = {{rate}} {{to}}",
+      "fee": "Fee",
+      "debit": "Leaves your account",
+      "reference": "Reference",
+      "validUntil": "Price valid until",
+      "id": "Transfer number"
+    },
+    "review": {
+      "confirm": "Confirm and send",
+      "edit": "Change",
+      "cancel": "Cancel transfer",
+      "developmentKey": "Development build: this simulator keeps the signing key in software. A release build refuses that.",
+      "sending": "Sending your transfer"
+    },
+    "setUp": {
+      "newKey": "Approve transfers on this phone",
+      "newKeyNote": "Enter your password once. After that, your face or fingerprint approves each transfer.",
+      "invalidated": "Approve transfers again",
+      "invalidatedNote": "A face or fingerprint was added to this phone, so the old key stopped working. Enter your password to make a new one.",
+      "password": "Password",
+      "submit": "Turn on approval",
+      "wrongPassword": "The password is wrong."
+    },
+    "signer": {
+      "cancelled": "You did not approve it, so nothing was sent.",
+      "lockedOut": "Too many tries. Lock the phone, unlock it with its passcode, then try again. Nothing was sent.",
+      "notEnrolled": "Set up a face or fingerprint in the phone's settings. Moneta needs it to approve a transfer.",
+      "keyInvalidated": "The key of this phone stopped working. Nothing was sent.",
+      "noHardware": "This phone cannot keep a signing key safely, or Moneta may not use its face or fingerprint check. Transfers are not possible here.",
+      "failed": "The phone could not approve the transfer. Nothing was sent. Try again."
+    },
+    "sheet": {
+      "title": "Approve transfer",
+      "detail": "{{amount}} to {{name}}, {{iban}}",
+      "cancel": "Cancel"
+    },
+    "notice": {
+      "quoteFailed": "There is no price yet. {{reason}}",
+      "offline": "You are offline. Nothing was sent. Connect, then confirm again.",
+      "notSent": "Nothing was sent. {{reason}}",
+      "notSaved": "This phone could not save the transfer, so it was not sent. Free some space, then try again.",
+      "changed": "You changed the transfer while approving it. Nothing was sent.",
+      "balanceChanged": "Your balance changed, so the bank gave a new price. Look at it, then confirm again.",
+      "quoteExpired": "The price ran out. This is a new one. Look at it, then confirm again.",
+      "checkTransactions": "Nobody can say any more whether your last transfer arrived. Look in your transactions before you send it again.",
+      "statusUnavailable": "The bank could not be asked. Check your connection, then try again.",
+      "noNewPrice": "The old price does not count any more. Nothing was sent. Tap Continue to get a new one."
+    },
+    "noAnswer": {
+      "timeout": "The bank did not answer in time.",
+      "server": "The bank had a problem while it handled your transfer.",
+      "offline": "The connection was lost while sending.",
+      "other": "The answer of the bank could not be read."
+    },
+    "status": {
+      "unknown": "It may have arrived",
+      "unknownNote": "Nobody knows yet whether the bank has this transfer. Do not pay in another way before you check.",
+      "check": "Check now",
+      "checkNote": "If the bank never got it, it is sent once more. It can never be paid twice.",
+      "pending": "On its way",
+      "pendingNote": "The bank has your transfer. You can leave this screen, and it shows in your transactions.",
+      "completed": "Sent",
+      "completedNote": "The money has arrived.",
+      "declined": "The transfer did not go through",
+      "declinedNote": "The bank turned it down after it was sent. The money is back in your account.",
+      "cancelled": "Transfer cancelled",
+      "cancelledNote": "Nothing was sent.",
+      "startOver": "New transfer"
+    },
+    "refusal": {
+      "title": "The bank refused it",
+      "insufficientFunds": "There is not enough money in this account. Nothing was sent.",
+      "invalidIban": "The bank does not know this IBAN. Nothing was sent.",
+      "limitExceeded": "This is more than you may send in one transfer. Nothing was sent.",
+      "sameAccount": "The money would go to the account it comes from. Nothing was sent.",
+      "quoteUnusable": "The price does not count any more. Nothing was sent.",
+      "approvalInvalid": "Your approval did not fit this transfer. Nothing was sent.",
+      "other": "The bank gave no reason. Nothing was sent.",
+      "edit": "Change transfer"
+    }
   }
 }

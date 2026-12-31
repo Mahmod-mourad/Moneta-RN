@@ -1,6 +1,7 @@
 import type { AppPorts } from './create-app-dependencies';
 import { createTestFile } from '@/database/test-file';
 
+import { signer } from './signer';
 import { createTestSecrets, SAVED_SESSION, testBank, testOwner } from './test-person';
 
 interface TestPortOptions {
@@ -8,6 +9,8 @@ interface TestPortOptions {
   isSignedIn?: boolean;
   saved?: Record<string, string>;
   phone?: readonly string[];
+  /** What `sent-transfer.db` has in it. */
+  sentTransfer?: string;
 }
 
 function createTestStorage(saved: Record<string, string> = {}, log: string[]): AppPorts['storage'] {
@@ -17,6 +20,19 @@ function createTestStorage(saved: Record<string, string> = {}, log: string[]): A
     set: (key, value) => {
       log.push(`save ${key}=${value}`);
       map.set(key, value);
+    },
+  };
+}
+
+function createTestSentFile(text?: string): AppPorts['sentTransferFile'] {
+  let saved = text ?? null;
+  return {
+    read: () => saved,
+    write: (text) => {
+      saved = text;
+    },
+    remove: () => {
+      saved = null;
     },
   };
 }
@@ -50,6 +66,9 @@ export function createTestPorts(options: TestPortOptions = {}) {
       onBackground: () => undefined,
       secrets: createTestSecrets(options.isSignedIn === false ? {} : SAVED_SESSION),
       personFile: createTestFile(),
+      sentTransferFile: createTestSentFile(options.sentTransfer),
+      signer,
+      isOnline: () => true,
       owner: testOwner,
       elapsedMs: () => 0,
       coverInAppSwitcher: (isOn: boolean) => {

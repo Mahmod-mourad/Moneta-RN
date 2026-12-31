@@ -8,6 +8,8 @@ import { PressableRow } from './PressableRow';
 
 export interface ChoiceRowProps {
   label: string;
+  /** A short line under the label. */
+  note?: string;
   selected: boolean;
   onSelect: () => void;
   /** True when more than one of the set can be chosen. */
@@ -64,19 +66,26 @@ function RadioButton({ selected }: { selected: boolean }) {
  * radio button or a checkbox before them on Android.
  */
 export function ChoiceRow(props: ChoiceRowProps) {
-  const { label, selected, onSelect, isOneOfMany = false, testID } = props;
+  const { label, note, selected, onSelect, isOneOfMany = false, testID } = props;
   const Mark = isOneOfMany ? Checkbox : RadioButton;
   const android = Platform.OS === 'android';
   return (
     <PressableRow
       accessibilityRole={isOneOfMany ? 'checkbox' : 'radio'}
-      accessibilityLabel={label}
+      accessibilityLabel={[label, ...(note === undefined ? [] : [note])].join(', ')}
       accessibilityState={{ checked: selected }}
       testID={testID}
       onPress={onSelect}
     >
       {android ? <Mark selected={selected} /> : null}
-      <AppText style={styles.label}>{label}</AppText>
+      <View style={styles.label}>
+        <AppText>{label}</AppText>
+        {note === undefined ? null : (
+          <AppText variant="caption" tone="textSecondary">
+            {note}
+          </AppText>
+        )}
+      </View>
       {android ? null : <Checkmark selected={selected} />}
     </PressableRow>
   );

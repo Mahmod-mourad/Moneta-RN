@@ -1,0 +1,30 @@
+# Confirms while the bank fails with KIND. The form stays closed. When the bank is back, "Check now"
+# finds nothing, and the same transfer is sent once more.
+appId: com.moneta.rn
+---
+- runScript:
+    file: transfer-fault.js
+    env: { KIND: '${KIND}', METHOD: POST }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-unknown'
+    timeout: 90000
+- takeScreenshot: '${PICTURE}'
+- assertNotVisible:
+    id: 'transfer-amount'
+- runScript: clear-faults.js
+- scrollUntilVisible:
+    element:
+      id: 'transfer-check'
+- tapOn:
+    id: 'transfer-check'
+# Until it is settled. That changes the balance, and a price from before it is refused then.
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-completed|transfer-failed'
+    timeout: 60000
+- tapOn:
+    id: 'transfer-new'

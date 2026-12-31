@@ -1,0 +1,26 @@
+# From any tab to the review: AMOUNT to Sam Weber. The IBAN belongs to nobody at the bank.
+appId: com.moneta.rn
+---
+- tapOn: 'Transfer|التحويل'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-name'
+    timeout: 30000
+# Below the keyboard, when a field was wrong before.
+- scrollUntilVisible:
+    element:
+      id: 'transfer-amount'
+    timeout: 90000
+- tapOn:
+    id: 'transfer-amount'
+- eraseText: 10
+- inputText: '${AMOUNT}'
+- tapOn:
+    id: 'transfer-name'
+- eraseText: 30
+- inputText: 'Sam Weber'
+- pressKey: Enter
+- eraseText: 40
+- inputText: 'DE89370400440532013000'
+- pressKey: Enter
+- runFlow: price.yaml

@@ -6,6 +6,7 @@ import { AccountsProvider } from '@/features/accounts';
 import { AuthProvider } from '@/features/auth';
 import { SettingsProvider } from '@/features/settings';
 import { TransactionsProvider } from '@/features/transactions';
+import { TransfersProvider } from '@/features/transfers';
 
 import type { AppDependencies } from './create-app-dependencies';
 
@@ -24,7 +25,7 @@ export function AppProviders({
           <AuthProvider auth={dependencies.auth}>
             <AccountsProvider accounts={dependencies.accounts}>
               <TransactionsProvider transactions={dependencies.transactions}>
-                {children}
+                <TransfersProvider transfers={dependencies.transfers}>{children}</TransfersProvider>
               </TransactionsProvider>
             </AccountsProvider>
           </AuthProvider>

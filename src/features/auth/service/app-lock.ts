@@ -48,6 +48,9 @@ export class AppLock {
     };
   };
 
+  /** Somebody who passed the lock looks at the app. Only then may it ask for a face for money. */
+  isAppOpen = (): boolean => !this.state.isLocked && this.leftAt === null;
+
   /** The app went to the background. */
   left = (): void => {
     // The first time counts: the app can go in and out of the background on its way.

@@ -1,0 +1,35 @@
+# From the form to a review that can be confirmed. A phone that the bank does not know yet asks for
+# the password once.
+appId: com.moneta.rn
+---
+# With large text the button starts out behind the glass tab bar of iOS, where a tap hits the bar.
+- scroll
+- scrollUntilVisible:
+    element:
+      id: 'transfer-continue'
+    timeout: 90000
+- tapOn:
+    id: 'transfer-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-head'
+    timeout: 30000
+# Both are below the screen with large text.
+- scrollUntilVisible:
+    element:
+      id: 'transfer-password|transfer-confirm'
+    timeout: 90000
+- runFlow:
+    when:
+      visible:
+        id: 'transfer-password'
+    commands:
+      - takeScreenshot: 'set-up'
+      - tapOn:
+          id: 'transfer-password'
+      - inputText: 'moneta-demo-pass'
+      - pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: 'transfer-confirm'
+    timeout: 90000

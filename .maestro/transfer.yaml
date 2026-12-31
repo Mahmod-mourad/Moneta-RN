@@ -1,0 +1,22 @@
+# A transfer from the sign-in to the new balance, in English and in Arabic. The whole payment is
+# approved with a face or finger. Logging out first deletes the key, so the password is asked too.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- runFlow: helpers/log-out.yaml
+- runFlow: helpers/sign-in.yaml
+- runFlow:
+    file: helpers/send-one.yaml
+    env: { LANGUAGE: en, AMOUNT: '12.34' }
+- runFlow:
+    file: helpers/send-one.yaml
+    env: { LANGUAGE: ar, AMOUNT: '23.45' }
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 2 }
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-system'

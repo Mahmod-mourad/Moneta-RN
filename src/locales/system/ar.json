@@ -1,1 +1,5 @@
-{ "ios": { "NSFaceIDUsageDescription": "يستخدم Moneta بصمة الوجه لفتح قفل التطبيق." } }
+{
+  "ios": {
+    "NSFaceIDUsageDescription": "يستخدم Moneta بصمة الوجه لفتح قفل التطبيق وللموافقة على التحويلات."
+  }
+}

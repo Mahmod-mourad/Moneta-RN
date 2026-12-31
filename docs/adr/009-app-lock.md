@@ -35,7 +35,7 @@ Three things go wrong easily:
 ## Consequences
 
 - What a person was typing is lost when the lock closes, and so are a search and a chosen filter. For a transfer that is acceptable after 30 seconds away. The transfer module has to keep a payment whose result is unknown.
-- The cover also shows for a moment when a system prompt or the notification centre opens on iOS. On Android 7 to 9 it shows in split screen too, over the half that is not in use, because the system pauses that half.
+- The cover also shows for a moment when a system prompt or the notification centre opens on iOS. The sheet that approves a transfer is the exception: the review stays in sight behind it, and the cover comes when the app goes to the background. On Android 7 to 9 it shows in split screen too, over the half that is not in use, because the system pauses that half.
 - Android 13 and newer hide the stored picture. Somebody who opens the recents screen straight from the app still sees the running app there until they leave it.
 - There is no time limit while the app is open. The European rules for payment accounts (Regulation 2018/389, article 4) allow five minutes without activity. A real bank would need that too.
 - This protects against somebody holding the phone. It does not protect the tokens: see ADR 008.

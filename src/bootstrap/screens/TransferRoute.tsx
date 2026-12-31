@@ -1,12 +1,17 @@
-import { useTranslation } from 'react-i18next';
+import { useIsFocused, useRouter } from 'expo-router';
 
-import { EmptyView, ScreenContainer } from '@/design-system';
+import { TransferScreen } from '@/features/transfers';
 
 export function TransferRoute() {
-  const { t } = useTranslation();
+  const router = useRouter();
+  const isInFront = useIsFocused();
   return (
-    <ScreenContainer testID="screen-transfer" scrolls={false}>
-      <EmptyView title={t('transfer.emptyTitle')} message={t('transfer.emptyMessage')} />
-    </ScreenContainer>
+    <TransferScreen
+      isInFront={isInFront}
+      onCurrency={() => {
+        // Two quick taps open one page.
+        router.navigate('/transfer/currency');
+      }}
+    />
   );
 }

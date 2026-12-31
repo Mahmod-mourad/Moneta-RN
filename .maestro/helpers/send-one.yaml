@@ -1,0 +1,62 @@
+# One transfer in one language, and the balance before and after it.
+appId: com.moneta.rn
+---
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-${LANGUAGE}'
+- tapOn: 'Transactions|المعاملات'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - tapOn:
+          text: 'Home'
+          leftOf: 'Transactions'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'ar'}
+    commands:
+      - tapOn: 'الرئيسية'
+- assertVisible:
+    id: 'account-acc_main'
+- takeScreenshot: '${LANGUAGE}-1-before'
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '${AMOUNT}' }
+- takeScreenshot: '${LANGUAGE}-2-review'
+- runScript:
+    file: next-transfer.js
+    env: { OUTCOME: complete }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-pending|transfer-completed'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-3-sent'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-completed'
+    timeout: 30000
+- takeScreenshot: '${LANGUAGE}-4-completed'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - tapOn:
+          text: 'Home'
+          leftOf: 'Transactions'
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'ar'}
+    commands:
+      - tapOn: 'الرئيسية'
+- assertVisible:
+    id: 'account-acc_main'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: '${LANGUAGE}-5-after'
+- tapOn: 'Transfer|التحويل'
+- tapOn:
+    id: 'transfer-new'

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Direction } from '@/core/language';
 import { colors, useTheme } from '@/design-system';
+import { useHasOpenTransfer } from '@/features/transfers';
 
 /**
  * `sf` are Apple's symbols and `md` Material's. iOS marks the open tab with the filled one,
@@ -35,9 +36,13 @@ const TABS = [
   },
 ] as const;
 
+/** On the tab with a transfer that has no answer yet. */
+const ONE = '1';
+
 export function AppTabs({ direction }: { direction: Direction }) {
   const { t } = useTranslation();
   const { scheme } = useTheme();
+  const hasOpenTransfer = useHasOpenTransfer();
   return (
     <NativeTabs
       tintColor={colors[scheme].accent}
@@ -51,9 +56,20 @@ export function AppTabs({ direction }: { direction: Direction }) {
       unstable_nativeProps={{ direction }}
     >
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+        <NativeTabs.Trigger
+          key={tab.name}
+          name={tab.name}
+          // Alone, the mark is read as a number of something.
+          {...(tab.name === 'transfer' && hasOpenTransfer
+            ? { accessibilityLabel: t('tabs.transferOpen') }
+            : {})}
+        >
           <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
           <NativeTabs.Trigger.Label>{t(tab.label)}</NativeTabs.Trigger.Label>
+          {/* Left out, because `hidden` does nothing for a mark with a text. */}
+          {tab.name === 'transfer' && hasOpenTransfer ? (
+            <NativeTabs.Trigger.Badge>{ONE}</NativeTabs.Trigger.Badge>
+          ) : null}
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>

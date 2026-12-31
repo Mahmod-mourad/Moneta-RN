@@ -1,0 +1,120 @@
+# The failures of a transfer in one language. Each one ends on the review, and the next one starts
+# there.
+appId: com.moneta.rn
+---
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-${LANGUAGE}'
+
+# Nothing typed.
+- tapOn: 'Transfer|التحويل'
+- scrollUntilVisible:
+    element:
+      id: 'transfer-continue'
+- tapOn:
+    id: 'transfer-continue'
+- extendedWaitUntil:
+    visible: 'Enter the name of the recipient.|أدخل اسم المستلم.'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: '${LANGUAGE}-00-empty-form'
+# The first wrong field has the keyboard. Enter goes to the IBAN, and there it closes the keyboard.
+- pressKey: Enter
+- pressKey: Enter
+
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '10.00' }
+
+# The owner says no.
+- tapOn:
+    id: 'transfer-confirm'
+- runFlow: refuse.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-notice-notApproved'
+    timeout: 20000
+- takeScreenshot: '${LANGUAGE}-01-not-approved'
+
+# Offline before anything is sent. Nobody is asked for a finger.
+- runScript:
+    file: offline.js
+    env: { IS_ONLINE: 'false' }
+- tapOn:
+    id: 'transfer-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-notice-notSent'
+    timeout: 20000
+- takeScreenshot: '${LANGUAGE}-02-offline'
+- runScript:
+    file: offline.js
+    env: { IS_ONLINE: 'true' }
+
+# 409: the balance changed since the price.
+- runFlow:
+    file: confirm-with.yaml
+    env: { OUTCOME: conflict, CODE: none, SEES: 'transfer-notice-balanceChanged' }
+- takeScreenshot: '${LANGUAGE}-03-balance-changed'
+
+# The price ran out.
+- runFlow: wait-for-price.yaml
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-notice-quoteExpired'
+    timeout: 20000
+- takeScreenshot: '${LANGUAGE}-04-price-ran-out'
+
+# Not enough money.
+- runFlow:
+    file: confirm-with.yaml
+    env: { OUTCOME: reject, CODE: insufficient_funds, SEES: 'transfer-refused-insufficientFunds' }
+- takeScreenshot: '${LANGUAGE}-05-not-enough-money'
+- tapOn:
+    id: 'transfer-correct'
+
+# Over the limit. The mock bank decides this by itself.
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '5000.01' }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-refused-limitExceeded'
+    timeout: 20000
+- takeScreenshot: '${LANGUAGE}-06-over-the-limit'
+- tapOn:
+    id: 'transfer-correct'
+
+# The bank has a problem while it handles the transfer. It never made it, so a tap sends it again.
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '10.00' }
+- runFlow:
+    file: no-answer.yaml
+    env: { KIND: '500', PICTURE: '${LANGUAGE}-07-server-error' }
+
+# The bank does not answer at all.
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '10.00' }
+- runFlow:
+    file: no-answer.yaml
+    env: { KIND: timeout, PICTURE: '${LANGUAGE}-08-timeout' }
+
+# The bank took it and turned it down later.
+- runFlow:
+    file: fill-transfer.yaml
+    env: { AMOUNT: '10.00' }
+- runFlow:
+    file: confirm-with.yaml
+    env: { OUTCOME: fail, CODE: none, SEES: 'transfer-failed' }
+- takeScreenshot: '${LANGUAGE}-09-declined'
+- tapOn:
+    id: 'transfer-new'

@@ -21,7 +21,7 @@ flowchart TB
   R --> DB["database: SQLite"]
   R --> NET["packages/networking"]
   boot --> R
-  boot --> NAT["modules/moneta-device: Swift and Kotlin"]
+  boot --> NAT["modules/moneta-device and moneta-signer: Swift and Kotlin"]
 ```
 
 Rules that a script checks (`pnpm arch`, `pnpm lint`):
@@ -97,12 +97,60 @@ While locked, the tabs do not exist, so a link, the back button or a screen read
 behind the lock. The cover in the app switcher and a clock that nobody can set are native code
 ([ADR 009](adr/009-app-lock.md)).
 
+## Sending money
+
+The transfer is a state machine with ten states. One event can make a confirmed transfer, and only
+that can be sent ([ADR 012](adr/012-transfer-state-machine.md)).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Form
+  Form --> Review: a price from the bank
+  Review --> Form: any edit, or Back
+  Review --> Sending: face or finger, for this price
+  Sending --> Review: price or balance changed, a new price
+  Sending --> Refused: a clear no
+  Sending --> OnItsWay: the bank has it
+  Sending --> Unknown: no answer
+  Unknown --> OnItsWay: found by its key
+  Unknown --> Sending: not found, once more with the same key
+  OnItsWay --> Done: settled, or turned down later
+```
+
+What happens after a tap on "Confirm":
+
+```mermaid
+sequenceDiagram
+  participant App
+  participant Phone as Key in the phone
+  participant Disk
+  participant Bank
+  App->>Phone: sign quote, account, amount, IBAN and key
+  Phone->>Phone: face or finger
+  Phone-->>App: signature
+  App->>Disk: save the transfer and its key
+  Note over App,Disk: not saved, nothing is sent
+  App->>Bank: POST /transfers
+  Bank->>Bank: seen this key before? then the same answer
+  Bank->>Bank: build the same bytes, check the signature
+  Bank--xApp: the answer is lost
+  App->>Bank: GET /transfers?idempotencyKey=
+  Bank-->>App: the one transfer
+  App->>Disk: delete what was saved
+```
+
+After a restart the app asks by itself, and sends again only after a tap
+([ADR 013](adr/013-saved-transfer.md), [ADR 014](adr/014-unknown-outcome.md)). The key and what it
+proves are in [ADR 015](adr/015-signing-module.md).
+
 ## Failures
 
-| What happens                  | What the person sees                                               |
-| ----------------------------- | ------------------------------------------------------------------ |
-| No connection                 | Saved rows, their age, and "Try again"                             |
-| The bank refuses a search     | What was found stays, with its age                                 |
-| A row cannot be shown exactly | It is left out, and the screen says so. An amount is never guessed |
-| The saved file is damaged     | It is thrown away and filled again from the bank                   |
-| The session ends              | The sign-in screen, with the reason                                |
+| What happens                  | What the person sees                                                  |
+| ----------------------------- | --------------------------------------------------------------------- |
+| No connection                 | Saved rows, their age, and "Try again"                                |
+| The bank refuses a search     | What was found stays, with its age                                    |
+| A row cannot be shown exactly | It is left out, and the screen says so. An amount is never guessed    |
+| The saved file is damaged     | It is thrown away and filled again from the bank                      |
+| No answer to a transfer       | "It may have arrived". The form stays closed until the bank was asked |
+| The transfer cannot be saved  | Nothing is sent, and the screen says so                               |
+| The session ends              | The sign-in screen, with the reason                                   |

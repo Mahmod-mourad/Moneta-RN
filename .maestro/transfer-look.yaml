@@ -1,0 +1,23 @@
+# A transfer in another currency, in light English and dark Arabic: the page of currencies, the rate
+# and the fee, the sheet of the phone over the review, and Back on Android. For the largest text, set
+# it on the phone first and run this again.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/look-at.yaml
+    env: { LANGUAGE: en, LOOK: light }
+- runFlow:
+    file: helpers/look-at.yaml
+    env: { LANGUAGE: ar, LOOK: dark }
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 0 }
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'appearance-system'
+- tapOn:
+    id: 'language-system'

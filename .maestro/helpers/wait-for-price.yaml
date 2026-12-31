@@ -1,0 +1,8 @@
+# Longer than a price is valid. Nothing with this name ever shows up.
+appId: com.moneta.rn
+---
+- extendedWaitUntil:
+    visible:
+      id: 'nothing-has-this-name'
+    timeout: 92000
+    optional: true

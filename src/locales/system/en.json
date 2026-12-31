@@ -1,1 +1,5 @@
-{ "ios": { "NSFaceIDUsageDescription": "Moneta uses Face ID to unlock the app." } }
+{
+  "ios": {
+    "NSFaceIDUsageDescription": "Moneta uses Face ID to unlock the app and to approve transfers."
+  }
+}

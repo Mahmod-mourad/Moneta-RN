@@ -12,14 +12,14 @@ ignoredBuiltDependencies:
 # Only what we name ourselves may come from git or from an address, nothing below it.
 blockExoticSubdeps: true
 
-# Fixed versions for packages that only our tools pull in (Jest, Expo fingerprint, jsdom).
+# Fixed versions for packages that only our tools pull in (Jest, Expo, jsdom).
 # Each line names the vulnerable range, so it stops applying once the tools update themselves.
 # Remove a line when `pnpm why` no longer needs it. Checked in module 5.
 overrides:
-  # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c
-  'glob@>=9.0.0 <14.0.6': 14.0.9
-  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4
-  'minimatch@>=7.0.0 <11.0.8': 11.0.23
+  'glob@>=9.0.0 <15.0.14': 15.0.17
+  'minimatch@>=7.0.0 <11.0.25': 11.0.28
+  # Expo signs its development manifests with it. It is not in the app.
+  'node-forge@<1.5.0': 1.5.0
   # GHSA-wp8c-jm64-5g84
   'parse5@>=7.0.0 <8.1.1': 8.1.1
 

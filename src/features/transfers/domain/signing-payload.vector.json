@@ -1,0 +1,13 @@
+{
+  "transfer": {
+    "quoteId": "qt_00001",
+    "fromAccountId": "acc_main",
+    "amount": "25.00",
+    "currency": "EUR",
+    "iban": "DE84370400440000000003",
+    "idempotencyKey": "00000000-0000-4000-8000-000000000001"
+  },
+  "payload": "moneta-transfer-v1\nqt_00001\nacc_main\n25.00\nEUR\nDE84370400440000000003\n00000000-0000-4000-8000-000000000001",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEuYYLMxhqBkiF/3w7uQ+QSGnoPDgzLxviTHqvf2ybUFOdfmHFbFt2jC7BFRtAgospwUUYrmfcLkJFtmT3FBIdFA==",
+  "signature": "MEQCIDJPUdhxlM/qDzyAjhPrguZ2mtWXFqqYfRHjITmQTyr2AiBluUKFq31WRCp+zWmNPgzAYDKSmaIqdm89dgdQ8rDquw=="
+}

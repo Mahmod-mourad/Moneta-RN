@@ -7,6 +7,8 @@ import type { SessionStore } from '../service/session-store';
 export interface AuthServices {
   readonly session: SessionStore;
   readonly lock: AppLock;
+  /** Something on this phone has no answer yet, and logging out forgets it. */
+  readonly hasOpenTransfer: () => boolean;
 }
 
 const AuthContext = createContext<AuthServices | null>(null);

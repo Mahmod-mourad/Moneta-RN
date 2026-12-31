@@ -1,4 +1,5 @@
 /** Checks an account number (ISO 13616) before it is sent. The bank checks it again. */
+import { withAsciiDigits } from '@/core/typed-text';
 
 export type IbanProblem = 'invalidLength' | 'invalidCharacters' | 'invalidChecksum';
 export type IbanCheck = { readonly iban: string } | { readonly problem: IbanProblem };
@@ -19,10 +20,12 @@ function remainder(text: string): number {
   }, 0);
 }
 
-/** Spaces and small letters are fine: people copy the number from a letter or a message. */
+/** Spaces, small letters and Arabic digits are fine: people copy the number from a letter or a message. */
 export function checkIban(text: string): IbanCheck {
   // Only a to z: upper case turns "ß" into "SS", which would then count as two letters.
-  const iban = text.replace(/\s/g, '').replace(/[a-z]/g, (letter) => letter.toUpperCase());
+  const iban = withAsciiDigits(text)
+    .replace(/\s/g, '')
+    .replace(/[a-z]/g, (letter) => letter.toUpperCase());
   if (iban.length < SHORTEST || iban.length > LONGEST) return { problem: 'invalidLength' };
   if (!SHAPE.test(iban)) return { problem: 'invalidCharacters' };
   // The country and the check digits count last.

@@ -27,6 +27,12 @@ The server's price for one transfer: the rate, the fee and the amount that leave
 **Idempotency key**
 A random id made once when the person confirms a quote. Every retry of that confirmed transfer sends the same key, so the server can tell "the same transfer again" from "a new transfer" and never moves money twice. A new confirmation makes a new key.
 
+**Approval**
+The person's yes to one transfer: a face or a finger, which makes a signature over the quote, the account, the amount, the IBAN and the idempotency key. Any edit after it ends it.
+
+**Signing key**
+The key pair behind an approval. The private half stays in the secure hardware of the phone, the bank holds the public half. It ends with a new face or finger and at log out.
+
 **Outcome unknown**
 The state after a transfer request whose answer was lost. The transfer may or may not exist. The app asks the server by key before it sends anything again, and the form stays locked until it knows.
 
