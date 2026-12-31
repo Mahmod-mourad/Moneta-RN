@@ -2,18 +2,7 @@
 # the password once.
 appId: com.moneta.rn
 ---
-# With large text the button starts out behind the glass tab bar of iOS, where a tap hits the bar.
-- scroll
-- scrollUntilVisible:
-    element:
-      id: 'transfer-continue'
-    timeout: 90000
-- tapOn:
-    id: 'transfer-continue'
-- extendedWaitUntil:
-    visible:
-      id: 'transfer-head'
-    timeout: 30000
+- runFlow: review.yaml
 # Both are below the screen with large text.
 - scrollUntilVisible:
     element:

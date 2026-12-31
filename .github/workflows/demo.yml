@@ -48,6 +48,16 @@ jobs:
           ls -l ../out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: moneta-demo-android, path: out/moneta-demo.apk, if-no-files-found: error }
+
+  # A job of its own, so that a slow emulator does not cost a new build.
+  android-pictures:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: moneta-demo-android, path: out }
       - &maestro
         name: Maestro, compared with the sum that was reviewed
         run: |
@@ -56,28 +66,20 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - name: Emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image='system-images;android-34;default;x86_64'
-          yes | "$sdk/sdkmanager" --install "$image" emulator platform-tools >/dev/null
-          echo no | "$sdk/avdmanager" create avd --name moneta --package "$image" --device pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd moneta -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 4096 >"$RUNNER_TEMP/emulator.log" 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
-            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          "$ANDROID_HOME/platform-tools/adb" install out/moneta-demo.apk
+        timeout-minutes: 15
+        run: bash scripts/ci-emulator.sh out/moneta-demo.apk
       - run: JAVA_HOME="$JAVA_HOME_17_X64" maestro test --test-output-dir out/pictures .maestro/demo.yaml
       - if: always()
-        run: '"$ANDROID_HOME/platform-tools/adb" logcat -d > out/logcat.txt || true'
+        run: |
+          cp "$RUNNER_TEMP/emulator.log" out/ || true
+          timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -d > out/logcat.txt || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           {
             name: android-pictures,
             if-no-files-found: ignore,
-            path: "out/pictures\nout/logcat.txt",
+            path: "out/pictures\nout/logcat.txt\nout/emulator.log",
           }
 
   ios:
@@ -109,6 +111,9 @@ jobs:
       - *maestro
       - run: |
           xcrun simctl bootstatus 'iPhone 18 Pro' -b
+          # A face is known to the phone, so that the review can be confirmed.
+          xcrun simctl spawn booted notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn booted notifyutil -p com.apple.BiometricKit.enrollmentChanged
           xcrun simctl install booted build/Build/Products/Release-iphonesimulator/MonetaDemo.app
           JAVA_HOME="${JAVA_HOME_17_arm64:-$JAVA_HOME}" maestro test --test-output-dir out/pictures .maestro/demo.yaml
       - if: always()
