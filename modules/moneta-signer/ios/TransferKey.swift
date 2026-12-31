@@ -92,8 +92,7 @@ enum TransferKey {
     guard
       let signature = SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA256, bytes, &error) as Data?
     else {
-      // The owner was checked just now. What is left is a key that died with a new face or finger.
-      throw SignerProblem.keyInvalidated.because("No signature: \(String(describing: error?.takeRetainedValue()))")
+      throw SignerProblem.fromSigning(error?.takeRetainedValue())
     }
     return signature.base64EncodedString()
   }

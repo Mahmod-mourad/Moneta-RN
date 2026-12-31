@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import LocalAuthentication
+import Security
 
 /// Everything that can go wrong, with the codes that JavaScript knows. The same six exist on Android.
 enum SignerProblem: String {
@@ -7,6 +8,15 @@ enum SignerProblem: String {
 
   func because(_ reason: String) -> Exception {
     Exception(name: "MonetaSigner", description: reason, code: rawValue)
+  }
+
+  /// Why there is no signature although the owner was checked just now. A key that died with a new face or finger is
+  /// the usual reason. An app that left the screen meanwhile is not, and its key is still good.
+  static func fromSigning(_ error: CFError?) -> Exception {
+    let reason = "No signature: \(String(describing: error))"
+    if let error, error is LAError { return from(error) }
+    let code = error.map { OSStatus(CFErrorGetCode($0)) }
+    return (code == errSecInteractionNotAllowed ? SignerProblem.failed : .keyInvalidated).because(reason)
   }
 
   /// What the system says when it could not check the owner.
