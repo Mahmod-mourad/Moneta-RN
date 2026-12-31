@@ -3,16 +3,20 @@ import type { ExpoConfig } from 'expo/config';
 const FACE_ID = 'Moneta uses Face ID to unlock the app and to approve transfers.';
 
 // Native folders are generated from this file (`expo prebuild`) and are not committed.
+/** A demo has its own name and id, so it can stand beside the real one on a phone. */
+const isDemo = process.env.EXPO_PUBLIC_DEMO === '1';
+const appId = isDemo ? 'com.moneta.rn.demo' : 'com.moneta.rn';
+
 const config: ExpoConfig = {
-  name: 'Moneta RN',
+  name: isDemo ? 'Moneta Demo' : 'Moneta RN',
   slug: 'moneta-rn',
   scheme: 'monetarn',
   version: '0.1.0',
   orientation: 'default',
   userInterfaceStyle: 'automatic',
-  ios: { bundleIdentifier: 'com.moneta.rn', supportsTablet: true },
+  ios: { bundleIdentifier: appId, supportsTablet: true },
   android: {
-    package: 'com.moneta.rn',
+    package: appId,
     // Everything comes from the server again, and a copy in a backup would be one more to protect.
     allowBackup: false,
   },

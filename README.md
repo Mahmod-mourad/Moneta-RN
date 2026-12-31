@@ -20,7 +20,7 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 ![Android: the same screens](docs/screenshots/04-android.png)
 
-**Status:** sign-in, app lock, balances, transactions and transfers are done. It was run on simulators with iOS 26 and 27 and on emulators with Android 7, 10 and 14, not on a real phone. Transfers were run on iOS 27 and Android 14 only. So far the Secure Enclave and the secure hardware of an Android phone were never used: the simulator and the emulator sign with a key in software, and the app says so on the screen. The same app in Swift, which is finished, is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
+**Status:** sign-in, app lock, balances, transactions, transfers, the assistant and error reports are done. It was run on simulators with iOS 26 and 27 and on emulators with Android 7, 10 and 14, not on a real phone. Transfers were run on iOS 27 and Android 14 only. So far the Secure Enclave and the secure hardware of an Android phone were never used: the simulator and the emulator sign with a key in software, and the app says so on the screen. The same app in Swift, which is finished, is [Moneta-iOS](https://github.com/Mahmod-mourad/Moneta-iOS).
 
 ## What it does
 
@@ -33,6 +33,8 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 | **Works without a connection** | Screens read from SQLite and the network only fills it. What is old says how old it is                                                                                                       | [ADR 010](docs/adr/010-sqlite-one-file-per-person.md)                             |
 | **10,200 rows**                | Scrolled in release builds on both platforms and compared with `FlatList`                                                                                                                    | [Performance](docs/performance.md)                                                |
 | **One session**                | Ten requests that need a new token share one renewal, and none goes out in the name of the next person                                                                                       | [ADR 007](docs/adr/007-one-renewal-per-session.md)                                |
+| **Ask about your money**       | A question in plain words. The words of the answer are the model's, and every amount beside them is the bank's. The answer comes in pieces and can be stopped                                | [ADR 016](docs/adr/016-assistant-screen.md)                                       |
+| **Errors are not silent**      | A tab that breaks leaves the others alone. The phone keeps a report without any words or amounts, and with the id that finds the request on the servers                                      | [ADR 017](docs/adr/017-error-reports.md)                                          |
 | **App lock**                   | Face, finger or the passcode of the phone. The cover in the app switcher and the clock are a small native module in Swift and Kotlin                                                         | [ADR 009](docs/adr/009-app-lock.md)                                               |
 | **English and Arabic**         | Changed in the app without a restart, and the layout turns with the language                                                                                                                 | [ADR 003](docs/adr/003-language-switch-in-place.md)                               |
 
@@ -198,8 +200,13 @@ Each record says what was chosen, what was turned down and why.
 - [015 A key in the phone signs the exact transfer](docs/adr/015-signing-module.md)
 - [016 The words are the model's, the amounts are the bank's](docs/adr/016-assistant-screen.md)
 - [017 Errors are written down on the phone, without their words](docs/adr/017-error-reports.md)
+- [018 A demo build has the bank inside](docs/adr/018-demo-with-a-bank-inside.md)
 
 ## Run it
+
+**Without a server:** the workflow [Demo](.github/workflows/demo.yml) builds an app that has a small bank inside, for Android and for the iOS simulator. The files are with its last run. More in [Builds](docs/release.md).
+
+**From the code:**
 
 Needs Node 26 (or 24.3 and newer 24), pnpm 10, and Xcode or the Android SDK.
 
@@ -210,7 +217,7 @@ pnpm ios       # or: pnpm android
 
 Both start a development build. The first one downloads a lot, see [Toolchain](docs/TOOLCHAIN.md).
 
-The app signs in to a small mock bank, a Node project of mine (`Moneta-Mock-API`) that is not published yet. Start it first, in its folder:
+The app signs in to a small mock bank, a Node project of mine (`Moneta-Mock-API`) that is not published yet. The app also passes its [live test](src/bootstrap/live-bank.test.ts) against my backend in NestJS, which is not published yet either: `LIVE_BANK_URL=… pnpm test:live`. Start the mock bank first, in its folder:
 
 ```bash
 PORT=3111 npm start
@@ -227,6 +234,8 @@ The demo person is `demo@moneta.test` with the password `moneta-demo-pass`. `EXP
 - A search and a filter are lost when the lock closes. A transfer that was not confirmed stays until the app is closed or the person logs out.
 - The mock bank still takes a transfer without a signature, because the Swift app sends none. A real bank would have to refuse it.
 - A signature proves what the app asked for, not what the person saw. Face ID shows no amount on its sheet.
+- The assistant needs the backend, or the demo. The mock bank has none, and then the app says so.
+- An error report stays on the phone until its owner shares it. A crash in native code is not seen.
 - No certificate pinning, and the file on the phone is not encrypted by the app itself.
 
 ## License

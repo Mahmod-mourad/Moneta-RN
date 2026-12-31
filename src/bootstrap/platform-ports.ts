@@ -9,6 +9,7 @@ import { applyNativeAppearance } from '@/features/settings';
 import { elapsedMs, setPrivacyCover, uncover } from '@modules/moneta-device';
 
 import { bankAddress } from './bank-address';
+import { createBankInApp } from './bank-in-app';
 import type { AppPorts } from './create-app-dependencies';
 import { listenForErrors } from './listen-for-errors';
 import { ownerDevice } from './owner-device';
@@ -31,6 +32,22 @@ const reporting: Pick<AppPorts, 'about' | 'onUncaughtError'> = {
   },
   onUncaughtError: listenForErrors,
 };
+
+/** The demo sends nothing out of the phone, so its address leads nowhere on purpose. */
+const bank = (): Pick<AppPorts, 'bank' | 'isDemo'> =>
+  createBankInApp === null
+    ? {
+        isDemo: false,
+        bank: {
+          baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__),
+          newId: randomUUID,
+          ...(__DEV__ ? { log: writeToConsole } : {}),
+        },
+      }
+    : {
+        isDemo: true,
+        bank: { baseUrl: 'https://demo.invalid', newId: randomUUID, fetch: createBankInApp() },
+      };
 
 /** What the app is started with on a phone. */
 export function createPlatformPorts(): AppPorts {
@@ -70,10 +87,6 @@ export function createPlatformPorts(): AppPorts {
       });
     },
     ...reporting,
-    bank: {
-      baseUrl: bankAddress(process.env.EXPO_PUBLIC_BANK_URL, __DEV__),
-      newId: randomUUID,
-      ...(__DEV__ ? { log: writeToConsole } : {}),
-    },
+    ...bank(),
   };
 }

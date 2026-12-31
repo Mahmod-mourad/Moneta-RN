@@ -5,7 +5,7 @@ import { StyleSheet, type TextInputInstance, View } from 'react-native';
 import { AppText, Button, ScreenContainer, spacing, TextField, useAnnounce } from '@/design-system';
 
 import type { CredentialsProblem } from '../domain/credentials';
-import { useSessionState } from './auth-context';
+import { useAuth, useSessionState } from './auth-context';
 import { SIGN_IN_FAILURE_TEXT, PROBLEM_TEXT } from './messages';
 import { useSignInViewModel } from './use-sign-in-view-model';
 
@@ -15,6 +15,7 @@ const isAboutEmail = (problem: CredentialsProblem) =>
 function Heading() {
   const { t } = useTranslation();
   const state = useSessionState();
+  const note = useAuth().isDemo ? t('auth.signIn.demo') : t('auth.signIn.note');
   const hasExpired = state.status === 'signedOut' && state.reason === 'expired';
   const expired = hasExpired ? t('auth.signIn.expired') : undefined;
   useAnnounce(expired);
@@ -23,9 +24,7 @@ function Heading() {
       <AppText variant="largeTitle" accessibilityRole="header">
         {t('auth.signIn.title')}
       </AppText>
-      <AppText tone={hasExpired ? 'textPrimary' : 'textSecondary'}>
-        {expired ?? t('auth.signIn.note')}
-      </AppText>
+      <AppText tone={hasExpired ? 'textPrimary' : 'textSecondary'}>{expired ?? note}</AppText>
     </View>
   );
 }
