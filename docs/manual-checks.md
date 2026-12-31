@@ -44,3 +44,4 @@ What a simulator, an emulator and automated tests cannot answer. Nothing here ha
 - [ ] Switch the phone off while it sends, for real. After the start the question is still there.
 - [ ] A phone call or a message over the sheet of the fingerprint: nothing is sent.
 - [ ] VoiceOver and TalkBack through a whole transfer, in English and in Arabic: the amount, the name and the result are heard once. The IBAN is read letter by letter, and the mark on the tab says what it means.
+- [ ] The form, the review and the result with the phone on its side: everything can be reached, and Confirm is not hidden.
