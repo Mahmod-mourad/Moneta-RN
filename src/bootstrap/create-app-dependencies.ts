@@ -16,18 +16,38 @@ import {
   renewSession,
 } from '@/features/auth';
 import { createSettings, type Settings, type SettingsPorts } from '@/features/settings';
-import { type AccountSource, createTransactions, type Transactions } from '@/features/transactions';
+import {
+  type AccountSource,
+  createTransactions,
+  type Transactions,
+  transactionsKeys,
+} from '@/features/transactions';
+import {
+  createTransfers,
+  type SentTransferFile,
+  type TransferAccounts,
+  type Transfers,
+  type TransferSigner,
+  transfersKeys,
+} from '@/features/transfers';
 import { createI18n } from '@/i18n/create-i18n';
 
 import { followLanguage } from './follow-language';
 
 /** What the platform has to give. Tests give fakes. */
 export interface AppPorts
-  extends SettingsPorts, Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord'> {
+  extends
+    SettingsPorts,
+    Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord' | 'hasOpenTransfer'> {
   /** The bank. A test also gives the server that answers. */
   bank: Pick<ApiClientOptions, 'baseUrl' | 'newId' | 'log' | 'fetch'>;
   /** Where the saved data of the person is kept. */
   personFile: DatabaseFile;
+  /** Where a transfer without an answer is kept. Apart from `personFile`: see ADR 013. */
+  sentTransferFile: SentTransferFile;
+  /** The key that approves transfers. */
+  signer: TransferSigner;
+  isOnline: () => boolean;
   applyDirection: (direction: Direction) => void;
   /** Calls back each time the app comes back to the front. */
   onForeground: (listener: () => void) => void;
@@ -37,6 +57,7 @@ export interface AppDependencies {
   auth: Auth;
   accounts: Accounts;
   transactions: Transactions;
+  transfers: Transfers;
   queries: QueryClient;
   settings: Settings;
   i18n: i18n;
@@ -45,7 +66,12 @@ export interface AppDependencies {
 /** In the store that goes away with the app, unlike the Keychain of iOS. */
 const INSTALLED = 'installed';
 
-function startAuth(ports: AppPorts, queries: QueryClient, people: PersonDatabase, texts: i18n) {
+function startAuth(
+  ports: AppPorts & Pick<AuthPorts, 'hasOpenTransfer'>,
+  queries: QueryClient,
+  people: PersonDatabase,
+  texts: i18n,
+) {
   const isKnown = forgetOldInstallation(ports.secrets, {
     exists: () => ports.storage.get(INSTALLED) !== null,
     write: () => {
@@ -79,8 +105,11 @@ function startAuth(ports: AppPorts, queries: QueryClient, people: PersonDatabase
   return { auth, send: client.send };
 }
 
-/** What Transactions has to know about the accounts, which belong to another feature. */
-function accountSource(accounts: Accounts, queries: QueryClient): AccountSource {
+/** What other features have to know about the accounts. */
+function accountSource(
+  accounts: Accounts,
+  queries: QueryClient,
+): { feed: AccountSource; transfers: TransferAccounts } {
   const saved = async () => {
     const overview = await accounts.overview();
     return (
@@ -94,27 +123,52 @@ function accountSource(accounts: Accounts, queries: QueryClient): AccountSource 
       }
     );
   };
-  return {
-    saved,
-    refresh: async (signal) => {
-      await accounts.refresh(signal);
-      void queries.invalidateQueries({ queryKey: accountsKeys.saved });
-      const known = await saved();
-      if (known === null) throw new Error('The accounts were asked for and not saved');
-      return known;
-    },
+  const refresh = async (signal?: AbortSignal) => {
+    await accounts.refresh(signal);
+    void queries.invalidateQueries({ queryKey: accountsKeys.saved });
+    const known = await saved();
+    if (known === null) throw new Error('The accounts were asked for and not saved');
+    return known;
   };
+  return { feed: { saved, refresh }, transfers: { saved: accounts.overview, refresh } };
 }
 
-/** The features that show what the bank knows about the person. */
-function startBanking(send: Send, queries: QueryClient, people: PersonDatabase) {
-  const sources = { send, database: people.current, now: () => new Date() };
-  const accounts = createAccounts(sources);
-  const transactions = createTransactions({
-    ...sources,
-    accounts: accountSource(accounts, queries),
+/** Money moved: what is on the screen asks again now, and the rest when it is opened. */
+function balancesChanged(queries: QueryClient): void {
+  for (const { refresh } of [accountsKeys, transactionsKeys, transfersKeys]) {
+    void queries.invalidateQueries({ queryKey: refresh });
+  }
+}
+
+/** Whoever is signed in has one transfer at a time, and nobody else sees it. */
+function followSession({ session }: Auth, { flow }: Transfers): void {
+  session.subscribe(() => {
+    const state = session.getState();
+    if (state.status === 'signedIn') flow.open(state.profile.id);
+    if (state.status === 'signedOut') flow.close({ isLogOut: state.reason === 'loggedOut' });
   });
-  return { accounts, transactions };
+}
+
+/** The features that show what the bank knows about the person, and move their money. */
+function startBanking(send: Send, ports: AppPorts, queries: QueryClient, people: PersonDatabase) {
+  const now = () => new Date();
+  const sources = { send, database: people.current, now };
+  const accounts = createAccounts(sources);
+  const known = accountSource(accounts, queries);
+  const transactions = createTransactions({ ...sources, accounts: known.feed });
+  const transfers = createTransfers({
+    send,
+    now,
+    accounts: known.transfers,
+    sentFile: ports.sentTransferFile,
+    signer: ports.signer,
+    isOnline: ports.isOnline,
+    newKey: ports.bank.newId,
+    onBalancesChanged: () => {
+      balancesChanged(queries);
+    },
+  });
+  return { accounts, transactions, transfers };
 }
 
 export function createAppDependencies(ports: AppPorts): AppDependencies {
@@ -122,7 +176,14 @@ export function createAppDependencies(ports: AppPorts): AppDependencies {
   const people = new PersonDatabase(ports.personFile);
   const settings = createSettings(ports);
   const texts = createI18n(settings.language());
-  const { auth, send } = startAuth(ports, queries, people, texts);
+  const { auth, send } = startAuth(
+    { ...ports, hasOpenTransfer: () => banking.transfers.flow.hasOpenTransfer() },
+    queries,
+    people,
+    texts,
+  );
+  const banking = startBanking(send, ports, queries, people);
+  followSession(auth, banking.transfers);
   followLanguage({
     language: () => settings.language(),
     onMayHaveChanged: (listener) => {
@@ -132,5 +193,5 @@ export function createAppDependencies(ports: AppPorts): AppDependencies {
     texts,
     applyDirection: ports.applyDirection,
   });
-  return { auth, ...startBanking(send, queries, people), queries, settings, i18n: texts };
+  return { auth, ...banking, queries, settings, i18n: texts };
 }

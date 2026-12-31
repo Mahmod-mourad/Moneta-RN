@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { getLocales } from 'expo-localization';
 import Storage from 'expo-sqlite/kv-store';
@@ -11,6 +12,8 @@ import type { AppPorts } from './create-app-dependencies';
 import { ownerDevice } from './owner-device';
 import { personFile } from './person-file';
 import { secrets } from './secrets';
+import { sentTransferFile } from './sent-transfer-file';
+import { signer } from './signer';
 import { writeToConsole } from './write-to-console';
 
 const onAppState = (wanted: AppStateStatus) => (listener: () => void) => {
@@ -44,6 +47,9 @@ export function createPlatformPorts(): AppPorts {
     },
     secrets,
     personFile,
+    sentTransferFile,
+    signer,
+    isOnline: () => onlineManager.isOnline(),
     owner: ownerDevice,
     elapsedMs,
     coverInAppSwitcher: (isOn) => void setPrivacyCover(isOn),

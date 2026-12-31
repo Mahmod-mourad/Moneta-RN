@@ -12,6 +12,7 @@ import {
 export { FilterProvider } from './presentation/filter-context';
 export { FilterScreen } from './presentation/FilterScreen';
 export { TransactionScreen } from './presentation/TransactionScreen';
+export { transactionsKeys } from './presentation/transactions-keys';
 export { TransactionsProvider } from './presentation/transactions-context';
 export { TransactionsScreen } from './presentation/TransactionsScreen';
 export type { AccountSource } from './service/transactions-service';

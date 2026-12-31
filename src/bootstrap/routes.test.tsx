@@ -43,10 +43,12 @@ it('says that a transaction from a link is not on this phone', async () => {
   expect(await screen.findByText('Not on this phone')).toBeOnTheScreen();
 });
 
-it('shows an honest empty screen for what does not exist yet', async () => {
+it('opens the transfer form with the account of the person, and the currencies over it', async () => {
   await renderRouter('src/app', { initialUrl: '/transfer' });
-  expect(screen.getByTestId('screen-transfer')).toBeOnTheScreen();
-  expect(screen.getByRole('header', { name: 'Transfers are not available' })).toBeOnTheScreen();
+  expect(await screen.findByTestId('transfer-from-a1')).toHaveTextContent(/Main.*10\.50/);
+  await fireEvent.press(screen.getByTestId('transfer-currency'));
+  await fireEvent.press(await screen.findByTestId('currency-USD'));
+  expect(await screen.findByTestId('transfer-currency')).toHaveTextContent('USD');
 });
 
 it('shows Settings in its tab', async () => {
