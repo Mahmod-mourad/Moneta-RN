@@ -79,9 +79,12 @@ appId: com.moneta.rn.demo
     when:
       true: ${LANGUAGE == 'ar'}
     commands:
-      - tapOn: 'الرئيسية'
-- assertVisible:
-    id: 'account-acc_main'
+      # Started again: the examples are there only while nothing was asked, and nobody has to sign in.
+      - launchApp
+- extendedWaitUntil:
+    visible:
+      id: 'account-acc_main'
+    timeout: 60000
 - takeScreenshot: '${LANGUAGE}-5-home'
 - tapOn:
     id: 'open-assistant'
