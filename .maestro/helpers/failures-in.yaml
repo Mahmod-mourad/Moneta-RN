@@ -13,6 +13,11 @@ appId: com.moneta.rn
       id: 'transfer-continue'
 - tapOn:
     id: 'transfer-continue'
+- extendedWaitUntil:
+    visible: 'Enter the name of the recipient.|أدخل اسم المستلم.'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: '${LANGUAGE}-00-empty-form'
 # The first wrong field has the keyboard. Enter goes to the IBAN, and there it closes the keyboard.
 - pressKey: Enter
