@@ -58,6 +58,7 @@ const RESERVED_HEADERS = new Set([
   'host',
   'content-length',
   'cache-control',
+  'traceparent',
 ]);
 
 const invalid = () => new ApiError({ kind: 'invalidRequest' });
@@ -94,6 +95,19 @@ function bodyOf({ method, body }: ApiRequest<unknown>): string | null {
   return JSON.stringify(body);
 }
 
+/**
+ * The W3C header that begins a trace on the phone. The servers go on with it, so the id in a log
+ * line here finds everything they did for this request. It holds the digits of the request id, and
+ * each request has a new one, so it cannot follow a person.
+ */
+function traceOf(id: string): { readonly traceparent?: string } {
+  const trace = id.replaceAll('-', '').toLowerCase();
+  // An id that is not a UUID begins no trace: a made-up one would be worse than none.
+  if (!/^(?!0{32})[0-9a-f]{32}$/.test(trace)) return {};
+  // Version, trace, the step on the phone, and "please keep it".
+  return { traceparent: `00-${trace}-${trace.slice(16)}-01` };
+}
+
 /** Throws `invalidRequest` for anything that cannot be sent as it is meant. */
 export function buildRequest(request: ApiRequest<unknown>, setup: WireSetup): WireRequest {
   try {
@@ -110,6 +124,7 @@ export function buildRequest(request: ApiRequest<unknown>, setup: WireSetup): Wi
         // The phone has a cache of its own, and log out does not clear it.
         'Cache-Control': 'no-store',
         'X-Request-ID': setup.id,
+        ...traceOf(setup.id),
         ...(body === null ? {} : { 'Content-Type': 'application/json' }),
       },
       body,

@@ -82,6 +82,24 @@ describe('the body', () => {
   });
 });
 
+describe('the trace', () => {
+  const traceparent = (id: string) =>
+    buildRequest(
+      { method: 'GET', path: ['me'], parse: () => null },
+      { baseUrl: 'http://bank.test', id, timeoutMs: 1 },
+    ).headers['traceparent'];
+
+  it('begins with the digits of the request id', () => {
+    expect(traceparent('0B2F6C1E-1111-4222-8333-444455556666')).toBe(
+      '00-0b2f6c1e111142228333444455556666-8333444455556666-01',
+    );
+  });
+
+  it.each(['id-1', '', '00000000-0000-0000-0000-000000000000'])('is left out for %j', (id) => {
+    expect(traceparent(id)).toBeUndefined();
+  });
+});
+
 describe('the headers', () => {
   it('takes one of the caller', () => {
     expect(build({ method: 'POST', headers: { 'Idempotency-Key': 'k-1' } }).headers).toEqual({
@@ -92,12 +110,17 @@ describe('the headers', () => {
     });
   });
 
-  it.each(['Authorization', 'authorization', 'CONTENT-TYPE', 'Host', 'x-request-id', 'Accept'])(
-    'keeps %s for the client',
-    (name) => {
-      expect(refusal({ headers: { [name]: 'x' } })).toBe('invalidRequest');
-    },
-  );
+  it.each([
+    'Authorization',
+    'authorization',
+    'CONTENT-TYPE',
+    'Host',
+    'x-request-id',
+    'Accept',
+    'traceparent',
+  ])('keeps %s for the client', (name) => {
+    expect(refusal({ headers: { [name]: 'x' } })).toBe('invalidRequest');
+  });
 
   it.each([
     ['Idempotency-Key', 'a\r\nAuthorization: Bearer x'],
