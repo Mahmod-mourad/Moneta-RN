@@ -1,7 +1,7 @@
 # 019: What a person writes is saved first, sent later, and joined field by field
 
 **Date:** 2026-12-31
-**Status:** Accepted. Tested on real SQLite with Jest and against the running mock bank. Not yet tried in airplane mode on a device.
+**Status:** Accepted. Tested on real SQLite with Jest and against the running mock bank. Tried in airplane mode on an Android emulator (`.maestro/notes.yaml`): written, app closed and opened, sent when the network was back. Not tried on a real phone.
 
 ## Context
 

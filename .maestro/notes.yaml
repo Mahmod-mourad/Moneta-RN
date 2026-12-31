@@ -1,5 +1,6 @@
-# A note that is written without a network. It goes to the bank by
-# itself when the network is back. For Android only: the simulator has the network of this Mac.
+# A note that is written without a network. It is still there after the app was closed, and goes to
+# the bank by itself when the network is back. For Android only: the simulator has the network of
+# this Mac.
 appId: com.moneta.rn
 onFlowComplete:
   - runScript:
@@ -38,10 +39,31 @@ onFlowComplete:
     visible: '.*goes to your bank when there is a connection.*'
     timeout: 15000
 - takeScreenshot: '1-waiting'
+- killApp
+- runScript:
+    file: helpers/bank-has-note.js
+    env: { NOTE: '${output.note}', HAS: 'false' }
+- runFlow: launch.yaml
+- tapOn: 'Transactions'
+- extendedWaitUntil:
+    visible:
+      id: 'transaction-tx_.*'
+    timeout: 30000
+- tapOn:
+    id: 'transaction-tx_.*'
+    index: 0
+- scrollUntilVisible:
+    element: '.*goes to your bank when there is a connection.*'
+    timeout: 30000
+- assertVisible: '${output.note}.*'
+- takeScreenshot: '2-waiting-after-restart'
 - runScript:
     file: helpers/offline.js
     env: { IS_ONLINE: 'true' }
 - extendedWaitUntil:
     visible: 'Saved with your bank.*'
     timeout: 60000
-- takeScreenshot: '2-saved'
+- takeScreenshot: '3-saved'
+- runScript:
+    file: helpers/bank-has-note.js
+    env: { NOTE: '${output.note}', HAS: 'true' }
