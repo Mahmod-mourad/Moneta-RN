@@ -4,5 +4,5 @@ appId: com.moneta.rn
 - extendedWaitUntil:
     visible:
       id: 'nothing-has-this-name'
-    timeout: 62000
+    timeout: 92000
     optional: true

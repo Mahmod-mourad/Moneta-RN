@@ -1,5 +1,5 @@
 # Everything that can go wrong with a transfer, with the words for it, in both languages. Needs a
-# mock bank that was started with QUOTE_TTL_SECONDS=60, for the price that runs out.
+# mock bank that was started with QUOTE_TTL_SECONDS=90, for the price that runs out.
 appId: com.moneta.rn
 onFlowComplete:
   - runScript: helpers/bank-as-new.js
