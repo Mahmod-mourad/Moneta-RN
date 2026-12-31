@@ -1,0 +1,15 @@
+# From the filled form to the review, also on a phone without a face or a finger.
+appId: com.moneta.rn
+---
+# With large text the button starts out behind the glass tab bar of iOS, where a tap hits the bar.
+- scroll
+- scrollUntilVisible:
+    element:
+      id: 'transfer-continue'
+    timeout: 90000
+- tapOn:
+    id: 'transfer-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-head'
+    timeout: 30000
