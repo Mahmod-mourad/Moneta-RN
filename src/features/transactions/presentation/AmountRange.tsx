@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { readSize } from '@/core/amount-input';
 import { type Currency, Money } from '@/core/money';
 import { AppText, spacing, TextField } from '@/design-system';
 
-import { readSize } from '../domain/amount-input';
 import { useFilter } from './filter-context';
 
 interface SizeFieldProps {
