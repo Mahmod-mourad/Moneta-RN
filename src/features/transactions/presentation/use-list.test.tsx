@@ -24,11 +24,23 @@ const idOf = ({ at, id }: TestRow) => id ?? `a-${String(at).padStart(3, '0')}`;
 /** Lets everything end that needs no more than this phone and an answer of the bank. */
 const moment = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
 
+<<<<<<< HEAD
 /** The list itself does not ask for them. */
 const NO_NOTES = {} as Notes;
 
 /** The rows of the bank, `pageSize` of them on this phone. */
 async function start(rows: readonly TestRow[], pageSize = 1000) {
+=======
+/**
+ * The rows of the bank, `pageSize` of them on this phone. A test that ends with an empty list says
+ * that the bank has no older ones (`null`), as the app would. Otherwise it is asked without end.
+ */
+async function start(
+  rows: readonly TestRow[],
+  pageSize = 1000,
+  horizon: Date | null = new Date(0),
+) {
+>>>>>>> module/05-release
   const feed = createTestFeed({ pageSize });
   feed.bank.rows = { a: rows };
   await feed.repository.refresh(['a']);
@@ -53,7 +65,7 @@ async function start(rows: readonly TestRow[], pageSize = 1000) {
   const { result, rerender } = await renderHook(
     (source: ListSource) => {
       const shown = useList(source);
-      return { list: shown, older: useOlder(shown, new Date(0)) };
+      return { list: shown, older: useOlder(shown, horizon) };
     },
     { wrapper, initialProps: FEED },
   );
@@ -107,7 +119,7 @@ it('is whole again after something changed, although the end came near meanwhile
 });
 
 it('never has the rows of one filter under another', async () => {
-  const { reading, rerender, ids, has } = await start(newestFirst(3));
+  const { reading, rerender, ids, has } = await start(newestFirst(3), 1000, null);
   await has(3);
   let read = () => {};
   reading.hold = new Promise((resolve) => (read = resolve));
@@ -121,14 +133,15 @@ it('never has the rows of one filter under another', async () => {
 });
 
 it('keeps the rows until those of the next answer are read, and needs nothing meanwhile', async () => {
-  const { reading, result, rerender, ids, has, asked } = await start(newestFirst(3));
+  const { reading, result, rerender, ids, has, asked } = await start(newestFirst(3), 1000, null);
   await has(3);
   let read = () => {};
   reading.hold = new Promise((resolve) => (read = resolve));
   await rerender({ ...FEED, search: { in: 'saved', text: 'a-', answeredAt: 1 } });
   await moment();
   expect(ids()).toHaveLength(3);
-  expect(result.current.older.canLoad).toBe(false);
+  // So the end of the old rows does not lead to the bank.
+  expect(result.current.list.hasAllSaved).toBe(false);
   await act(() => {
     result.current.older.nearEnd();
   });
