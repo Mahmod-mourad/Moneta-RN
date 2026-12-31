@@ -27,7 +27,9 @@ it('tells the phone in words what is being approved', async () => {
   await screen.findByTestId('transfer-pending');
   expect(signer.prompts[0]).toEqual({
     title: 'Approve transfer',
-    detail: expect.stringMatching(/€25\.00 to Sam Weber, .*DE84 3704 0044 0000 0000 03/) as string,
+    detail: expect.stringMatching(
+      /€25\.00 to .Sam Weber., .*DE84 3704 0044 0000 0000 03/,
+    ) as string,
     cancel: 'Cancel',
   });
 });

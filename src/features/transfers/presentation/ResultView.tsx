@@ -50,9 +50,9 @@ export function UnknownView({ review }: { review: TransferReview }) {
         title={t('transfer.status.unknown')}
         note={t('transfer.status.unknownNote')}
       />
-      <FlowNotices />
       <ReviewPaper review={review} />
       <View style={styles.actions}>
+        <FlowNotices />
         <Button
           testID="transfer-check"
           title={t('transfer.status.check')}

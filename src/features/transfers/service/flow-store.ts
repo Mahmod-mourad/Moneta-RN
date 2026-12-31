@@ -17,6 +17,8 @@ export type FlowNotice =
         | 'changedWhileConfirming'
         | 'balanceChanged'
         | 'quoteExpired'
+        /** The old price is gone, and the bank gave no other one. */
+        | 'noNewPrice'
         | 'checkTransactions'
         | 'statusUnavailable';
     };

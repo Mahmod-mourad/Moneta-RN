@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TextInputInstance } from 'react-native';
 
 import type { Currency } from '@/core/money';
 
 import { emptyDraft, type TransferDraft } from '../domain/transfer-draft';
-import type { TransferField } from '../domain/transfer-rules';
 import type { TransferState } from '../domain/transfer-state';
 import type { TransferAccount } from '../service/ports';
 import { useFlowState, useTransfers } from './transfers-context';
@@ -36,12 +36,20 @@ export function useDraft(accounts: readonly TransferAccount[]) {
   };
 }
 
+/** From the top of the form to its end. */
+const FIELDS = ['name', 'iban', 'amount', 'reference'] as const;
+type TextFieldName = (typeof FIELDS)[number];
+
 export function useTransferForm(accounts: readonly TransferAccount[]) {
   const { t } = useTranslation();
   const { flow } = useTransfers();
   const { issues, isBusy } = useFlowState();
   const { draft, change } = useDraft(accounts);
   const [tries, setTries] = useState(0);
+  const inputs = useRef<Partial<Record<TextFieldName, TextInputInstance | null>>>({});
+  const goTo = (field: TextFieldName | undefined) => {
+    if (field !== undefined) inputs.current[field]?.focus();
+  };
   return {
     draft,
     change,
@@ -49,15 +57,22 @@ export function useTransferForm(accounts: readonly TransferAccount[]) {
       const currency: Currency = balance.currency;
       change({ fromAccountId: id, currency });
     },
-    /** What a text field needs to say that it is wrong. */
-    errorOf: (field: TransferField) => {
+    goTo,
+    /** What a text field needs to say that it is wrong, and to be found then. */
+    propsOf: (field: TextFieldName) => {
       const issue = issues[field];
-      return { error: issue && t(ISSUE_TEXT[issue]), tries };
+      const ref = (input: TextInputInstance | null) => {
+        inputs.current[field] = input;
+      };
+      return { ref, error: issue && t(ISSUE_TEXT[issue]), tries };
     },
     isBusy,
     submit: () => {
       setTries((count) => count + 1);
       void flow.review(draft);
+      // The check is done by now, the price is not. A field above the screen would be missed.
+      const wrong = flow.getState().issues;
+      goTo(FIELDS.find((field) => wrong[field] !== undefined));
     },
   };
 }

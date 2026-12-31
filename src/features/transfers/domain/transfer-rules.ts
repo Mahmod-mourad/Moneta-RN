@@ -48,6 +48,26 @@ function nameIssue(name: string): FieldIssue | null {
   return isTooLong(name, LONGEST_NAME) ? 'nameInvalid' : null;
 }
 
+const PARTS: Record<TransferField, readonly (keyof TransferDraft)[]> = {
+  account: ['fromAccountId'],
+  amount: ['amountText', 'currency'],
+  name: ['recipientName'],
+  iban: ['ibanText'],
+  reference: ['reference'],
+};
+
+/** What was said about a field does not count any more once somebody changes it. */
+export function withoutCorrected(
+  issues: FieldIssues,
+  before: TransferDraft,
+  after: TransferDraft,
+): FieldIssues {
+  const kept = Object.entries(issues).filter(([field]) =>
+    PARTS[field as TransferField].every((part) => before[part] === after[part]),
+  );
+  return Object.fromEntries(kept);
+}
+
 export function checkTransfer(draft: TransferDraft): Checked {
   const amount = checkAmount(draft);
   const recipientName = clean(draft.recipientName);

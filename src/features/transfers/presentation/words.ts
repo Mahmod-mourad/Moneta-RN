@@ -57,6 +57,7 @@ const PLAIN_NOTICE_TEXT = {
   changedWhileConfirming: 'transfer.notice.changed',
   balanceChanged: 'transfer.notice.balanceChanged',
   quoteExpired: 'transfer.notice.quoteExpired',
+  noNewPrice: 'transfer.notice.noNewPrice',
   checkTransactions: 'transfer.notice.checkTransactions',
   statusUnavailable: 'transfer.notice.statusUnavailable',
 } as const;
@@ -81,7 +82,18 @@ export function useNoticeWords(): (notice: FlowNotice) => string {
 }
 
 const LEFT_TO_RIGHT = '\u2066';
+const AS_IT_IS = '\u2068';
 const END = '\u2069';
 
 /** Account numbers and rates run from left to right, also between Arabic words. */
 export const inLatin = (text: string): string => `${LEFT_TO_RIGHT}${text}${END}`;
+
+/** A name inside a sentence. Without it the last dot or bracket of a Latin name jumps in Arabic. */
+export const apart = (name: string): string => `${AS_IT_IS}${name}${END}`;
+
+/** For a screen reader, which would read "3704" as a number. Nobody can compare that with a paper. */
+export const spelled = (groups: string): string =>
+  groups
+    .split(' ')
+    .map((group) => Array.from(group).join(' '))
+    .join(', ');

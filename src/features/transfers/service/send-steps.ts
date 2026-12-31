@@ -40,7 +40,8 @@ async function priceChanged(
   const { draft, transfer } = confirmed.review;
   const quote = await tools.bank.quote(transfer, turn.visit.signal).catch(() => null);
   const review = quote === null ? null : { draft, transfer, quote };
-  turn.apply({ type: 'conflicted', review }, { notice: { kind } });
+  const notice = { kind: review === null ? ('noNewPrice' as const) : kind };
+  turn.apply({ type: 'conflicted', review }, { notice });
   tools.onBalancesChanged();
 }
 

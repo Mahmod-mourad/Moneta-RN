@@ -3,7 +3,7 @@ import { Notice } from '@/design-system';
 import { useFlowState } from './transfers-context';
 import { useNoticeWords } from './words';
 
-/** What the person has to know about the transfer, above what is on the screen. */
+/** What the person has to know about the transfer. It belongs above the button that it is about. */
 export function FlowNotices() {
   const { notice } = useFlowState();
   const words = useNoticeWords();

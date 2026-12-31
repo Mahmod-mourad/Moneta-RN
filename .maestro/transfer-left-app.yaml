@@ -1,0 +1,47 @@
+# The app is left between "Confirm" and the sheet. No sheet comes up over the home screen, the tab is
+# not stuck, and the next try works.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/clear-faults.js
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- runFlow:
+    file: helpers/fill-transfer.yaml
+    env: { AMOUNT: '17.00' }
+- waitForAnimationToEnd
+- runScript: helpers/slow-keys.js
+- tapOn:
+    id: 'transfer-confirm'
+    retryTapIfNoChange: false
+- pressKey: Home
+# Longer than the bank needs, so that the sheet would be there by now.
+- extendedWaitUntil:
+    visible: 'never there'
+    timeout: 7000
+    optional: true
+- takeScreenshot: 'home-screen'
+- runScript: helpers/clear-faults.js
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-notice-notApproved'
+    timeout: 15000
+- takeScreenshot: 'left-while-confirming'
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 0 }
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: helpers/owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-pending|transfer-completed|transfer-failed'
+    timeout: 30000
+- runScript:
+    file: helpers/count-transfers.js
+    env: { COUNT: 1 }
+- tapOn:
+    id: 'transfer-new'

@@ -1,0 +1,62 @@
+# Android. Before it: send one transfer, then add one more finger in the settings of the emulator.
+# The key is dead, and the bank takes a new one only with the password.
+appId: com.moneta.rn
+onFlowComplete:
+  - runScript: helpers/bank-as-new.js
+---
+- runScript: helpers/bank-as-new.js
+- runFlow: launch.yaml
+- tapOn: 'Settings|الإعدادات'
+- tapOn:
+    id: 'language-en'
+- tapOn: 'Transfer'
+- tapOn:
+    id: 'transfer-amount'
+- inputText: '17.00'
+- tapOn:
+    id: 'transfer-name'
+- inputText: 'Sam Weber'
+- pressKey: Enter
+- inputText: 'DE89370400440532013000'
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: 'transfer-continue'
+- tapOn:
+    id: 'transfer-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-set-up'
+    timeout: 30000
+- takeScreenshot: 'new-finger'
+- assertNotVisible:
+    id: 'transfer-confirm'
+- tapOn:
+    id: 'transfer-password'
+- inputText: 'not-it'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'The password is wrong.'
+    timeout: 20000
+- takeScreenshot: 'wrong-password'
+- tapOn:
+    id: 'transfer-password'
+- eraseText: 10
+- inputText: 'moneta-demo-pass'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-confirm'
+    timeout: 30000
+- tapOn:
+    id: 'transfer-confirm'
+- runScript: helpers/owner.js
+- extendedWaitUntil:
+    visible:
+      id: 'transfer-pending|transfer-completed|transfer-failed'
+    timeout: 30000
+- tapOn:
+    id: 'transfer-new'
+- tapOn: 'Settings'
+- tapOn:
+    id: 'language-system'

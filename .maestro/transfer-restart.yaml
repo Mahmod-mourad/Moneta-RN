@@ -37,7 +37,8 @@ onFlowComplete:
 - killApp
 - runFlow: launch.yaml
 - takeScreenshot: '2-mark-on-the-tab'
-- tapOn: 'Transfer'
+# While it is marked, the tab says so in its name on iOS.
+- tapOn: 'Transfer(, .*)?'
 - extendedWaitUntil:
     visible:
       id: 'transfer-unknown'
@@ -46,7 +47,7 @@ onFlowComplete:
 - runScript: helpers/clear-faults.js
 - killApp
 - runFlow: launch.yaml
-- tapOn: 'Transfer'
+- tapOn: 'Transfer(, .*)?'
 - extendedWaitUntil:
     visible:
       id: 'transfer-pending|transfer-completed|transfer-failed'
@@ -76,7 +77,7 @@ onFlowComplete:
 - killApp
 - runScript: helpers/clear-faults.js
 - runFlow: launch.yaml
-- tapOn: 'Transfer'
+- tapOn: 'Transfer(, .*)?'
 - extendedWaitUntil:
     visible:
       id: 'transfer-unknown'

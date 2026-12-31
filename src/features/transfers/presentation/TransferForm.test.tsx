@@ -44,7 +44,7 @@ it('names every wrong field and asks the bank for nothing', async () => {
 it('gets a price and shows what will be sent', async () => {
   await showReview();
   expect(screen.getByTestId('transfer-head')).toHaveTextContent(
-    /€25\.00.*To Sam Weber.*DE84 3704 0044 0000 0000 03/,
+    /€25\.00.*To .Sam Weber.*DE84 3704 0044 0000 0000 03/,
   );
   expect(screen.getByTestId('transfer-debit')).toHaveTextContent(/€25\.00/);
 });

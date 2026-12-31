@@ -102,7 +102,8 @@
     "home": "Home",
     "transactions": "Transactions",
     "transfer": "Transfer",
-    "settings": "Settings"
+    "settings": "Settings",
+    "transferOpen": "Transfer, one has no answer yet"
   },
   "transactions": {
     "loading": "Loading your transactions",
@@ -235,7 +236,8 @@
       "confirm": "Confirm and send",
       "edit": "Change",
       "cancel": "Cancel transfer",
-      "developmentKey": "Development build: this simulator keeps the signing key in software. A release build refuses that."
+      "developmentKey": "Development build: this simulator keeps the signing key in software. A release build refuses that.",
+      "sending": "Sending your transfer"
     },
     "setUp": {
       "newKey": "Approve transfers on this phone",
@@ -268,7 +270,8 @@
       "balanceChanged": "Your balance changed, so the bank gave a new price. Look at it, then confirm again.",
       "quoteExpired": "The price ran out. This is a new one. Look at it, then confirm again.",
       "checkTransactions": "Nobody can say any more whether your last transfer arrived. Look in your transactions before you send it again.",
-      "statusUnavailable": "The bank could not be asked. Check your connection, then try again."
+      "statusUnavailable": "The bank could not be asked. Check your connection, then try again.",
+      "noNewPrice": "The old price does not count any more. Nothing was sent. Tap Continue to get a new one."
     },
     "noAnswer": {
       "timeout": "The bank did not answer in time.",
@@ -285,8 +288,8 @@
       "pendingNote": "The bank has your transfer. You can leave this screen, and it shows in your transactions.",
       "completed": "Sent",
       "completedNote": "The money has arrived.",
-      "declined": "The bank declined it",
-      "declinedNote": "The money is back in your account.",
+      "declined": "The transfer did not go through",
+      "declinedNote": "The bank turned it down after it was sent. The money is back in your account.",
       "cancelled": "Transfer cancelled",
       "cancelledNote": "Nothing was sent.",
       "startOver": "New transfer"

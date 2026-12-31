@@ -33,7 +33,7 @@ afterEach(() => {
 
 it.each([
   ['completed', /Sent.*The money has arrived/],
-  ['failed', /The bank declined it.*The money is back in your account/],
+  ['failed', /did not go through.*The money is back in your account/],
 ] as const)('follows it until the bank has settled it: %s', async (end, words) => {
   const { settle, questions, phone } = await showPending();
   await wait(1100);

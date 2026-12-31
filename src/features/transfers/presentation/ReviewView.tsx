@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { formatMoney } from '@/core/format-money';
-import { Button, Notice, spacing } from '@/design-system';
+import { Button, Notice, spacing, useAnnounce } from '@/design-system';
 import { FAILURE_TEXT } from '@/i18n/failure-text';
 import { useLanguage } from '@/i18n/use-language';
 
@@ -13,7 +13,7 @@ import { FlowNotices } from './FlowNotices';
 import { SetUpApproval } from './SetUpApproval';
 import { ReviewPaper } from './TransferPaper';
 import { useFlowState, useTransfers } from './transfers-context';
-import { inLatin, SIGNER_TEXT } from './words';
+import { apart, inLatin, SIGNER_TEXT } from './words';
 
 /** What the sheet of the phone says. */
 function usePrompt() {
@@ -23,7 +23,7 @@ function usePrompt() {
     title: t('transfer.sheet.title'),
     detail: t('transfer.sheet.detail', {
       amount: formatMoney(quote.amount, language),
-      name: transfer.recipientName,
+      name: apart(transfer.recipientName),
       iban: inLatin(groupIban(transfer.iban)),
     }),
     cancel: t('transfer.sheet.cancel'),
@@ -50,7 +50,13 @@ function Approve() {
   const { t } = useTranslation();
   const { flow } = useTransfers();
   const { readiness } = useFlowState();
-  const again = { title: t('failure.retry'), onPress: () => void flow.prepare() };
+  const [isLooking, setLooking] = useState(false);
+  const look = async () => {
+    setLooking(true);
+    await flow.prepare();
+    setLooking(false);
+  };
+  const again = { title: t('failure.retry'), loading: isLooking, onPress: () => void look() };
   if (readiness === null) return <Confirm />;
   switch (readiness.status) {
     case 'needsPassword':
@@ -81,15 +87,19 @@ function Approve() {
 export function ReviewView({ review }: { review: TransferReview }) {
   const { t } = useTranslation();
   const { flow } = useTransfers();
-  const { isBusy } = useFlowState();
+  const { isBusy, transfer } = useFlowState();
+  const prompt = usePrompt();
+  useAnnounce(prompt(review).detail);
+  useAnnounce(transfer.status === 'submitting' ? t('transfer.review.sending') : undefined);
   useEffect(() => {
     void flow.prepare();
   }, [flow]);
   return (
     <>
-      <FlowNotices />
       <ReviewPaper review={review} />
       <View style={styles.actions}>
+        {/* Here and not at the top: with large text the top is off the screen at "Confirm". */}
+        <FlowNotices />
         <Approve />
         <Button
           testID="transfer-edit"

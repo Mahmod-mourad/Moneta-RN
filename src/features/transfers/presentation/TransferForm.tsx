@@ -1,6 +1,5 @@
-import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, type TextInputInstance, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { formatMoney } from '@/core/format-money';
 import { AppText, Button, ChoiceRow, Group, spacing, TextField } from '@/design-system';
@@ -9,6 +8,7 @@ import { useLanguage } from '@/i18n/use-language';
 
 import type { TransferAccount } from '../service/ports';
 import { FlowNotices } from './FlowNotices';
+import { useFlowState } from './transfers-context';
 import type { AccountsModel } from './use-transfer-accounts';
 import { type FormModel, useTransferForm } from './use-transfer-form';
 
@@ -61,7 +61,7 @@ function AmountField({ form, onCurrency }: FormProps & { onCurrency: () => void 
             form.change({ amountText: text });
           }}
           keyboardType="decimal-pad"
-          {...form.errorOf('amount')}
+          {...form.propsOf('amount')}
         />
       </View>
       {/* The same height as the label of the field, at every text size. */}
@@ -83,7 +83,6 @@ function AmountField({ form, onCurrency }: FormProps & { onCurrency: () => void 
 
 function Recipient({ form }: FormProps) {
   const { t } = useTranslation();
-  const iban = useRef<TextInputInstance>(null);
   return (
     <>
       <TextField
@@ -98,11 +97,12 @@ function Recipient({ form }: FormProps) {
         autoCorrect={false}
         returnKeyType="next"
         submitBehavior="submit"
-        onSubmitEditing={() => iban.current?.focus()}
-        {...form.errorOf('name')}
+        onSubmitEditing={() => {
+          form.goTo('iban');
+        }}
+        {...form.propsOf('name')}
       />
       <TextField
-        ref={iban}
         testID="transfer-iban"
         label={t('transfer.form.iban')}
         value={form.draft.ibanText}
@@ -112,7 +112,7 @@ function Recipient({ form }: FormProps) {
         autoComplete="off"
         autoCapitalize="characters"
         autoCorrect={false}
-        {...form.errorOf('iban')}
+        {...form.propsOf('iban')}
       />
     </>
   );
@@ -128,7 +128,7 @@ function Reference({ form }: FormProps) {
       onChangeText={(reference) => {
         form.change({ reference });
       }}
-      {...form.errorOf('reference')}
+      {...form.propsOf('reference')}
     />
   );
 }
@@ -144,9 +144,11 @@ export function TransferForm({ model, known, onCurrency }: TransferFormProps) {
   const words = useFailureWords();
   const form = useTransferForm(known.accounts);
   const { failure } = model;
+  // Why there is no price belongs to the tap on "Continue". Everything else is news from before.
+  const isAboutPrice = useFlowState().notice?.kind === 'quoteFailed';
   return (
     <>
-      <FlowNotices />
+      {isAboutPrice ? null : <FlowNotices />}
       <From
         form={form}
         accounts={known.accounts}
@@ -157,6 +159,7 @@ export function TransferForm({ model, known, onCurrency }: TransferFormProps) {
         <AmountField form={form} onCurrency={onCurrency} />
         <Reference form={form} />
       </View>
+      {isAboutPrice ? <FlowNotices /> : null}
       <Button
         testID="transfer-continue"
         title={t('transfer.form.submit')}

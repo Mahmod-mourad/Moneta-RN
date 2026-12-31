@@ -56,7 +56,14 @@ export function AppTabs({ direction }: { direction: Direction }) {
       unstable_nativeProps={{ direction }}
     >
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+        <NativeTabs.Trigger
+          key={tab.name}
+          name={tab.name}
+          // Alone, the mark is read as a number of something.
+          {...(tab.name === 'transfer' && hasOpenTransfer
+            ? { accessibilityLabel: t('tabs.transferOpen') }
+            : {})}
+        >
           <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
           <NativeTabs.Trigger.Label>{t(tab.label)}</NativeTabs.Trigger.Label>
           {/* Left out, because `hidden` does nothing for a mark with a text. */}

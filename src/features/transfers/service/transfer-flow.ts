@@ -2,7 +2,7 @@ import { failureIn } from '@/core/app-error';
 
 import type { TransferReceipt } from '../domain/receipt';
 import { emptyDraft, type TransferDraft } from '../domain/transfer-draft';
-import { checkTransfer } from '../domain/transfer-rules';
+import { checkTransfer, withoutCorrected } from '../domain/transfer-rules';
 import { Approver } from './approver';
 import { type FlowState, FlowStore, type Turn } from './flow-store';
 import type { SentTransferStore, TransfersBank, TransferSigner } from './ports';
@@ -69,7 +69,9 @@ export class TransferFlow {
   /** A change in the form. */
   edit = (draft: TransferDraft): void => {
     this.store.now((turn) => {
-      turn.apply({ type: 'edited', draft });
+      const { transfer, issues } = this.getState();
+      const before = transfer.status === 'draft' ? transfer.draft : draft;
+      turn.apply({ type: 'edited', draft }, { issues: withoutCorrected(issues, before, draft) });
     });
   };
 

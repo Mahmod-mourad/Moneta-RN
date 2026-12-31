@@ -11,44 +11,52 @@ import { groupIban } from '../domain/iban';
 import type { TransferReview } from '../domain/quote';
 import type { TransferReceipt } from '../domain/receipt';
 import { useTransferAccounts } from './use-transfer-accounts';
-import { inLatin } from './words';
+import { apart, inLatin, spelled } from './words';
 
 /** What moves and to whom. The sheet of Face ID does not show this, so the screen has to. */
 function Head({ amount, name, iban }: { amount: Money; name: string; iban: string }) {
   const { t } = useTranslation();
   const language = useLanguage();
   return (
-    <View accessible testID="transfer-head" style={styles.head}>
-      <AmountLabel kind="total" money={amount} language={language} />
-      <AppText variant="headline">{t('transfer.paper.to', { name })}</AppText>
-      <AppText tone="textSecondary">{inLatin(groupIban(iban))}</AppText>
+    <View testID="transfer-head" style={styles.head}>
+      <View accessible style={styles.lines}>
+        <AmountLabel kind="total" money={amount} language={language} />
+        <AppText variant="headline">{t('transfer.paper.to', { name: apart(name) })}</AppText>
+      </View>
+      <AppText tone="textSecondary" accessibilityLabel={spelled(groupIban(iban))}>
+        {inLatin(groupIban(iban))}
+      </AppText>
     </View>
   );
 }
 
-interface CostsProps {
-  fee: Money;
-  debit: Money;
+interface DetailsProps {
+  /** `null` when the bank gave everything back. */
+  costs: { readonly fee: Money; readonly debit: Money } | null;
   reference: string;
   before?: ReactNode;
   after: ReactNode;
 }
 
-function Costs({ fee, debit, reference, before, after }: CostsProps) {
+function Details({ costs, reference, before, after }: DetailsProps) {
   const { t } = useTranslation();
   const language = useLanguage();
   return (
     <Group title={t('transfer.paper.details')}>
       {before}
-      <ValueRow
-        label={t('transfer.paper.fee')}
-        value={<AmountLabel money={fee} language={language} />}
-      />
-      <ValueRow
-        testID="transfer-debit"
-        label={t('transfer.paper.debit')}
-        value={<AmountLabel money={debit} language={language} />}
-      />
+      {costs === null ? null : (
+        <>
+          <ValueRow
+            label={t('transfer.paper.fee')}
+            value={<AmountLabel money={costs.fee} language={language} />}
+          />
+          <ValueRow
+            testID="transfer-debit"
+            label={t('transfer.paper.debit')}
+            value={<AmountLabel money={costs.debit} language={language} />}
+          />
+        </>
+      )}
       {reference === '' ? null : (
         <ValueRow label={t('transfer.paper.reference')} value={reference} />
       )}
@@ -64,14 +72,13 @@ export function ReviewPaper({ review }: { review: TransferReview }) {
   const { transfer, quote } = review;
   const { known } = useTransferAccounts();
   const from = known?.accounts.find(({ id }) => id === transfer.fromAccountId);
-  const { rate, fee, debit } = quote;
-  const one = { from: transfer.amount.currency, rate, to: debit.currency };
+  const { rate } = quote;
+  const one = { from: transfer.amount.currency, rate, to: quote.debit.currency };
   return (
     <>
       <Head amount={quote.amount} name={transfer.recipientName} iban={transfer.iban} />
-      <Costs
-        fee={fee}
-        debit={debit}
+      <Details
+        costs={quote}
         reference={transfer.reference}
         before={
           <>
@@ -98,13 +105,12 @@ export function ReviewPaper({ review }: { review: TransferReview }) {
 /** The transfer as the bank has it. */
 export function ReceiptPaper({ receipt }: { receipt: TransferReceipt }) {
   const { t } = useTranslation();
-  const { amount, recipientName, iban, fee, debit, reference, id } = receipt;
+  const { amount, recipientName, iban, reference, id } = receipt;
   return (
     <>
       <Head amount={amount} name={recipientName} iban={iban} />
-      <Costs
-        fee={fee}
-        debit={debit}
+      <Details
+        costs={receipt.status === 'failed' ? null : receipt}
         reference={reference}
         after={<ValueRow label={t('transfer.paper.id')} value={id} />}
       />
@@ -115,4 +121,5 @@ export function ReceiptPaper({ receipt }: { receipt: TransferReceipt }) {
 const styles = StyleSheet.create({
   // In line with the headings of the groups.
   head: { gap: spacing.xs, paddingHorizontal: spacing.md },
+  lines: { gap: spacing.xs },
 });

@@ -69,8 +69,11 @@ it('marks the transfer tab until the bank said what became of the transfer', asy
   await renderRouter('src/app', { initialUrl: '/transfer' });
   const check = await screen.findByTestId('transfer-check');
   expect(marksIn(screen.toJSON())).toEqual(['1']);
+  // And with words for a screen reader, on iOS and on Android.
+  expect(JSON.stringify(screen.toJSON())).toContain('Transfer, one has no answer yet');
   mockBank.isDown = false;
   await fireEvent.press(check);
   expect(await screen.findByTestId('transfer-completed')).toBeOnTheScreen();
   expect(marksIn(screen.toJSON())).toEqual([]);
+  expect(JSON.stringify(screen.toJSON())).not.toContain('one has no answer yet');
 }, 120_000);
