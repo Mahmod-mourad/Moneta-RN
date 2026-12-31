@@ -114,6 +114,28 @@
     "yesterday": "Yesterday",
     "when": "{{day}}, {{time}}"
   },
+  "diagnostics": {
+    "group": "Problems",
+    "title": "Error reports",
+    "newest": "Newest first",
+    "about": "A report says when and where in the app something broke. It has no amounts, names or messages in it, and it stays on this phone unless you share it.",
+    "share": "Share reports",
+    "delete": "Delete reports",
+    "empty": {
+      "title": "No error reports",
+      "message": "When a part of the app stops working, a short report is kept on this phone."
+    },
+    "kind": {
+      "screen": "A screen stopped working",
+      "crash": "The app closed",
+      "background": "Something failed in the background"
+    },
+    "failed": {
+      "title": "This screen stopped working",
+      "message": "The rest of the app still works. A short report was kept on this phone, and you can read it in Settings.",
+      "retry": "Open it again"
+    }
+  },
   "failure": {
     "rateLimited": "Too many tries. Wait a minute, then try again.",
     "offline": "The bank could not be reached. Check your connection, then try again.",

@@ -16,6 +16,7 @@ import {
   forgetOldInstallation,
   renewSession,
 } from '@/features/auth';
+import { createErrorReports, type ErrorReports } from '@/features/diagnostics';
 import { createSettings, type Settings, type SettingsPorts } from '@/features/settings';
 import {
   type AccountSource,
@@ -42,6 +43,10 @@ export interface AppPorts
     Omit<AuthPorts, 'client' | 'onSignedOut' | 'onForeground' | 'cancelWord' | 'hasOpenTransfer'> {
   /** The bank. A test also gives the server that answers. */
   bank: Pick<ApiClientOptions, 'baseUrl' | 'newId' | 'log' | 'fetch'>;
+  /** Which app this is, for a report about an error. */
+  about: { readonly app: string; readonly system: string };
+  /** Calls back for each error that no screen caught. */
+  onUncaughtError: (record: ErrorReports['record']) => void;
   /** Where the saved data of the person is kept. */
   personFile: DatabaseFile;
   /** Where a transfer without an answer is kept. Apart from `personFile`: see ADR 013. */
@@ -60,6 +65,7 @@ export interface AppDependencies {
   transactions: Transactions;
   transfers: Transfers;
   assistant: AssistantChat;
+  errors: ErrorReports;
   queries: QueryClient;
   settings: Settings;
   i18n: i18n;
@@ -190,7 +196,27 @@ function startBanking(
   return { accounts, transactions, transfers, assistant };
 }
 
-export function createAppDependencies(ports: AppPorts): AppDependencies {
+/** First of all, so that an error while the rest starts is written down too. */
+function startReports({ storage, about, bank, onUncaughtError }: AppPorts) {
+  let requestId: string | null = null;
+  const errors = createErrorReports({
+    storage,
+    about,
+    now: () => new Date(),
+    lastRequestId: () => requestId,
+  });
+  onUncaughtError(errors.record);
+  const log: NonNullable<ApiClientOptions['log']> = (line) => {
+    // The id and nothing else: the path of a line has the id of an account in it.
+    requestId = line.id;
+    bank.log?.(line);
+  };
+  return { errors, bank: { ...bank, log } };
+}
+
+export function createAppDependencies(given: AppPorts): AppDependencies {
+  const { errors, bank } = startReports(given);
+  const ports = { ...given, bank };
   const queries = createQueryClient();
   const people = new PersonDatabase(ports.personFile);
   const settings = createSettings(ports);
@@ -212,5 +238,5 @@ export function createAppDependencies(ports: AppPorts): AppDependencies {
     texts,
     applyDirection: ports.applyDirection,
   });
-  return { auth, ...banking, queries, settings, i18n: texts };
+  return { auth, ...banking, errors, queries, settings, i18n: texts };
 }

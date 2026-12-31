@@ -6,6 +6,9 @@ import { Platform } from 'react-native';
 import { Button, useTheme } from '@/design-system';
 import { FilterProvider } from '@/features/transactions';
 
+/** Each tab catches its own errors, so that the other tabs go on. */
+export { ScreenFailed as ErrorBoundary } from '@/features/diagnostics';
+
 type TitleKey = 'tabs.home' | 'tabs.transactions' | 'tabs.transfer' | 'tabs.settings';
 
 /** Each tab has its own stack, for the platform's header: a large title on iOS, a flat bar on Android. */
@@ -86,4 +89,14 @@ export function TransferStack() {
   );
 }
 
-export const SettingsStack = () => <TabStack titleKey="tabs.settings" />;
+export function SettingsStack() {
+  const { t } = useTranslation();
+  return (
+    <TabStack titleKey="tabs.settings">
+      <Stack.Screen
+        name="reports"
+        options={{ headerLargeTitleEnabled: false, title: t('diagnostics.title') }}
+      />
+    </TabStack>
+  );
+}

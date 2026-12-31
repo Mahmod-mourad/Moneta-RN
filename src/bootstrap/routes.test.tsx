@@ -82,3 +82,9 @@ it('opens the gallery from Settings in development', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Design system' }));
   expect(screen.getByTestId('moneta-dev-gallery-4c1f')).toBeOnTheScreen();
 });
+
+it('opens the error reports from Settings', async () => {
+  await renderRouter('src/app', { initialUrl: '/settings' });
+  await fireEvent.press(await screen.findByTestId('open-reports'));
+  expect(await screen.findByText('No error reports')).toBeOnTheScreen();
+});

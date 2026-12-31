@@ -37,6 +37,12 @@ function createTestSentFile(text?: string): AppPorts['sentTransferFile'] {
   };
 }
 
+const alwaysTheSame = {
+  bank: testBank,
+  about: { app: '0.1.0', system: 'test 1' },
+  onUncaughtError: () => undefined,
+} satisfies Partial<AppPorts>;
+
 /** Ports that keep everything in memory and write down what happened, in order. */
 export function createTestPorts(options: TestPortOptions = {}) {
   const log: string[] = [];
@@ -75,7 +81,7 @@ export function createTestPorts(options: TestPortOptions = {}) {
         log.push(`cover ${String(isOn)}`);
       },
       uncover: () => undefined,
-      bank: testBank,
+      ...alwaysTheSame,
     } satisfies AppPorts,
   };
 }

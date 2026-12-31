@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 import { AccountsProvider } from '@/features/accounts';
 import { AssistantProvider } from '@/features/assistant';
 import { AuthProvider } from '@/features/auth';
+import { DiagnosticsProvider } from '@/features/diagnostics';
 import { SettingsProvider } from '@/features/settings';
 import { TransactionsProvider } from '@/features/transactions';
 import { TransfersProvider } from '@/features/transfers';
@@ -27,7 +28,11 @@ export function AppProviders({
             <AccountsProvider accounts={dependencies.accounts}>
               <TransactionsProvider transactions={dependencies.transactions}>
                 <TransfersProvider transfers={dependencies.transfers}>
-                  <AssistantProvider chat={dependencies.assistant}>{children}</AssistantProvider>
+                  <AssistantProvider chat={dependencies.assistant}>
+                    <DiagnosticsProvider errors={dependencies.errors}>
+                      {children}
+                    </DiagnosticsProvider>
+                  </AssistantProvider>
                 </TransfersProvider>
               </TransactionsProvider>
             </AccountsProvider>

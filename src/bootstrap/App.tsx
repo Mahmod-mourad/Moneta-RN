@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { directionOf } from '@/core/language';
 import { DirectionProvider } from '@/design-system';
 import { SessionGate } from '@/features/auth';
+import { CatchErrors } from '@/features/diagnostics';
 import { useLanguage } from '@/i18n/use-language';
 import { setSwitchDirection } from '@modules/moneta-device';
 
@@ -30,10 +31,12 @@ function Shell({ session }: Pick<AppDependencies['auth'], 'session'>) {
       <NavigationTheme>
         <SystemBars />
         <DirectionProvider direction={direction}>
-          <SessionGate>
-            <AppTabs direction={direction} />
-            <KeepPlace session={session} />
-          </SessionGate>
+          <CatchErrors>
+            <SessionGate>
+              <AppTabs direction={direction} />
+              <KeepPlace session={session} />
+            </SessionGate>
+          </CatchErrors>
         </DirectionProvider>
       </NavigationTheme>
     </LocaleProvider>
