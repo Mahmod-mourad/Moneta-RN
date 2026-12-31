@@ -17,7 +17,8 @@ enum SignerProblem: String {
     guard let error else { return SignerProblem.failed.because(reason) }
     // A CFError never casts to LAError by itself, so it is built again.
     let known = NSError(domain: CFErrorGetDomain(error) as String, code: CFErrorGetCode(error))
-    if let owner = known as Error as? LAError { return from(owner) }
+    // The owner was accepted a moment ago. When the key still says no, it is made for other faces.
+    if let owner = known as Error as? LAError, owner.code != .authenticationFailed { return from(owner) }
     let isAway = known.domain == NSOSStatusErrorDomain && known.code == Int(errSecInteractionNotAllowed)
     return (isAway ? SignerProblem.failed : .keyInvalidated).because(reason)
   }

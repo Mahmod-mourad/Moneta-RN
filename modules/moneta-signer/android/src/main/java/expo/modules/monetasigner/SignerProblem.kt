@@ -19,7 +19,9 @@ internal enum class SignerProblem(private val code: String) {
     /** The answer to "can this phone check a face or finger of the strong class?". Null when it can. */
     fun fromCheck(status: Int): SignerProblem? = when (status) {
       BiometricManager.BIOMETRIC_SUCCESS -> null
-      BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> NOT_ENROLLED
+      BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED,
+      // Android 9 and 10 with a sensor and no finger, or with a face of the weak class only.
+      BiometricManager.BIOMETRIC_STATUS_UNKNOWN -> NOT_ENROLLED
       BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE,
       BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE,
       BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED,

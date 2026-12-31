@@ -29,6 +29,8 @@ interface Start {
   isSaved?: boolean;
   /** Why the accounts cannot be brought up to date. */
   error?: AppError | null;
+  /** False while another page lies over the tab. */
+  isInFront?: boolean;
 }
 
 /** The accounts feature. `isSaved` and `error` can be changed while the screen is open. */
@@ -56,7 +58,7 @@ class FakeAccounts implements TransferAccounts {
 }
 
 /** The currencies are on a page over the form. Here they take its place. */
-function Tab() {
+function Tab({ isInFront = true }: Pick<Start, 'isInFront'>) {
   const [isChoosing, setChoosing] = useState(false);
   return isChoosing ? (
     <CurrencyScreen
@@ -66,6 +68,7 @@ function Tab() {
     />
   ) : (
     <TransferScreen
+      isInFront={isInFront}
       onCurrency={() => {
         setChoosing(true);
       }}
@@ -82,7 +85,7 @@ export async function showTransfer(start: Start = {}) {
     <I18nextProvider i18n={createI18n(start.language ?? 'en')}>
       <QueryClientProvider client={createTestQueryClient()}>
         <TransfersProvider transfers={{ flow, accounts }}>
-          <Tab />
+          <Tab {...(start.isInFront === undefined ? {} : { isInFront: start.isInFront })} />
         </TransfersProvider>
       </QueryClientProvider>
     </I18nextProvider>,

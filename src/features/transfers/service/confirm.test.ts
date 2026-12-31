@@ -160,6 +160,17 @@ describe('the form', () => {
   });
 });
 
+it('asks nobody for a finger when the person went back while the bank was slow', async () => {
+  const { flow, bank, signer } = await createTestReview();
+  const release = bank.hold();
+  const confirming = flow.confirm(PROMPT);
+  flow.backToForm();
+  release();
+  await confirming;
+  expect([signer.signed.length, bank.sent.length]).toEqual([0, 0]);
+  expect([status(flow), notice(flow), flow.getState().isBusy]).toEqual(['draft', null, false]);
+});
+
 it('asks nobody for a finger while the app is locked or away', async () => {
   const { flow, bank, signer, phone } = await createTestReview();
   const release = bank.hold();

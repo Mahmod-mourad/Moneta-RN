@@ -158,3 +158,9 @@ it('goes back to the form with Back on Android, and leaves Back alone after that
   expect(await screen.findByTestId('transfer-amount')).toBeOnTheScreen();
   expect(back?.()).toBe(false);
 });
+
+it('leaves Back to the page that lies over it', async () => {
+  const listen = jest.spyOn(BackHandler, 'addEventListener').mockClear();
+  await showReview({ isInFront: false });
+  expect(listen.mock.calls.filter(([name]) => name === 'hardwareBackPress')).toEqual([]);
+});

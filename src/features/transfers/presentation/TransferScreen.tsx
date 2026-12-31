@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BackHandler } from 'react-native';
 
 import { EmptyView, ErrorView, LoadingView, ScreenContainer } from '@/design-system';
 import { useFailureWords } from '@/i18n/use-failure-words';
@@ -7,7 +9,7 @@ import type { TransferState } from '../domain/transfer-state';
 import { CancelledView, ReceiptView, RefusedView, UnknownView } from './ResultView';
 import { ReviewView } from './ReviewView';
 import { TransferForm } from './TransferForm';
-import { useFlowState } from './transfers-context';
+import { useFlowState, useTransfers } from './transfers-context';
 import { useTransferAccounts } from './use-transfer-accounts';
 
 const SCREEN = 'screen-transfer';
@@ -69,12 +71,36 @@ function Outcome({ transfer }: { transfer: Exclude<TransferState, { status: 'dra
 const isReview = (status: TransferState['status']) =>
   status === 'awaitingAuth' || status === 'submitting';
 
+/** On Android, Back leads from the review to the form and not out of the tab. */
+function useBackToForm(isReviewInFront: boolean): void {
+  const { flow } = useTransfers();
+  useEffect(() => {
+    // The page of currencies can lie over the review, and then Back closes that page.
+    if (!isReviewInFront) return undefined;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (flow.getState().transfer.status !== 'awaitingAuth') return false;
+      flow.backToForm();
+      return true;
+    });
+    return () => {
+      back.remove();
+    };
+  }, [flow, isReviewInFront]);
+}
+
+interface TransferScreenProps {
+  /** False while another page or tab is on the screen. */
+  isInFront: boolean;
+  onCurrency: () => void;
+}
+
 /**
  * The whole tab: one transfer, drawn from where it is. No route for each step, so no link and no
  * Back can lead to a step that the transfer is not at.
  */
-export function TransferScreen({ onCurrency }: { onCurrency: () => void }) {
+export function TransferScreen({ isInFront, onCurrency }: TransferScreenProps) {
   const { transfer } = useFlowState();
+  useBackToForm(isInFront && transfer.status === 'awaitingAuth');
   if (transfer.status === 'draft') return <Form onCurrency={onCurrency} />;
   return (
     // A new screen for the result, so that it starts at the top.

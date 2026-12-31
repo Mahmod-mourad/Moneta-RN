@@ -102,7 +102,9 @@ export async function approveAndSend(
   }
   const readiness = await approver.prepare();
   turn.show({ readiness });
-  if (readiness.status !== 'ready') return;
+  // The bank may have been slow, and Back on Android works all the time.
+  const isStillReview = tools.store.getState().transfer === transfer;
+  if (!isStillReview || readiness.status !== 'ready') return;
   if (!tools.canAsk()) {
     turn.show({ notice: { kind: 'notApproved', problem: 'cancelled' } });
     return;

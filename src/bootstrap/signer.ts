@@ -1,4 +1,5 @@
 import { SignerError, type TransferSigner } from '@/features/transfers';
+import { setOwnerSheet } from '@modules/moneta-device';
 import {
   createKey,
   deleteKey,
@@ -17,6 +18,16 @@ async function told<T>(work: Promise<T>): Promise<T> {
   }
 }
 
+/** Face ID does not say what is approved, so the review has to stay in sight behind its sheet. */
+async function inSight<T>(work: () => Promise<T>): Promise<T> {
+  await setOwnerSheet(true);
+  try {
+    return await work();
+  } finally {
+    await setOwnerSheet(false);
+  }
+}
+
 const known = ({ publicKey, protection }: SigningKey) => ({
   publicKey,
   isForDevelopment: protection === 'software',
@@ -30,5 +41,5 @@ export const signer: TransferSigner = {
   },
   createKey: async () => known(await told(createKey())),
   deleteKey: () => told(deleteKey()),
-  sign: (payload, prompt) => told(sign(payload, prompt)),
+  sign: (payload, prompt) => told(inSight(() => sign(payload, prompt))),
 };

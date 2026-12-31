@@ -16,6 +16,7 @@ jest.mock('@modules/moneta-device', () => ({
   uncover: jest.fn(() => Promise.resolve()),
   excludeFromBackup: jest.fn(() => Promise.resolve()),
   setSwitchDirection: jest.fn(() => Promise.resolve()),
+  setOwnerSheet: jest.fn(() => Promise.resolve()),
   setDarkSystemButtons: jest.fn(() => Promise.resolve()),
 }));
 // A phone with a key, whose owner shows the right face.

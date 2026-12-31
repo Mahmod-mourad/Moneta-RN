@@ -10,6 +10,8 @@ interface MonetaDeviceModule {
   excludeFromBackup(folder: string): Promise<void>;
   /** iOS only. */
   setSwitchDirection(isRightToLeft: boolean): Promise<void>;
+  /** iOS only. */
+  setOwnerSheet(isOpen: boolean): Promise<void>;
   /** Android only. */
   setDarkSystemButtons(isDark: boolean): Promise<void>;
 }
@@ -49,6 +51,14 @@ export function uncover(): Promise<void> {
  */
 export async function excludeFromBackup(folder: string): Promise<void> {
   if (Platform.OS === 'ios') await native.excludeFromBackup(folder);
+}
+
+/**
+ * While our own sheet for a face or finger is open, the privacy cover waits until the app really
+ * goes to the background. The sheet of Android does not pause the app, so nothing covers it there.
+ */
+export async function setOwnerSheet(isOpen: boolean): Promise<void> {
+  if (Platform.OS === 'ios') await native.setOwnerSheet(isOpen);
 }
 
 /** On Android a switch follows the views around it by itself. */

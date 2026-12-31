@@ -1,8 +1,11 @@
 import * as native from '@modules/moneta-signer';
 
+import { setOwnerSheet } from '@modules/moneta-device';
+
 import { signer } from './signer';
 
 const phone = jest.mocked(native);
+const sheet = jest.mocked(setOwnerSheet);
 
 it('says when a key is kept in software, which only development allows', async () => {
   phone.getKey.mockResolvedValueOnce({ publicKey: 'a', protection: 'software' });
@@ -20,6 +23,17 @@ it('gives the bytes and the words to the phone as they are', async () => {
   const prompt = { title: 't', detail: 'd', cancel: 'c' };
   expect(await signer.sign('payload', prompt)).toBe('signature');
   expect(phone.sign).toHaveBeenLastCalledWith('payload', prompt);
+});
+
+it('keeps the review in sight while the sheet is open, and only then', async () => {
+  const prompt = { title: '', detail: '', cancel: '' };
+  sheet.mockClear();
+  phone.sign.mockImplementationOnce(() => {
+    expect(sheet.mock.calls).toEqual([[true]]);
+    return Promise.reject(new Error('closed'));
+  });
+  await expect(signer.sign('payload', prompt)).rejects.toThrow();
+  expect(sheet.mock.calls).toEqual([[true], [false]]);
 });
 
 it.each([

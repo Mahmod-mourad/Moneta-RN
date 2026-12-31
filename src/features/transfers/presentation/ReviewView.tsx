@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { formatMoney } from '@/core/format-money';
 import { Button, Notice, spacing } from '@/design-system';
@@ -77,27 +77,11 @@ function Approve() {
   }
 }
 
-/** On Android, Back leads to the form and not out of the tab. */
-function useBackToForm(): void {
-  const { flow } = useTransfers();
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (flow.getState().transfer.status !== 'awaitingAuth') return false;
-      flow.backToForm();
-      return true;
-    });
-    return () => {
-      back.remove();
-    };
-  }, [flow]);
-}
-
 /** The last look before money moves. It stays while the transfer is approved and sent. */
 export function ReviewView({ review }: { review: TransferReview }) {
   const { t } = useTranslation();
   const { flow } = useTransfers();
   const { isBusy } = useFlowState();
-  useBackToForm();
   useEffect(() => {
     void flow.prepare();
   }, [flow]);

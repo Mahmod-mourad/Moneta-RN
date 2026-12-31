@@ -31,7 +31,7 @@ This project is a demo with a mock bank. The design is PSD2-style and makes no c
 ## Consequences
 
 - The person types the password once on each phone, and again after a new face or finger.
-- **Signed does not mean seen.** The text on the sheet is made by the app. Android shows it, Face ID shows none of it. The review screen is what the person really reads. An app that is taken over could show one transfer and sign another. Only a second device or a trusted display helps against that.
+- **Signed does not mean seen.** The text on the sheet is made by the app. Android shows it, Face ID shows none of it. The review screen is what the person really reads, so the privacy cover stays away while the sheet is open. An app that is taken over could show one transfer and sign another. Only a second device or a trusted display helps against that.
 - **The name and the reference are not signed**, only the IBAN decides where the money goes.
 - **The mock bank still takes a transfer without a signature**, because the Swift app sends none. A real bank would have to refuse it.
 - The simulator cannot make such a key, and the emulator keeps it in software. Everything about hardware needs a real phone: see [the manual checks](../manual-checks.md).
