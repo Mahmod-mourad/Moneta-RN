@@ -81,18 +81,28 @@ async function find(db: Reader, id: string): Promise<TransactionNotes | null> {
   };
 }
 
-/** Reads what is new. The bank may have forgotten how far this phone was, and says so with 410. */
-async function pull({ send, database }: NotesSources, signal: AbortSignal): Promise<void> {
+/** Reads page after page of what is new, and says whether there was anything. */
+async function pullNew(send: Send, saved: Database, signal: AbortSignal): Promise<boolean> {
+  let hasNews = false;
+  let page;
+  do {
+    page = await send(changesRequest(await saved.read(readCursor)), signal);
+    const { copies, cursor } = page;
+    await saved.write((db) => takeChanges(db, copies, cursor));
+    hasNews ||= copies.size > 0;
+  } while (page.hasMore);
+  return hasNews;
+}
+
+/** The bank may have forgotten how far this phone was, and says so with 410. */
+async function pull({ send, database }: NotesSources, signal: AbortSignal): Promise<boolean> {
   const saved = database();
   try {
-    for (let hasMore = true; hasMore;) {
-      const page = await send(changesRequest(await saved.read(readCursor)), signal);
-      await saved.write((db) => takeChanges(db, page.copies, page.cursor));
-      ({ hasMore } = page);
-    }
+    return await pullNew(send, saved, signal);
   } catch (error) {
     if (!isGone(error)) throw error;
     await pullEverything(send, saved, signal);
+    return true;
   }
 }
 

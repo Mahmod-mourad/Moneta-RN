@@ -20,6 +20,7 @@ import { useCategoryText } from '@/i18n/use-category-text';
 import { useLanguage } from '@/i18n/use-language';
 
 import type { Transaction } from '../domain/transaction';
+import { NotesGroup } from './NotesGroup';
 import { useSpokenTransaction } from './spoken-transaction';
 import { useTransactions } from './transactions-context';
 import { transactionsKeys } from './transactions-keys';
@@ -65,7 +66,7 @@ function NoDetails({ failure, retry }: { failure: AppFailure | null; retry: () =
 }
 
 /** Opened by the id alone, so a link carries no amount and no name. */
-export function TransactionScreen({ id }: { id: string }) {
+export function TransactionScreen({ id, onEdit }: { id: string; onEdit: (id: string) => void }) {
   const service = useTransactions();
   const { data, error, isPending, refetch } = useQuery({
     queryKey: transactionsKeys.one(id),
@@ -76,6 +77,12 @@ export function TransactionScreen({ id }: { id: string }) {
     return (
       <ScreenContainer testID="screen-transaction">
         <Details transaction={data} />
+        <NotesGroup
+          id={id}
+          onEdit={() => {
+            onEdit(id);
+          }}
+        />
       </ScreenContainer>
     );
   }

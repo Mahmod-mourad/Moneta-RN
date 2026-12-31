@@ -44,8 +44,8 @@ export interface NotesRepository {
   add: (id: string, edit: AnnotationEdit) => Promise<void>;
   /** Every edit of the queue, the oldest first. */
   queue: () => Promise<readonly QueuedEdit[]>;
-  /** Brings in what changed at the bank. */
-  pull: (signal: AbortSignal) => Promise<void>;
+  /** Brings in what changed at the bank. False when that is nothing. */
+  pull: (signal: AbortSignal) => Promise<boolean>;
   /**
    * Sends one edit. It can be called again with the same one, after a crash or a lost answer. True
    * when the bank has it now, false when it waits for the person.

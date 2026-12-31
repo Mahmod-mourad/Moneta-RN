@@ -9,7 +9,7 @@ import { useAuth } from './auth-context';
 /** Asks first, in the platform's own dialog. */
 export function LogOutButton() {
   const { t } = useTranslation();
-  const { session, hasOpenTransfer } = useAuth();
+  const { session, hasOpenTransfer, hasUnsentNotes } = useAuth();
   const [failures, setFailures] = useState(0);
   const problem = failures > 0 ? t('auth.logOut.failed') : undefined;
   useAnnounce(problem, failures);
@@ -18,9 +18,13 @@ export function LogOutButton() {
     if ((await session.logOut()) === 'failed') setFailures((count) => count + 1);
   };
   const ask = () => {
+    const losses = [
+      ...(hasOpenTransfer() ? [t('auth.logOut.noteOpenTransfer')] : []),
+      ...(hasUnsentNotes() ? [t('auth.logOut.noteUnsentNotes')] : []),
+    ];
     Alert.alert(
       t('auth.logOut.question'),
-      t(hasOpenTransfer() ? 'auth.logOut.noteOpenTransfer' : 'auth.logOut.note'),
+      losses.length === 0 ? t('auth.logOut.note') : losses.join('\n\n'),
       [
         { text: t('auth.logOut.cancel'), style: 'cancel' },
         { text: t('auth.logOut.action'), style: 'destructive', onPress: () => void logOut() },

@@ -46,8 +46,7 @@ async function runOnce(
   { repository, onChanged }: NotesSyncPorts,
   signal: AbortSignal,
 ): Promise<AppFailure | null> {
-  await repository.pull(signal);
-  onChanged();
+  if (await repository.pull(signal)) onChanged();
   let failure: AppFailure | null = null;
   // Later edits of a transaction build on the earlier ones, so they wait together.
   const blocked = new Set<string>();

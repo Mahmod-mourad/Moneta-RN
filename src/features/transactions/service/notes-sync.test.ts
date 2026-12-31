@@ -17,7 +17,7 @@ function start(queue: QueuedEdit[] = [], answers: Record<string, () => Promise<b
   const sent: string[] = [];
   const timers: { ms: number; work: () => void }[] = [];
   const repository = {
-    pull: jest.fn<Promise<void>, [AbortSignal]>(() => Promise.resolve()),
+    pull: jest.fn<Promise<boolean>, [AbortSignal]>(() => Promise.resolve(false)),
     queue: () => Promise.resolve([...queue]),
     push: async ({ id }: QueuedEdit) => {
       sent.push(id);
@@ -52,7 +52,7 @@ it('sends nothing before somebody is signed in', async () => {
 
 it('brings in the changes first, then sends the edits in order', async () => {
   const { sync, repository, sent } = start([edit('1', 'a'), edit('2', 'b'), edit('3', 'a')]);
-  repository.pull.mockImplementation(() => Promise.resolve(void sent.push('pull')));
+  repository.pull.mockImplementation(() => Promise.resolve(sent.push('pull') > 0));
   sync.open();
   expect(sync.getState()).toBe('syncing');
   await settle();

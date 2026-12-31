@@ -47,6 +47,15 @@ it('opens a transaction from the list, and the filter over it', async () => {
   expect(await screen.findByTestId('filter-account-a1')).toBeOnTheScreen();
 });
 
+it('opens the notes of a transaction over it, and comes back with what was written', async () => {
+  await renderRouter('src/app', { initialUrl: '/transactions' });
+  await fireEvent.press(await screen.findByTestId('transaction-t1'));
+  await fireEvent.press(await screen.findByTestId('edit-notes'));
+  await fireEvent.changeText(await screen.findByTestId('note'), 'Bread');
+  await fireEvent.press(screen.getByTestId('save-notes'));
+  expect(await screen.findByTestId('shown-note')).toHaveTextContent(/Bread/);
+});
+
 it('says that a transaction from a link is not on this phone', async () => {
   await renderRouter('src/app', { initialUrl: '/transactions/nobody-knows' });
   expect(await screen.findByText('Not on this phone')).toBeOnTheScreen();

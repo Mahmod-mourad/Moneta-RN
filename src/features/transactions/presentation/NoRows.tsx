@@ -8,9 +8,10 @@ import type { TransactionsViewModel } from './use-transactions-view-model';
 
 interface NoRowsProps {
   model: TransactionsViewModel;
+  onOpen: (id: string) => void;
 }
 
-function Failed({ model, title }: NoRowsProps & { title?: string }) {
+function Failed({ model, title }: Pick<NoRowsProps, 'model'> & { title?: string }) {
   const words = useFailureWords();
   const { failure, again } = model.source;
   // Without a known reason the answer of the bank is gone from this phone, and asking helps too.
@@ -19,26 +20,28 @@ function Failed({ model, title }: NoRowsProps & { title?: string }) {
 }
 
 /** Nothing to list, with everything that could be the reason. */
-function Empty({ model, title, message }: NoRowsProps & { title: string; message: string }) {
+function Empty(props: NoRowsProps & { title: string; message: string }) {
+  const { model, onOpen, title, message } = props;
   const { t } = useTranslation();
   const clear = { title: t('transactions.filter.clear'), onPress: model.clearFilter };
   return (
     <EmptyView
       title={title}
       message={message}
-      notices={<ListNotices model={model} />}
+      notices={<ListNotices model={model} onOpen={onOpen} />}
       refresh={model.pull}
       {...(model.isFiltered && { action: clear })}
     />
   );
 }
 
-function NothingFound({ model }: NoRowsProps) {
+function NothingFound({ model, onOpen }: NoRowsProps) {
   const { t } = useTranslation();
   const text = model.search.shown?.text ?? '';
   return (
     <Empty
       model={model}
+      onOpen={onOpen}
       title={t('transactions.search.noneTitle')}
       message={t(
         model.isFiltered ? 'transactions.search.noneWithFilter' : 'transactions.search.noneMessage',
@@ -49,7 +52,7 @@ function NothingFound({ model }: NoRowsProps) {
 }
 
 /** In place of the list. */
-export function NoRows({ model }: NoRowsProps) {
+export function NoRows({ model, onOpen }: NoRowsProps) {
   const { t } = useTranslation();
   switch (model.state) {
     case 'loading':
@@ -61,11 +64,12 @@ export function NoRows({ model }: NoRowsProps) {
     case 'searchFailed':
       return <Failed model={model} title={t('transactions.search.failed')} />;
     case 'nothingFound':
-      return <NothingFound model={model} />;
+      return <NothingFound model={model} onOpen={onOpen} />;
     case 'noMatch':
       return (
         <Empty
           model={model}
+          onOpen={onOpen}
           title={t('transactions.filter.noneTitle')}
           message={t('transactions.filter.noneMessage')}
         />
@@ -74,6 +78,7 @@ export function NoRows({ model }: NoRowsProps) {
       return (
         <Empty
           model={model}
+          onOpen={onOpen}
           title={t('transactions.emptyTitle')}
           message={t('transactions.emptyMessage')}
         />

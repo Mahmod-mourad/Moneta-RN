@@ -126,6 +126,19 @@ describe('the next person', () => {
     expect(file.opened).toBe(2);
   });
 
+  it('sees nothing either when the bank ended the session, but the same person does', async () => {
+    const { people } = start();
+    people.signedIn('layla');
+    await people.current().write(addAccount('a'));
+    people.sessionEnded();
+    expect(() => people.current()).toThrow('closed');
+    people.signedIn('layla');
+    expect(await accountIds(people.current())).toEqual(['a']);
+    people.sessionEnded();
+    people.signedIn('sam');
+    expect(await accountIds(people.current())).toEqual([]);
+  });
+
   it('finds nothing left when the app was killed before the old file was removed', async () => {
     const { file, people } = start();
     people.signedIn('layla');

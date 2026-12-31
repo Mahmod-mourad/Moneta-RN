@@ -25,14 +25,14 @@ export function TransactionsScreen({ onOpen, onFilter }: TransactionsScreenProps
           key={model.search.shown?.text}
           items={model.items}
           accounts={model.feed.accounts}
-          notices={<ListNotices model={model} />}
+          notices={<ListNotices model={model} onOpen={onOpen} />}
           footer={<OlderRows older={model.older} />}
           pull={model.pull}
           onOpen={onOpen}
           onNearEnd={model.older.nearEnd}
         />
       ) : (
-        <NoRows model={model} />
+        <NoRows model={model} onOpen={onOpen} />
       )}
     </ScreenContainer>
   );

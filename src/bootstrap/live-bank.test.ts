@@ -133,3 +133,51 @@ it('cannot go on with an old session after logging out', async () => {
   await next.auth.session.restore();
   expect(next.auth.session.getState().status).toBe('signedOut');
 });
+
+type App = ReturnType<typeof createAppDependencies>;
+
+async function newestIn({ transactions }: App): Promise<string> {
+  await transactions.refresh();
+  const accountId = (await transactions.accounts())?.accounts[0]?.id ?? null;
+  const filter = { accountId, from: null, through: null, categories: [] };
+  const all = { ...filter, minimum: null, maximum: null, sort: 'newest' } as const;
+  const { rows } = await transactions.list({ filter: all, search: null, after: null, limit: 1 });
+  return rows[0]?.id ?? '';
+}
+
+/** Until nothing is on its way any more. */
+async function synced({ transactions: { notes } }: App, id: string) {
+  notes.sync.start();
+  for (let tries = 0; tries < 50 && notes.sync.getState() === 'syncing'; tries += 1) {
+    await pause(100);
+  }
+  const found = await notes.find(id);
+  if (found === null) throw new Error('The transaction is not on this phone');
+  return found;
+}
+
+/** Writes on top of what this phone shows. */
+async function write(app: App, id: string, change: { note?: string; tags?: string[] }) {
+  const { shown } = await synced(app, id);
+  await app.transactions.notes.save(id, shown, { ...shown, ...change });
+}
+
+it('asks when two phones wrote a note, and both show the one that was chosen', async () => {
+  const [{ app: one }, { app: other }] = [await signedIn(), await signedIn()];
+  const id = await newestIn(one);
+  await newestIn(other);
+  const [first, second] = [`first ${newId()}`, `second ${newId()}`];
+  const { shown: seen } = await synced(other, id);
+  await write(one, id, { note: first, tags: ['live'] });
+  expect(await synced(one, id)).toMatchObject({ isPending: false, problem: null });
+
+  // The other phone writes on what it saw before that.
+  await other.transactions.notes.save(id, seen, { ...seen, note: second });
+  const { problem } = await synced(other, id);
+  expect(problem).toMatchObject({ type: 'conflict', theirs: { note: first } });
+  const version = problem?.type === 'conflict' ? problem.theirs.version : -1;
+  expect(await other.transactions.notes.settle(id, 'mine', version)).toBe(true);
+  await synced(other, id);
+  // The tag was no question.
+  expect((await synced(one, id)).shown).toMatchObject({ note: second, tags: ['live'] });
+});

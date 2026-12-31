@@ -34,7 +34,15 @@ async function start({ isSaved = false, isLockOn = false, prepare, children }: S
   const lock = new AppLock(phone.repository, phone.guard, phone.now);
   await render(
     <I18nextProvider i18n={createI18n('en')}>
-      <AuthProvider auth={{ session, lock, hasOpenTransfer: () => false, isDemo: false }}>
+      <AuthProvider
+        auth={{
+          session,
+          lock,
+          hasOpenTransfer: () => false,
+          hasUnsentNotes: () => false,
+          isDemo: false,
+        }}
+      >
         <SessionGate>{children ?? <Text>The app</Text>}</SessionGate>
       </AuthProvider>
     </I18nextProvider>,

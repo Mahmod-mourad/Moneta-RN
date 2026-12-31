@@ -9,6 +9,8 @@ export interface AuthServices {
   readonly lock: AppLock;
   /** Something on this phone has no answer yet, and logging out forgets it. */
   readonly hasOpenTransfer: () => boolean;
+  /** The person wrote something that the bank does not have, and logging out deletes it. */
+  readonly hasUnsentNotes: () => boolean;
   /** The bank is inside the app, and any email and password open it. */
   readonly isDemo: boolean;
 }

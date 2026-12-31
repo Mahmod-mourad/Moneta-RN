@@ -12,3 +12,9 @@ export interface Transaction {
   /** What the person wrote on it is not at the bank yet, or needs a decision of theirs. */
   readonly editState?: 'pending' | 'needsAttention';
 }
+
+/** Those of the bank that a person can choose from. */
+export const CATEGORIES: readonly string[] = [
+  ...['Groceries', 'Dining', 'Transport', 'Shopping', 'Subscriptions', 'Health'],
+  ...['Entertainment', 'Utilities', 'Travel', 'Income', 'Rent', 'Transfer'],
+];

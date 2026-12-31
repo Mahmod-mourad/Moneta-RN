@@ -13,6 +13,16 @@ const DRAFT = {
 } as const;
 const PROMPT = () => ({ title: 'title', detail: 'detail', cancel: 'cancel' });
 
+const NO_FILTER = {
+  accountId: null,
+  from: null,
+  through: null,
+  categories: [],
+  minimum: null,
+  maximum: null,
+  sort: 'newest',
+} as const;
+
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
 
 let ids = 0;
@@ -84,6 +94,20 @@ it('asks for a fee when the currency is another one', async () => {
     '1.00',
     '0.920000',
   ]);
+});
+
+it('keeps what somebody writes on a payment', async () => {
+  const { app } = await start();
+  await app.transactions.refresh();
+  const [row] = (
+    await app.transactions.list({ filter: NO_FILTER, search: null, after: null, limit: 1 })
+  ).rows;
+  const id = row?.id ?? '';
+  const { notes } = app.transactions;
+  const none = { note: '', tags: [], category: null };
+  await notes.save(id, none, { ...none, note: 'Lunch' });
+  await settle();
+  expect(await notes.find(id)).toMatchObject({ shown: { note: 'Lunch' }, isPending: false });
 });
 
 it('refuses more than there is', async () => {

@@ -33,6 +33,15 @@ const reporting: Pick<AppPorts, 'about' | 'onUncaughtError'> = {
   onUncaughtError: listenForErrors,
 };
 
+const connection: Pick<AppPorts, 'isOnline' | 'onReconnect'> = {
+  isOnline: () => onlineManager.isOnline(),
+  onReconnect: (listener) => {
+    onlineManager.subscribe((isOnline) => {
+      if (isOnline) listener();
+    });
+  },
+};
+
 /** The demo sends nothing out of the phone, so its address leads nowhere on purpose. */
 const bank = (): Pick<AppPorts, 'bank' | 'isDemo'> =>
   createBankInApp === null
@@ -76,7 +85,7 @@ export function createPlatformPorts(): AppPorts {
     personFile,
     sentTransferFile,
     signer,
-    isOnline: () => onlineManager.isOnline(),
+    ...connection,
     owner: ownerDevice,
     elapsedMs,
     coverInAppSwitcher: (isOn) => void setPrivacyCover(isOn),
