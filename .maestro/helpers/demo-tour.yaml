@@ -21,6 +21,14 @@ appId: com.moneta.rn.demo
 - takeScreenshot: '${LANGUAGE}-3-reports'
 
 - tapOn: 'Transactions|المعاملات'
+# The payment that English left open. The button on it has to speak the new language too.
+- runFlow:
+    when:
+      visible:
+        id: 'shown-note'
+    commands:
+      - takeScreenshot: '${LANGUAGE}-4-left-open'
+      - runFlow: go-back.yaml
 - extendedWaitUntil:
     visible:
       id: 'transaction-tx_.*'
@@ -41,8 +49,12 @@ appId: com.moneta.rn.demo
 - tapOn:
     id: 'note'
 - inputText: 'Lunch with Sam'
-- hideKeyboard:
-    optional: true
+# On iOS this is a swipe, which chose another category once. The field for a tag is in sight there.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     id: 'new-tag'
 - inputText: 'work'
@@ -55,7 +67,6 @@ appId: com.moneta.rn.demo
       id: 'shown-note'
     timeout: 15000
 - takeScreenshot: '${LANGUAGE}-4c-saved'
-- runFlow: go-back.yaml
 
 - runFlow:
     when:

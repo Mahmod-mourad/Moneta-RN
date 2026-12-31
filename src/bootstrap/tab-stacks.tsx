@@ -15,13 +15,16 @@ type TitleKey = 'tabs.home' | 'tabs.transactions' | 'tabs.transfer' | 'tabs.sett
 function TabStack({ titleKey, children }: { titleKey: TitleKey; children?: ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const title = t(titleKey);
   const header =
     Platform.OS === 'ios'
       ? { headerLargeTitleEnabled: true }
       : { headerStyle: { backgroundColor: colors.background }, headerShadowVisible: false };
   // What shows behind a screen while it slides away is the same as the screen.
   const contentStyle = { backgroundColor: colors.background };
-  return <Stack screenOptions={{ title: t(titleKey), contentStyle, ...header }}>{children}</Stack>;
+  // Given to the button, because iOS keeps the old word when the language changes under an open screen.
+  const options = { title, headerBackTitle: title, contentStyle, ...header };
+  return <Stack screenOptions={options}>{children}</Stack>;
 }
 
 /** For a link into a tab: its first screen lies below, so Back leads there and not out of the tab. */
