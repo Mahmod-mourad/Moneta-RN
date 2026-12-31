@@ -197,6 +197,7 @@ Each record says what was chosen, what was turned down and why.
 - [014 "Nobody knows" is an answer, and it closes the form](docs/adr/014-unknown-outcome.md)
 - [015 A key in the phone signs the exact transfer](docs/adr/015-signing-module.md)
 - [016 The words are the model's, the amounts are the bank's](docs/adr/016-assistant-screen.md)
+- [017 Errors are written down on the phone, without their words](docs/adr/017-error-reports.md)
 
 ## Run it
 

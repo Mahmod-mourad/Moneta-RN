@@ -25,7 +25,7 @@ export interface ApiClientOptions {
   readonly onSessionEvent: (event: SessionEvent) => void;
   /**
    * Gets a line for each request on the wire, repeats included, and one more for an answer that
-   * does not fit. Leave it out in a release.
+   * does not fit. A release may keep the id, and nothing else.
    */
   readonly log?: (line: LogLine) => void;
   readonly timeoutMs?: number;
