@@ -4,7 +4,7 @@ A demo banking app for iOS and Android, built with Expo and React Native. **All 
 
 [Architecture](#architecture) · [System design](#system-design) · [Performance](#performance) · [Quality and code review](#quality-and-code-review) · [Decisions](#decisions) · [Run it](#run-it)
 
-**1,433 tests · 15 decision records · 17 end-to-end flows on both platforms · native code in Swift and Kotlin · CI with secret and vulnerability scans**
+**1,696 tests · 20 decision records · 17 end-to-end flows on both platforms · native code in Swift and Kotlin · CI with secret and vulnerability scans**
 
 **iOS**
 
